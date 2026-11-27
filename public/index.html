@@ -110,7 +110,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .c-acc.no{border:0;background:light-dark(#fde3e5,rgba(248,36,52,.16));color:var(--redT)}
 .c-acc:hover{filter:brightness(.97)}
 .c-st{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;background:var(--amberBg);color:var(--amberT);font-size:13px;line-height:1.3}
-.c-st svg{width:24px;height:24px;flex:none}
+.c-st svg{width:24px;height:24px;flex:none}.c-sum{flex:1 1 auto}
+.c-op{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:-4px -2px -4px 4px;padding:0 10px;border:0;border-radius:8px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));color:inherit;font:600 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}.c-op:hover{background:light-dark(#fff,rgba(255,255,255,.18))}.c-op svg{width:20px;height:20px}
 .c-st.si{background:rgba(141,197,110,.22);color:var(--greenT)}.c-st.parcial{background:rgba(255,154,64,.18);color:var(--orangeT)}.c-st.no{background:rgba(248,36,52,.1);color:var(--redT)}
 .c-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:auto;padding-top:12px}
 .c-links{display:flex;flex-wrap:wrap;align-items:center}
@@ -408,6 +409,18 @@ function resumen(id){
  return{cls:top,txt:{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[top],n:fs.length,acc,servicio,comida,gral:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null};
 }
 const f1=v=>v==null?"—":v.toFixed(1);
+const CK_CORTO={entrada:"rampa o sin escalones",puerta:"puerta ancha",circulacion:"espacio entre mesas",mesas:"mesas a buena altura",bano:"baño adaptado",vereda:"buena vereda"};
+function sintesis(id){
+ const fs=feedbacks.filter(f=>f.lugar===id);const v={};
+ fs.forEach(f=>Object.entries(f.checks||{}).forEach(([k,x])=>{v[k]=v[k]||{si:0,no:0};if(x==="si"||x==="no")v[k][x]++}));
+ const si=[],no=[];CHECKS.forEach(([k])=>{const c=v[k];if(!c)return;if(c.si>c.no)si.push(CK_CORTO[k]);else if(c.no>c.si)no.push(CK_CORTO[k])});
+ const partes=[];if(si.length)partes.push("Tiene "+si.join(", "));if(no.length)partes.push("Falta "+no.join(", "));
+ if(partes.length)return partes.join(". ")+".";
+ const c=[...fs].sort((a,b)=>(b.creado||0)-(a.creado||0)).find(f=>f.comentario);
+ if(c){const t=c.comentario.length>90?c.comentario.slice(0,88).trimEnd()+"…":c.comentario;return"“"+t+"”"}
+ return res2txt(fs.length);
+}
+function res2txt(n){return`${n} ${n>1?"opiniones":"opinión"} sin detalle.`}
 function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"visita"}`:"Todavía nadie evaluó este lugar."}
 
 function render(){
@@ -449,14 +462,13 @@ function render(){
     ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}${IC.star}</div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
    </div>
    <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
-   <div class="c-st ${r.cls}">${IC.award}<span>${estado(r)}</span></div>
+   <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
    ${r.n?`<div class="c-notas"><span>Accesibilidad <b>${f1(r.acc)}</b></span><span>Servicio <b>${f1(r.servicio)}</b></span><span>Comida <b>${f1(r.comida)}</b></span></div>`:""}
    <div class="c-foot">
     <div class="c-links">
      <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
      <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
      ${p.ig?`<a class="c-link" href="${esc(p.ig)}" target="_blank" rel="noopener">Instagram</a>`:""}
-     ${r.n?`<button class="c-link" data-ver="${id}">Opiniones</button>`:""}
      ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
      ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
     </div>
