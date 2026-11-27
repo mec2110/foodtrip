@@ -133,6 +133,20 @@ export async function onRequest({ request, env, params }) {
                 fecha, txt(body.firma, 40), txt(body.comentario, 600), yo, Date.now()).run();
         return json({ ok: true, id: nid }, 201);
       }
+      if (metodo === "PUT" && id) {
+        const actual = await db.prepare("SELECT autor FROM feedback WHERE id=?").bind(id).first();
+        if (!actual) return error("Esa opinión ya no existe.", 404);
+        if (!(actual.autor && actual.autor === yo)) return error("Solo puede editarla quien la cargó.", 403);
+        if (!APTO.includes(body.apto)) return error("Elegí si es accesible o no.");
+        const checks = {};
+        if (body.checks && typeof body.checks === "object")
+          for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
+        const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
+        await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=? WHERE id=?")
+          .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
+                fecha, txt(body.firma, 40), txt(body.comentario, 600), id).run();
+        return json({ ok: true });
+      }
       if (metodo === "DELETE" && id) {
         const actual = await db.prepare("SELECT autor FROM feedback WHERE id=?").bind(id).first();
         if (!actual) return error("Esa opinión ya no existe.", 404);
