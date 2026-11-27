@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodTrip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Kirang+Haerang&family=Marko+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cálido, claro, de barrio; una guía hecha entre amigos.
+   IDEA: libreta de recorridos — cada lugar es una ficha que se completa al visitarlo.
+   PICTURE: escena ilustrada de mesa al sol con lomas terrosas (espacio para ilustraciones propias).
+   COLOUR and TYPE: paleta "Colores que dan hambre" de Figma (Capuccino, Pistaccio, Pastas, Black Coffee, Neutro, Strawberry, Fresh fruit); Rubik + Nunito Sans.
+   LAYOUT: cabecera ilustrada, solapas de comida fijas, lista de fichas, panel de feedback en diálogo. */
+:root{color-scheme:light dark;
+/* Paleta "Tomate y azul noche": tomate #c9361f (acciones) · azul #5b8fd1 / tinte #e3ecf8 / texto #1d3f6e · azul noche #14284a (contraste) · crema #fff6ec → #e8eef7. Base Figma: Black Coffee #1e181a · Capuccino #c17b40 · Pastas #fecf77 · Pistaccio #8dc56e · Strawberry #f82434 · Neutro #dbbfa7 · Fresh fruit #ff9a40 */
+--coffee:#1e181a;--deep:#14284a;--blue:#5b8fd1;--tomato:#c9361f;--tomatoD:#a82a17;--amber:#ffb800;--capu:#c17b40;--pastas:#fecf77;--pista:#8dc56e;--straw:#f82434;--neutro:#dbbfa7;--fruit:#ff9a40;
+--bg:light-dark(#fff6ec,#0f1a30);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#1a2742);--ink:light-dark(#1e181a,#f6ece3);
+--soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#33456b);
+--clay:var(--tomato);--clayD:var(--tomatoD);--clayT:light-dark(#a12a17,#ff9a85);--sage:var(--pista);
+--mus:var(--fruit);--ok:var(--pista);--mid:var(--fruit);--no:var(--straw);--noT:light-dark(#c4101f,#ff6b74);
+--cardF:light-dark(#ffffff,#1a2742);--capuBtn:var(--tomato);--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 25%,var(--bgEnd) 100%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid light-dark(var(--deep),#b9d2f2);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+/* Header de Figma ("app comidas" › header): barra 74px con degradé tomate → azul noche, "Trip" en celeste, corazón blanco, buscador Neutro 40%, logo Food (Inter 600) + Trip (Kirang Haerang) 32px, buscador píldora #d9d9d9 r20 con Marko One, corazón Strawberry */
+/* Estructura del MVP de Figma ("mvp"): header alto con bordes redondeados abajo, logo centrado, corazón Foodlist,
+   pregunta "¿Para qué estás hoy?" y solapas dentro del header; abajo desplegables Zona / Tipo, "Sumar lugar o zona", buscador + Ordenar */
+.hdr{background:linear-gradient(110deg,var(--tomato) 0%,#6e2a3a 55%,var(--deep) 100%);color:#fff;border-radius:0 0 40px 40px;padding:16px 16px 18px}
+.hdr-in{max-width:1240px;margin:0 auto}
+.hdr-top{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start}
+.hdr-acts{justify-self:end;display:flex;gap:2px}.hdr-left{justify-self:start;display:flex}
+.logo{justify-self:center;margin-top:14px;display:inline-flex;align-items:baseline;font:600 32px/1 Inter,system-ui,sans-serif;color:#fff;text-decoration:none}
+.logo .trip{font-family:"Kirang Haerang",cursive;font-weight:400;font-size:34px;margin-left:1px;color:#b9d2f2}
+.fav{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:64px;min-height:56px;padding:4px;border:0;background:transparent;border-radius:12px;cursor:pointer;color:#fff;font:13px "Marko One",Georgia,serif}
+.fav:hover{background:rgba(255,255,255,.12)}.fav .h-in{display:none}.fav[aria-pressed=true] .h-in{display:block}.fav[aria-pressed=true] .h-out{display:none}.fav svg{width:32px;height:32px}
+.fav b{position:absolute;top:0;right:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#b9d2f2;color:var(--deep);font:700 12px/20px Inter,sans-serif;text-align:center}
+.fav b:empty{display:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ask{margin:14px auto 10px;width:min(100%,300px);text-align:center;padding:6px 14px;border-radius:20px;background:rgba(255,255,255,.18);font:15px "Marko One",Georgia,serif}
+.tabrow{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;justify-content:center}
+.tabrow::-webkit-scrollbar{display:none}
+.tab{flex:none;min-height:44px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:#fff;cursor:pointer;font:15px "Marko One",Georgia,serif}
+.tab:hover{background:rgba(255,255,255,.12)}
+.tab[aria-selected=true]{background:#fff;color:var(--deep)}
+[hidden]{display:none!important}
+.wel{text-align:center;padding:4px 0 10px}
+.hdr.full{min-height:min(92vh,760px);display:flex;flex-direction:column}.hdr.full .hdr-in{flex:1;display:flex;flex-direction:column;width:100%}.hdr.full .wel{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
+.wel-q{font:400 24px/1.2 "Marko One",Georgia,serif;margin:18px 0 16px;color:#fff}
+.wel-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:540px;margin:0 auto}
+.wel-b{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font:17px "Marko One",Georgia,serif;cursor:pointer}
+.wel-b:hover{background:rgba(255,255,255,.24)}.wel-b .icm{width:38px;height:38px}
+.mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
+.mom{display:flex;justify-content:center;margin:12px 0 6px}
+.ddb.momb{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);font-size:16px;padding:0 18px}
+.mom .ddp{left:50%;transform:translateX(-50%);min-width:230px}
+.momlist .mi[aria-current=true]{background:var(--amberBg);font-weight:700}
+.wishbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:28px}.wishbar:empty{display:none}
+.wishbar h2{font:400 22px/1.2 "Marko One",Georgia,serif;margin:0}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border-radius:22px;border:1.5px solid var(--deep);background:transparent;color:light-dark(var(--deep),#fff6ec);font:600 15px Inter,sans-serif;cursor:pointer}
+.back:hover{background:var(--amberBg)}.back svg{width:18px;height:18px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:22px 0 12px}
+.dd{position:relative}.dd-r{margin-left:auto}
+.ddb{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--amberBg);color:var(--ink);font:15px "Marko One",Georgia,serif;cursor:pointer}
+.ddb svg{width:12px;height:12px;transition:transform .15s}.ddb[aria-expanded=true] svg{transform:rotate(180deg)}
+.ddb.add{background:var(--tomato);color:#fff}.ddb .short{display:none}.ddb.add:hover{background:var(--tomatoD)}
+.ddp{position:absolute;top:calc(100% + 6px);left:0;z-index:20;width:max-content;max-width:min(340px,calc(100vw - 32px));background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(20,40,74,.18);padding:10px}
+.dd-r .ddp{left:auto;right:0}
+.ddp .chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;cursor:pointer;font-weight:600;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--tomato);border-color:var(--tomato);color:#fff}
+.mi{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border:0;background:none;border-radius:10px;font:15px Inter,sans-serif;color:var(--ink);cursor:pointer;text-align:left;white-space:nowrap}
+.mi:hover{background:var(--amberBg)}
+.srow{display:flex;align-items:center;gap:12px;margin:4px 0}
+.sbox{flex:1 1 auto;max-width:440px;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--ink);background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.06))}
+.sbox:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+.sbox input{flex:1;min-width:0;border:0;background:transparent;font:16px "Marko One",Georgia,serif;color:var(--ink);min-height:42px;outline:none}
+.sbox input::placeholder{color:var(--ink);opacity:.75}
+.sbox svg{flex:none;width:20px;height:20px}
+.ord{margin-left:auto}.ord select{border:0;background:transparent;font:15px "Marko One",Georgia,serif;color:var(--ink);min-height:44px;cursor:pointer;padding:0 4px}
+.heart{min-width:44px;font-size:20px;line-height:1}.heart.on{color:var(--clayT);border-color:var(--clay)}
+.vis{font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--ok);color:var(--coffee)}
+.del{color:var(--noT);border-color:var(--no);margin-left:auto}.del.arm{background:var(--no);color:var(--coffee)}
+.reco{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:18px;padding:14px 16px;border-radius:16px;background:light-dark(#e3ecf8,#1d2f4f);color:var(--ink)}
+.reco b{font-family:Inter;font-size:18px}.reco .btn{background:var(--card);color:var(--ink)}.reco .x{margin-left:auto;background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.tag.t{background:var(--sage);border-color:var(--sage);color:var(--coffee)}
+.lst{display:flex;flex-wrap:wrap;gap:6px}
+.inl{display:flex;gap:8px}.inl input{flex:1}
+.meta{font:15px "Marko One",Georgia,serif;color:var(--clayT);margin:14px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px;padding-bottom:40px}
+/* Card de Figma ("card_sinfeedback"): fondo #fffaf2, radio 10, padding 12, Inter; zona capuccino, nombre 16 semibold, puntaje con estrella Fresh fruit,
+   etiqueta Pistaccio 10%, aviso Pastas 39% con ícono de premio, botones capuccino radio 8 alineados a la derecha */
+.card{background:var(--cardF);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 0 1px rgba(30,24,26,.06),0 1px 3px rgba(30,24,26,.06)}
+.c-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.c-zona{font-size:13px;line-height:1.2;color:var(--clayT)}
+.c-name{font:600 17px/1.2 Inter,system-ui,sans-serif;margin:8px 0 4px}
+.c-sub{font-size:13px;line-height:1.3}
+.c-score{flex:none;display:flex;align-items:center;gap:3px;font-weight:600;font-size:17px;white-space:nowrap}
+.c-score svg{width:15px;height:15px}.c-new{font-size:13px;color:var(--soft)}
+.c-tags{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+.c-tag{font-size:13px;font-weight:600;line-height:1.2;padding:4px 10px;border-radius:20px;background:light-dark(#e3ecf8,rgba(91,143,209,.18));color:var(--amberT)}
+.c-acc{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 10px 0 6px;border-radius:20px;font:600 13px Inter,sans-serif;cursor:pointer;border:1.5px dashed var(--soft);background:transparent;color:var(--soft)}
+.c-acc svg{width:20px;height:20px;flex:none}
+.c-acc.si{border:0;background:light-dark(#e3f1d9,rgba(141,197,110,.2));color:var(--greenT)}
+.c-acc.parcial{border:0;background:light-dark(#ffe9d6,rgba(255,154,64,.18));color:var(--orangeT)}
+.c-acc.no{border:0;background:light-dark(#fde3e5,rgba(248,36,52,.16));color:var(--redT)}
+.c-acc:hover{filter:brightness(.97)}
+.c-st{display:flex;align-items:center;gap:6px;padding:8px;border-radius:10px;background:var(--amberBg);color:var(--amberT);font-size:13px;line-height:1.3}
+.c-st svg{width:24px;height:24px;flex:none}
+.c-st.si{background:rgba(141,197,110,.22);color:var(--greenT)}.c-st.parcial{background:rgba(255,154,64,.18);color:var(--orangeT)}.c-st.no{background:rgba(248,36,52,.1);color:var(--redT)}
+.c-foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:auto;padding-top:12px}
+.c-links{display:flex;flex-wrap:wrap;align-items:center}
+.c-ico{width:40px;height:40px;display:inline-grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer;color:light-dark(var(--tomato),#ff9a85);padding:0}.c-ico:hover{background:rgba(201,54,31,.1)}.c-ico svg{width:24px;height:24px}
+.c-ico:first-child{margin-left:-8px}
+.c-ico{position:relative}.c-ico.on{color:light-dark(#3f6a27,#a9d98f)}
+.c-ico[data-tip]:hover::after,.c-ico[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;font:600 12px/1.2 Inter,sans-serif;padding:6px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none}
+.c-ico:first-child[data-tip]:hover::after,.c-ico:first-child[data-tip]:focus-visible::after{left:0;transform:none}
+.c-link{min-height:40px;padding:0 8px;border:0;background:none;color:var(--clayT);font:600 13px Inter,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;border-radius:8px;display:inline-flex;align-items:center}
+
+.c-main{display:flex;gap:4px;margin-left:auto}
+.c-btn{min-height:40px;min-width:40px;padding:0 14px;border:0;border-radius:8px;background:var(--capuBtn);color:#fff;font:400 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.c-btn:hover{background:var(--tomatoD)}.c-heart{padding:0;width:40px}.c-heart svg{width:18px;height:18px}
+.rank{font:600 14px Rubik;color:var(--soft)}
+.score{flex:none;text-align:right;font:700 22px Rubik;color:var(--clayT);white-space:nowrap}
+.score small{display:block;font:600 13px Inter;color:var(--soft)}
+.addr{font-size:14px;color:var(--soft)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:2px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.acc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg);font-weight:700;font-size:15px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none;background:var(--line)}
+.acc.si .dot{background:var(--ok)}.acc.parcial .dot{background:var(--mid)}.acc.no .dot{background:var(--no)}
+.acc span.n{margin-left:auto;font-weight:600;color:var(--soft);font-size:13px;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:0;background:var(--clay);color:var(--coffee);font-weight:700;cursor:pointer}
+.btn:hover{background:var(--clayD)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.ghost:hover{background:var(--bg)}
+a.ghost{display:inline-flex;align-items:center;text-decoration:none}
+.empty{grid-column:1/-1;padding:40px 20px;text-align:center;color:var(--ink);background:var(--cardF);border:2px dashed var(--line);border-radius:10px}
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,94vw);max-height:92vh;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#1f191499}
+.dlg{padding:22px;display:grid;gap:16px}
+.dlg h2{font-size:26px}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}
+legend{font-weight:700;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seg label,.chk label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.seg input:checked+span{font-weight:700}
+.seg label:has(input:checked){border-color:var(--clay);background:var(--bg)}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.chk select{margin-left:auto;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.f input,.f textarea,.f select{width:100%;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px}
+.f label{display:grid;gap:4px;font-weight:600}
+.f input[type=radio],.f input[type=checkbox]{width:22px;height:22px;min-height:22px;flex:none;padding:0;margin:0;accent-color:var(--capu)}
+.seg label,.chk label{grid-template-columns:auto 1fr}
+.chk label:has(select){grid-template-columns:minmax(0,1fr) auto}.f .chk select{width:96px;margin:0}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.notas-f{display:grid;gap:4px}.nrow{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.nrow>span{font-weight:600;min-width:7.5em}
+.stars{display:flex;gap:2px}.stars button{width:44px;height:44px;border:0;background:transparent;font-size:28px;line-height:1;cursor:pointer;color:var(--soft);padding:0}
+.stars button.on{color:var(--fruit)}
+.c-notas{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--ink)}.c-notas b{font-weight:700}
+.fb .del-fb{justify-self:start;min-height:36px;padding:0 10px;border:1.5px solid var(--no);border-radius:8px;background:transparent;color:var(--noT);font:600 13px Inter,sans-serif;cursor:pointer}.fb .del-fb.arm{background:var(--no);color:#fff}
+.fb{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:4px;font-size:15px}
+.fb b{font-family:Inter}
+.note{font-size:13px;color:var(--soft)}
+footer{background:var(--deep);color:#fff6ec;padding:24px max(5vw,16px) 40px;font-size:14px;max-width:none}
+footer>*{max-width:1240px;margin-inline:auto}
+@media(max-width:560px){.logo{font-size:28px}.logo .trip{font-size:30px}.fav{min-width:58px}}
+@media(max-width:400px){.wel-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.ddb .long{display:none}.ddb .short{display:inline}}
+@media(max-width:600px){.hdr{border-radius:0 0 32px 32px}.tabrow{justify-content:flex-start}.ddb{padding:0 12px;font-size:14px}.srow{flex-wrap:wrap}.sbox{max-width:none;flex-basis:100%}.row2,.seg{grid-template-columns:1fr}}
+/* Celular: filtros en carrusel, botón flotante para sumar, diálogos como hoja inferior */
+@media(max-width:700px){
+ .wrap{padding-inline:16px}
+ .bar{gap:8px;padding-top:12px}
+ .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}
+ .dlg{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
+ .dlg h2{font-size:22px}
+ .dlg .acts{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 4px;margin-top:-4px;display:flex;flex-wrap:wrap}
+ .dlg .acts{flex-wrap:wrap}.dlg .acts .btn{flex:1 1 0;white-space:nowrap}
+ .dlg .acts .del{flex:1 1 100%;order:3;margin-left:0}
+ .reco{margin-inline:-4px}
+}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="hdr">
+ <div class="hdr-in">
+  <div class="hdr-top">
+   <div class="hdr-left">
+   <button class="fav home" data-home aria-label="Inicio" title="Inicio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h4.5v-5.5h4v5.5h4.5V10"/></svg>
+    <span>Inicio</span>
+   </button>
+   </div>
+   <a class="logo" href="#inicio" data-home aria-label="FoodTrip, ir al inicio"><span>Food</span><span class="trip">Trip</span></a>
+   <div class="hdr-acts">
+   <button class="fav" data-cat="wish" aria-label="Mi Foodlist" title="Mi Foodlist">
+    <svg class="h-in" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
+    <svg class="h-out" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>
+    <span>Foodlist</span><b id="favN"></b>
+   </button>
+   </div>
+  </div>
+  <div class="wel" id="welcome" hidden>
+   <h2 class="wel-q">¿Para qué estás hoy?</h2>
+   <div class="wel-g" id="welG"></div>
+  </div>
+  <div class="dd mom" id="momBox">
+   <button class="ddb momb" aria-expanded="false" aria-controls="pM"><span class="sr">¿Para qué estás hoy? Elegido:</span><span id="lM">Helado</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
+   <div class="ddp" id="pM" hidden><nav aria-label="Momento del día" id="tabs" class="momlist"></nav></div>
+  </div>
+ </div>
+</header>
+
+<main class="wrap" id="main">
+ <h1 class="sr">FoodTrip: lugares accesibles para comer en silla de ruedas</h1>
+ <div id="wishbar"></div>
+ <div class="filters">
+  <div class="dd">
+   <button class="ddb" aria-expanded="false" aria-controls="pZ"><span id="lZ">Zona</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
+   <div class="ddp" id="pZ" hidden><div role="group" aria-label="Zona" id="zonas" class="chips"></div></div>
+  </div>
+  <div class="dd">
+   <button class="ddb" aria-expanded="false" aria-controls="pT"><span id="lT">Tipo de lugar</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
+   <div class="ddp" id="pT" hidden><div role="group" aria-label="Tipo de lugar" id="tipos" class="chips"></div></div>
+  </div>
+  <div class="dd dd-r">
+   <button class="ddb add" aria-expanded="false" aria-controls="pA" aria-label="Sumar lugar o zona"><span class="long">Sumar lugar o zona</span><span class="short" aria-hidden="true">+ Sumar</span></button>
+   <div class="ddp" id="pA" hidden><button class="mi" id="nuevo">Sumar un lugar</button><button class="mi" id="cfg">Sumar zona o tipo de lugar</button></div>
+  </div>
+ </div>
+ <div class="srow">
+  <label class="sbox"><span class="sr">Buscar lugares</span>
+   <input id="q" type="search" placeholder="Buscar por nombre y calle" autocomplete="off">
+   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+  </label>
+  <label class="ord"><span class="sr">Ordenar</span>
+   <select id="orden"><option value="acc">Ordenar: accesibilidad</option><option value="servicio">Ordenar: servicio</option><option value="comida">Ordenar: comida</option><option value="gral">Ordenar: puntaje general</option><option value="az">Ordenar: de la A a la Z</option></select>
+  </label>
+ </div>
+ <div id="reco"></div>
+ <p class="meta" id="meta"></p>
+ <div class="grid" id="lista"></div>
+</main>
+
+<footer id="pie">
+ <p>Los puntajes los carga la comunidad de FoodTrip después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
+ <p id="modo"></p>
+</footer>
+
+<dialog id="dlgFb">
+ <form class="dlg f" id="formFb" method="dialog">
+  <div><p class="note" id="fbLugar"></p><h2>¿Cómo te fue?</h2></div>
+  <fieldset>
+   <legend>¿Es accesible en silla de ruedas?</legend>
+   <div class="seg">
+    <label><input type="radio" name="apto" value="si" required><span>Sí, apto</span></label>
+    <label><input type="radio" name="apto" value="parcial"><span>Con ayuda</span></label>
+    <label><input type="radio" name="apto" value="no"><span>No apto</span></label>
+   </div>
+  </fieldset>
+  <fieldset>
+   <legend>Detalle</legend>
+   <div class="chk" id="checks"></div>
+  </fieldset>
+  <fieldset>
+   <legend>Puntajes, de 1 a 5</legend>
+   <div id="stars" class="notas-f"></div>
+  </fieldset>
+  <div class="row2">
+   <label>Fecha de visita<input type="date" name="fecha" required></label>
+   <label>Firmado por<input name="firma" maxlength="40" placeholder="Opcional"></label>
+  </div>
+  <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
+  <p class="note" id="fbErr" role="alert"></p>
+  <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgVer"><div class="dlg"><h2 id="verT"></h2><div id="verL"></div><div class="acts"><button class="btn ghost" data-close>Cerrar</button></div></div></dialog>
+
+<dialog id="dlgLugar">
+ <form class="dlg f" id="formLugar" method="dialog">
+  <h2 id="lugT">Sumar un lugar</h2>
+  <p class="note" id="lugN">Para los que tienen guardados en Instagram y todavía no están en la lista.</p>
+  <label>Nombre<input name="n" required maxlength="60"></label>
+  <div class="row2">
+   <label>Zona<select name="z" id="selZ"></select></label>
+   <label>Tipo de lugar<select name="t" id="selT"></select></label>
+  </div>
+  <label>Dirección<input name="d" maxlength="80"></label>
+  <fieldset><legend>Sirve para</legend><div class="chk" id="catsNuevo"></div></fieldset>
+  <label>Link de Instagram<input name="ig" type="url" placeholder="https://instagram.com/…"></label>
+  <p class="note">El nombre, la dirección y la zona se ven para toda la comunidad. No hace falta poner datos personales.</p>
+  <label id="lugW" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="w" checked style="width:20px;min-height:20px">Agregarlo a mi Foodlist</label>
+  <p class="note" id="lugErr" role="alert"></p>
+  <div class="acts"><button class="btn" value="ok" id="lugOk">Agregar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn ghost del" type="button" id="lugDel">Eliminar lugar</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgSh">
+ <div class="dlg f">
+  <h2>Recomendar este lugar</h2>
+  <label>Sumale una nota (opcional)<input id="shNota" maxlength="120" placeholder="Tiene rampa por la entrada de al lado"></label>
+  <label>Mensaje<textarea id="shTxt" rows="5" readonly></textarea></label>
+  <p class="note" id="shMsg" role="status"></p>
+  <div class="acts"><button class="btn" type="button" id="shCopy">Copiar mensaje</button><a class="btn ghost" id="shWa" target="_blank" rel="noopener">WhatsApp</a><button class="btn ghost" type="button" data-close>Cerrar</button></div>
+  <p class="note">Tu amigo tiene que tener acceso a la app para abrir el link.</p>
+ </div>
+</dialog>
+
+<dialog id="dlgCfg">
+ <div class="dlg f">
+  <h2>Zonas y tipos de lugar</h2>
+  <form id="formZ" class="inl" method="dialog"><input name="v" maxlength="40" placeholder="Nueva zona, ej. Castelar" aria-label="Nueva zona" required><button class="btn">Agregar</button></form>
+  <div class="lst" id="lstZ"></div>
+  <form id="formT" class="inl" method="dialog"><input name="v" maxlength="40" placeholder="Nuevo tipo, ej. Heladería" aria-label="Nuevo tipo" required><button class="btn">Agregar</button></form>
+  <div class="lst" id="lstT"></div>
+  <p class="note" id="cfgErr" role="alert"></p>
+  <div class="acts"><button class="btn ghost" data-close>Listo</button></div>
+ </div>
+</dialog>
+
+<script>
+{
+const CATS=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],["almuerzo","Almuerzo"],["merienda","Merienda"],["cena","Cena"]];
+/* Íconos provisorios de cada momento (se reemplazan por las ilustraciones propias) */
+const ICM={
+ heladeria:'<path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M6.5 10h11L12 21z"/><path d="M9.5 13.5l4 3.5M14.5 13l-3 3"/>',
+ desayuno:'<path d="M4 10h12v4.5A5.5 5.5 0 0 1 10.5 20h-1A5.5 5.5 0 0 1 4 14.5z"/><path d="M16 11.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3.5c-.7 1 .7 2 0 3.5M12 3.5c-.7 1 .7 2 0 3.5"/>',
+ brunch:'<path d="M12 4.5c3.3 0 4.6 2.2 6.3 3.6 1.9 1.6 2.6 3.7 1.8 6-1 2.9-4 5.4-8.1 5.4s-7-2.2-8-5c-.8-2.4.2-4.6 2-6.2C7.6 6.8 8.8 4.5 12 4.5z"/><circle cx="12" cy="12.5" r="3"/>',
+ almuerzo:'<circle cx="12" cy="12" r="5"/><path d="M3 4v4.5a1.5 1.5 0 0 0 3 0V4M4.5 9v11"/><path d="M21 4c-1.6 0-2.6 2.2-2.6 5.5H21V20"/>',
+ merienda:'<path d="M6 12h12l-1.6 8H7.6z"/><path d="M6 12a3 3 0 0 1 1.6-5.6 4.4 4.4 0 0 1 8.8 0A3 3 0 0 1 18 12"/><path d="M10.2 12.5l.4 7M13.8 12.5l-.4 7"/>',
+ cena:'<path d="M7 3h8v4.5a4 4 0 0 1-8 0z"/><path d="M11 11.5V20M7.5 20h7"/><path d="M19.5 3.5a2.6 2.6 0 1 0 1.8 4.6 3.2 3.2 0 0 1-1.8-4.6z"/>'};
+const icm=k=>`<svg class="icm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k]||""}</svg>`;
+const ZONAS_BASE=["Morón","Haedo","Ramos Mejía","CABA","Palermo (Caba)"];
+const TIPOS_BASE=["Heladería","Cafetería","Restaurante","Bodegón","Pizzería","Panadería / pastelería","Bar"];
+let zonasX=[],tiposX=[];
+const ZONAS=()=>[...new Set([...ZONAS_BASE,...zonasX])];
+const TIPOS=()=>[...new Set([...TIPOS_BASE,...tiposX])];
+const CHECKS=[["entrada","Entrada sin escalones o con rampa"],["puerta","Puerta ancha"],["circulacion","Espacio entre mesas"],["mesas","Mesas a buena altura"],["bano","Baño adaptado"],["vereda","Vereda y acceso en buen estado"]];
+const NOTAS=[["acc","Accesibilidad"],["servicio","Servicio"],["comida","Comida"]];
+const H="heladeria";
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* Identificador anónimo de este navegador: permite editar o borrar lo que uno cargó */
+const DEV=(()=>{try{let d=localStorage.getItem("ft_device");if(!d){d=crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem("ft_device",d)}return d}catch(e){return "tmp-"+Date.now().toString(36)+Math.random().toString(36).slice(2)}})();
+/* Clave de administradora: se activa una vez abriendo la app con ?admin=TU_CLAVE (y se borra con ?admin=) */
+let ADMIN_KEY=null;
+try{const u=new URL(location.href);if(u.searchParams.has("admin")){const k=u.searchParams.get("admin");k?localStorage.setItem("ft_admin",k):localStorage.removeItem("ft_admin");u.searchParams.delete("admin");history.replaceState(null,"",u.pathname+u.search+u.hash)}ADMIN_KEY=localStorage.getItem("ft_admin")}catch(e){}
+
+let st={elegido:false,prev:null,cat:H,zonas:new Set(),tipos:new Set(),q:"",orden:"acc"};
+let lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
+let wish=LS.get("ft_wish",{});
+const APP_URL=location.origin+location.pathname;
+const slugOf=p=>"l-"+String(p.id).toLowerCase().replace(/[^a-z0-9-]/g,"");
+const esCat=h=>h==="wish"||CATS.some(c=>c[0]===h);
+try{const h=location.hash.slice(1);
+ if(h.startsWith("l-")){recoSlug=h;st.elegido=true;const g=localStorage.getItem("ft_cat");if(g&&esCat(g))st.cat=g}
+ else if(esCat(h)){st.cat=h;st.elegido=true}
+ else{const g=localStorage.getItem("ft_cat");if(g&&esCat(g)){st.cat=g;st.elegido=true}}}catch(e){}
+const puedeEditar=p=>admin||(p.mine&&!p.base);
+const mapa=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.n,p.d,p.z].filter(Boolean).join(", "));
+
+/* ---------- Conexión con el servidor ---------- */
+async function api(method,path,body){
+ const h={"X-Device":DEV};if(ADMIN_KEY)h["X-Admin-Key"]=ADMIN_KEY;if(body)h["content-type"]="application/json";
+ let r;try{r=await fetch("/api/"+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("No hay conexión. Revisá internet y probá de nuevo.")}
+ let d={};try{d=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(d.error||"No se pudo conectar con el servidor.");
+ return d;
+}
+let ultimaCarga=0;
+async function cargar(){
+ try{
+  const d=await api("GET","data");admin=!!d.admin;
+  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine}));
+  feedbacks=d.feedback||[];zonasX=d.zonas||[];tiposX=d.tipos||[];
+  $("#modo").textContent=admin?"Modo administradora: podés editar y borrar cualquier lugar u opinión.":(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+ }catch(e){$("#modo").textContent=e.message}
+ ultimaCarga=Date.now();listo=true;render();
+}
+addEventListener("focus",()=>{if(Date.now()-ultimaCarga>15000)cargar()});
+
+/* ---------- Puntajes de la comunidad ---------- */
+const prom=(fs,k)=>{const v=fs.map(f=>f[k]).filter(n=>n>=1&&n<=5);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+function resumen(id){
+ const fs=feedbacks.filter(f=>f.lugar===id);
+ if(!fs.length)return{cls:"",txt:"",n:0,acc:null,servicio:null,comida:null,gral:null};
+ const cuenta={si:0,parcial:0,no:0};fs.forEach(f=>cuenta[f.apto]=(cuenta[f.apto]||0)+1);
+ const top=Object.entries(cuenta).sort((a,b)=>b[1]-a[1])[0][0];
+ const acc=prom(fs,"acc"),servicio=prom(fs,"servicio"),comida=prom(fs,"comida");
+ const ps=[acc,servicio,comida].filter(v=>v!=null);
+ return{cls:top,txt:{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[top],n:fs.length,acc,servicio,comida,gral:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null};
+}
+const f1=v=>v==null?"—":v.toFixed(1);
+function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"visita"}`:"Todavía nadie evaluó este lugar."}
+
+function render(){
+ $("#tabs").innerHTML=CATS.map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
+ $("#welG").innerHTML=CATS.map(([k,l])=>`<button class="wel-b" data-cat="${k}">${icm(k)}<span>${l}</span></button>`).join("");
+ $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||st.cat==="wish";$("#main").hidden=!st.elegido;
+ const W=st.cat==="wish";
+ $("#wishbar").innerHTML=W?`<h2>Tu Foodlist</h2>`:"";
+ const fav=$(".fav[data-cat=wish]"),nW=Object.keys(wish).length;
+ fav.setAttribute("aria-pressed",String(W));fav.setAttribute("aria-label","Mi Foodlist"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
+ $("#favN").textContent=nW||"";
+ $("#lM").textContent=W?"Tu Foodlist":(CATS.find(c=>c[0]===st.cat)||CATS[0])[1];
+ $("#lZ").textContent=st.zonas.size?`Zona (${st.zonas.size})`:"Zona";$("#lT").textContent=st.tipos.size?`Tipo de lugar (${st.tipos.size})`:"Tipo de lugar";
+ $("#zonas").innerHTML=ZONAS().map(z=>`<button class="chip" aria-pressed="${st.zonas.has(z)}" data-z="${esc(z)}">${esc(z)}</button>`).join("");
+ $("#tipos").innerHTML=TIPOS().map(z=>`<button class="chip" aria-pressed="${st.tipos.has(z)}" data-ti="${esc(z)}">${esc(z)}</button>`).join("");
+ $("#selZ").innerHTML=ZONAS().map(z=>`<option>${esc(z)}</option>`).join("");
+ $("#selT").innerHTML=TIPOS().map(z=>`<option>${esc(z)}</option>`).join("");
+ $("#lstZ").innerHTML=ZONAS().map(z=>`<span class="tag">${esc(z)}</span>`).join("");
+ $("#lstT").innerHTML=TIPOS().map(z=>`<span class="tag">${esc(z)}</span>`).join("");
+ const rp=recoSlug&&lugares.find(p=>slugOf(p)===recoSlug);
+ $("#reco").innerHTML=rp?`<div class="reco" role="status"><span>Te recomendaron <b>${esc(rp.n)}</b> · ${esc(rp.z)}${rp.d?" · "+esc(rp.d):""}</span>
+  <button class="btn" data-rw="${esc(rp.id)}">${wish[rp.id]?"♥ Ya está en tu Foodlist":"♡ Sumar a mi Foodlist"}</button>
+  <button class="btn" data-rv="${esc(rp.id)}">Ver ficha</button><button class="btn x" data-rx aria-label="Cerrar recomendación">✕</button></div>`
+  :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
+ const q=st.q.toLowerCase();
+ let items=lugares.filter(p=>(W?wish[p.id]:p.cats.includes(st.cat))&&(!st.zonas.size||st.zonas.has(p.z))&&(!st.tipos.size||st.tipos.has(p.t))&&(!q||(p.n+" "+p.d).toLowerCase().includes(q)));
+ items.forEach(p=>p.res=resumen(p.id));
+ const k=st.orden,val=p=>p.res[k]??-1;
+ items.sort((a,b)=>k==="az"?a.n.localeCompare(b.n,"es"):(val(b)-val(a))||(b.res.n-a.res.n)||a.n.localeCompare(b.n,"es"));
+ if(W)items.sort((a,b)=>(!!wish[a.id].visitado)-(!!wish[b.id].visitado));
+ const ev=items.filter(p=>p.res.n).length;
+ $("#meta").textContent=!listo?"Cargando lugares…":W?`${items.length} en tu Foodlist - ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} - ${ev} ${ev===1?"evaluado":"evaluados"}`;
+ $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
+  <article class="card">
+   <div class="c-top">
+    <div><div class="c-zona">#${i+1} - ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
+     <h3 class="c-name">${esc(p.n)}</h3>
+     <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` - ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
+    ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}${IC.star}</div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
+   </div>
+   <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+   <div class="c-st ${r.cls}">${IC.award}<span>${estado(r)}</span></div>
+   ${r.n?`<div class="c-notas"><span>Accesibilidad <b>${f1(r.acc)}</b></span><span>Servicio <b>${f1(r.servicio)}</b></span><span>Comida <b>${f1(r.comida)}</b></span></div>`:""}
+   <div class="c-foot">
+    <div class="c-links">
+     <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
+     <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
+     ${p.ig?`<a class="c-link" href="${esc(p.ig)}" target="_blank" rel="noopener">Instagram</a>`:""}
+     ${r.n?`<button class="c-link" data-ver="${id}">Opiniones</button>`:""}
+     ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
+     ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
+    </div>
+    <div class="c-main">
+     <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi Foodlist" title="${w?"En tu Foodlist":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
+     <button class="c-btn" data-fb="${id}">Cargar feedback</button>
+    </div>
+   </div>
+  </article>`}).join(""):`<div class="empty">${W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
+}
+
+const IC={
+ star:'<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ff9a40" d="M13.2222 6.52557C13.3668 6.41789 13.474 6.26768 13.5288 6.096C13.5837 5.92432 13.5834 5.73978 13.5281 5.56824C13.4728 5.39671 13.3652 5.24679 13.2204 5.13951C13.0755 5.03222 12.9008 4.97295 12.7206 4.97001L9.22056 4.83779C9.20336 4.8366 9.18686 4.83046 9.17306 4.82011C9.15926 4.80976 9.14875 4.79564 9.14279 4.77945L7.93334 1.51279C7.87258 1.34659 7.76221 1.20308 7.61718 1.10169C7.47215 1.0003 7.29947 0.945923 7.12251 0.945923C6.94555 0.945923 6.77287 1.0003 6.62784 1.10169C6.48281 1.20308 6.37244 1.34659 6.31168 1.51279L5.10612 4.79112C5.10016 4.80731 5.08965 4.82143 5.07585 4.83178C5.06205 4.84213 5.04555 4.84827 5.02834 4.84945L1.52834 4.98168C1.34813 4.98462 1.17336 5.04389 1.02854 5.15117C0.883716 5.25846 0.776099 5.40838 0.72078 5.57991C0.66546 5.75144 0.665212 5.93599 0.72007 6.10767C0.774928 6.27935 0.882141 6.42956 1.02668 6.53723L3.77223 8.69557C3.78597 8.70638 3.79624 8.72098 3.80177 8.73757C3.8073 8.75416 3.80785 8.772 3.80334 8.7889L2.85834 12.1372C2.80937 12.3077 2.81412 12.4892 2.87193 12.6569C2.92974 12.8246 3.03782 12.9704 3.18145 13.0746C3.32508 13.1787 3.4973 13.236 3.67468 13.2388C3.85206 13.2415 4.02598 13.1896 4.17279 13.09L7.0739 11.1456C7.08819 11.1357 7.10514 11.1304 7.12251 11.1304C7.13988 11.1304 7.15683 11.1357 7.17112 11.1456L10.0722 13.09C10.2171 13.193 10.3904 13.2483 10.5681 13.2483C10.7458 13.2483 10.9191 13.193 11.0639 13.09C11.2076 12.9869 11.3157 12.8418 11.3735 12.6746C11.4314 12.5075 11.4359 12.3265 11.3867 12.1567L10.4339 8.79668C10.4289 8.77981 10.4291 8.76179 10.4347 8.74509C10.4403 8.72839 10.4509 8.71381 10.465 8.70334L13.2222 6.52557Z"/></svg>',
+ award:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 23.2999L8.65 20H4V15.35L0.699997 12L4 8.64995V3.99995H8.65L12 0.699951L15.35 3.99995H20V8.64995L23.3 12L20 15.35V20H15.35L12 23.2999ZM12 20.5L14 18.5V14.8C13.5667 14.55 13.2083 14.129 12.925 13.537C12.6417 12.945 12.5 12.266 12.5 11.5C12.5 10.5333 12.7167 9.70828 13.15 9.02495C13.5833 8.34162 14.1167 7.99995 14.75 7.99995C15.3667 7.99995 15.896 8.34162 16.338 9.02495C16.78 9.70828 17.0007 10.5333 17 11.5C17 12.2833 16.8583 12.971 16.575 13.563C16.2917 14.155 15.9333 14.5673 15.5 14.8V18H18V14.5L20.5 12L18 9.49995V5.99995H14.5L12 3.49995L9.5 5.99995H6V9.49995L3.5 12L6 14.5V18H8.5V14C8.06666 13.9 7.70833 13.671 7.425 13.313C7.14166 12.955 7 12.5423 7 12.075V7.99995H8V11.775H8.75V7.99995H9.75V11.775H10.5V7.99995H11.5V12.075C11.5 12.5416 11.3583 12.9543 11.075 13.313C10.7917 13.6716 10.4333 13.9006 10 14V18.5L12 20.5Z"/></svg>',
+ heart:'<svg viewBox="0 0 15 15" aria-hidden="true"><path fill="#fff" d="M10.3125 1.875C9.225 1.875 8.18125 2.38125 7.5 3.18125C6.81875 2.38125 5.775 1.875 4.6875 1.875C2.7625 1.875 1.25 3.3875 1.25 5.3125C1.25 7.675 3.375 9.6 6.59375 12.525L7.5 13.3438L8.40625 12.5188C11.625 9.6 13.75 7.675 13.75 5.3125C13.75 3.3875 12.2375 1.875 10.3125 1.875ZM7.5625 11.5938L7.5 11.6562L7.4375 11.5938C4.4625 8.9 2.5 7.11875 2.5 5.3125C2.5 4.0625 3.4375 3.125 4.6875 3.125C5.65 3.125 6.5875 3.74375 6.91875 4.6H8.0875C8.4125 3.74375 9.35 3.125 10.3125 3.125C11.5625 3.125 12.5 4.0625 12.5 5.3125C12.5 7.11875 10.5375 8.9 7.5625 11.5938Z"/></svg>',
+ share:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path opacity=".2" fill="currentColor" d="M20.79 4.75009C20.79 3.94516 20.4702 3.17319 19.9011 2.60402C19.3319 2.03485 18.5599 1.71509 17.755 1.71509C16.9501 1.71509 16.1781 2.03485 15.6089 2.60402C15.0398 3.17319 14.72 3.94516 14.72 4.75009C14.72 5.55502 15.0398 6.32698 15.6089 6.89616C16.1781 7.46533 16.9501 7.78509 17.755 7.78509C18.5599 7.78509 19.3319 7.46533 19.9011 6.89616C20.4702 6.32698 20.79 5.55502 20.79 4.75009ZM20.8 19.2401C20.8 18.4352 20.4802 17.6632 19.9111 17.094C19.3419 16.5248 18.5699 16.2051 17.765 16.2051C16.9601 16.2051 16.1881 16.5248 15.6189 17.094C15.0498 17.6632 14.73 18.4352 14.73 19.2401C14.73 20.0437 15.0492 20.8144 15.6175 21.3826C16.1857 21.9509 16.9564 22.2701 17.76 22.2701C18.5636 22.2701 19.3343 21.9509 19.9025 21.3826C20.4708 20.8144 20.79 20.0437 20.79 19.2401M8.92001 11.8701C8.92001 11.0652 8.60025 10.2932 8.03108 9.72402C7.4619 9.15485 6.68994 8.83509 5.88501 8.83509C5.08007 8.83509 4.30811 9.15485 3.73894 9.72402C3.16976 10.2932 2.85001 11.0652 2.85001 11.8701C2.85001 12.675 3.16976 13.447 3.73894 14.0162C4.30811 14.5853 5.08007 14.9051 5.88501 14.9051C6.68994 14.9051 7.4619 14.5853 8.03108 14.0162C8.60025 13.447 8.92001 12.675 8.92001 11.8701Z"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8.62001 14.1901L14.72 17.7101M8.62001 9.55012L14.72 6.02012M20.78 4.75012C20.784 4.3511 20.7084 3.95529 20.5575 3.58586C20.4067 3.21644 20.1836 2.88081 19.9015 2.59865C19.6193 2.31649 19.2837 2.09345 18.9143 1.9426C18.5448 1.79175 18.149 1.71611 17.75 1.72012C17.1507 1.72012 16.5649 1.89783 16.0666 2.23077C15.5683 2.56371 15.18 3.03693 14.9507 3.59059C14.7213 4.14425 14.6613 4.75348 14.7782 5.34125C14.8951 5.92901 15.1837 6.4689 15.6075 6.89266C16.0312 7.31641 16.5711 7.60499 17.1589 7.7219C17.7466 7.83881 18.3559 7.77881 18.9095 7.54948C19.4632 7.32014 19.9364 6.93178 20.2694 6.4335C20.6023 5.93522 20.78 5.3494 20.78 4.75012ZM20.79 19.2401C20.794 18.8411 20.7184 18.4453 20.5675 18.0759C20.4167 17.7064 20.1936 17.3708 19.9115 17.0886C19.6293 16.8065 19.2937 16.5834 18.9243 16.4326C18.5548 16.2817 18.159 16.2061 17.76 16.2101C17.1607 16.2101 16.5749 16.3878 16.0766 16.7208C15.5783 17.0537 15.19 17.5269 14.9607 18.0806C14.7313 18.6343 14.6713 19.2435 14.7882 19.8312C14.9051 20.419 15.1937 20.9589 15.6175 21.3827C16.0412 21.8064 16.5811 22.095 17.1689 22.2119C17.7566 22.3288 18.3659 22.2688 18.9195 22.0395C19.4732 21.8101 19.9464 21.4218 20.2794 20.9235C20.6123 20.4252 20.79 19.8394 20.79 19.2401ZM8.91001 11.8701C8.91536 11.4703 8.84071 11.0734 8.69046 10.7028C8.54021 10.3322 8.31739 9.99538 8.03509 9.71215C7.75279 9.42891 7.41671 9.20498 7.04662 9.05351C6.67652 8.90204 6.27988 8.82609 5.88001 8.83012C5.28116 8.83013 4.69573 9.00758 4.19767 9.34008C3.69961 9.67258 3.31125 10.1452 3.08162 10.6983C2.852 11.2514 2.79141 11.8601 2.90752 12.4476C3.02362 13.0351 3.31121 13.575 3.73396 13.9991C4.15672 14.4233 4.69567 14.7126 5.28278 14.8307C5.86988 14.9487 6.47879 14.8901 7.03262 14.6623C7.58646 14.4345 8.06037 14.0477 8.39451 13.5508C8.72864 13.0538 8.90803 12.469 8.91001 11.8701Z"/></svg>',
+ map:'<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path opacity=".2" fill="currentColor" d="M1.72 7.16C1.72 6.42 1.72 6.06 1.92 5.79C2.12 5.52 2.48 5.43 3.18 5.23L5.87 4.48C7.03 4.16 7.6 3.99 8 4.29C8.4 4.59 8.4 5.19 8.4 6.41V16.13C8.4 16.87 8.4 17.23 8.19 17.5C7.98 17.77 7.63 17.87 6.92 18.06L4.23 18.79C3.07 19.11 2.49 19.27 2.1 18.97C1.7 18.67 1.7 18.07 1.7 16.87L1.72 7.16ZM15.64 7.83C15.64 7.1 15.64 6.73 15.84 6.47C16.05 6.2 16.4 6.1 17.11 5.91L19.79 5.16C20.96 4.83 21.54 4.67 21.93 4.97C22.32 5.27 22.33 5.87 22.33 7.08V16.81C22.33 17.54 22.33 17.91 22.13 18.18C21.93 18.45 21.56 18.55 20.85 18.74L18.17 19.47C17.01 19.79 16.43 19.95 16.04 19.65C15.64 19.35 15.64 18.75 15.64 17.55V7.83Z"/><path stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M8.4 18.32V4.22005M15.77 20.16V6.06005M22.33 6.56005V17C22.33 17.66 22.33 18 22.14 18.25C21.96 18.51 21.66 18.62 21.05 18.83C19.52 19.37 17 20.17 15.55 20.17C13.38 20.17 10 18.36 8.22 18.36C7.36 18.36 5.82 18.78 4.47 19.21C3.18 19.62 2.54 19.83 2.13 19.53C1.72 19.23 1.72 18.57 1.72 17.26V6.88005C1.72 6.23005 1.72 5.90005 1.9 5.65005C2.08 5.39005 2.38 5.28005 2.97 5.07005C4.39 4.55005 6.72 3.80005 8.22 3.80005C10.5 3.80005 13.27 5.54005 15.55 5.54005C16.59 5.54005 18.08 5.10005 19.4 4.61005C20.78 4.11005 21.47 3.85005 21.9 4.15005C22.33 4.45005 22.33 5.15005 22.33 6.56005Z"/></svg>',
+ acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="4.5" r="2"/><path d="M11 7v8h4l4 5"/><path d="M11 11h5"/><path d="M7 11.5a5 5 0 1 0 6 7.5"/></svg>',
+ edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4"/><path d="m13.5 6.5 4 4"/></svg>',
+ visit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
+ visitOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8 12.5 2.8 2.8 5.2-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ heartOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>'};
+
+function abrirFb(id){
+ actual=lugares.find(p=>p.id===id);if(!actual)return;
+ const f=$("#formFb");f.reset();notas={acc:0,servicio:0,comida:0};pintarNotas();$("#fbErr").textContent="";
+ {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ $("#fbLugar").textContent=actual.n+" · "+actual.z;
+ $("#dlgFb").showModal();
+}
+function pintarNotas(){
+ $("#stars").innerHTML=NOTAS.map(([g,l])=>`<div class="nrow"><span id="nl-${g}">${l}</span><div class="stars" role="group" aria-labelledby="nl-${g}">${[1,2,3,4,5].map(n=>`<button type="button" class="${n<=notas[g]?"on":""}" data-g="${g}" data-s="${n}" aria-label="${l}: ${n} de 5" aria-pressed="${n===notas[g]}">${n<=notas[g]?"★":"☆"}</button>`).join("")}</div></div>`).join("");
+}
+function verOps(id){
+ const p=lugares.find(x=>x.id===id);if(!p)return;
+ const fs=feedbacks.filter(f=>f.lugar===id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
+ $("#verT").textContent=p.n;
+ $("#verL").innerHTML=fs.map(f=>`<div class="fb"><b>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[f.apto]||""}</b>
+  <span>Accesibilidad ${f.acc||"—"} · Servicio ${f.servicio||"—"} · Comida ${f.comida||"—"}</span>
+  <span class="note">${esc(f.fecha||"")}${f.firma?" · "+esc(f.firma):""}</span>
+  ${f.checks&&Object.keys(f.checks).length?`<span>${CHECKS.filter(c=>f.checks[c[0]]).map(c=>`${c[1]}: ${f.checks[c[0]]==="si"?"sí":"no"}`).map(esc).join(" · ")}</span>`:""}
+  ${f.comentario?`<span>${esc(f.comentario)}</span>`:""}
+  ${f.mine||admin?`<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button>`:""}</div>`).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
+ if(!$("#dlgVer").open)$("#dlgVer").showModal();
+}
+async function borrarFb(btn){
+ if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent="¿Seguro? Tocá de nuevo para borrar";return}
+ const fb=feedbacks.find(f=>f.id===btn.dataset.delfb);
+ try{await api("DELETE","feedback/"+encodeURIComponent(btn.dataset.delfb));await cargar();if(fb)verOps(fb.lugar)}
+ catch(e){btn.classList.remove("arm");btn.textContent=e.message}
+}
+
+$("#checks").innerHTML=CHECKS.map(([k,l])=>`<label>${l}<select name="c_${k}" aria-label="${l}"><option value="">—</option><option value="si">Sí</option><option value="no">No</option></select></label>`).join("");
+$("#catsNuevo").innerHTML=CATS.map(([k,l])=>`<label><input type="checkbox" name="cat" value="${k}">${l}</label>`).join("");
+
+function cerrarDD(salvo){document.querySelectorAll(".ddb[aria-expanded=true]").forEach(b=>{if(b!==salvo){b.setAttribute("aria-expanded","false");$("#"+b.getAttribute("aria-controls")).hidden=true}})}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarDD()});
+document.addEventListener("click",e=>{
+ if(!e.target.closest(".dd"))cerrarDD();
+ const t=e.target.closest("button,a");if(!t)return;
+ if(t.classList.contains("ddb")){const ab=t.getAttribute("aria-expanded")==="true";cerrarDD(t);t.setAttribute("aria-expanded",String(!ab));$("#"+t.getAttribute("aria-controls")).hidden=ab;return}
+ if(t.closest("#pA"))cerrarDD();
+ if(t.hasAttribute("data-home")){e.preventDefault();cerrarDD();st.elegido=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}render();window.scrollTo(0,0);return}
+ if(t.classList.contains("fav")&&st.cat==="wish"){const v=(CATS.find(c=>c[0]===st.prev)||CATS[0])[0];st.cat=v;try{history.replaceState(null,"","#"+v)}catch(_){}render();return}
+ if(t.dataset.cat){if(t.dataset.cat==="wish"&&st.cat!=="wish")st.prev=st.cat;st.cat=t.dataset.cat;const primera=!st.elegido;st.elegido=true;cerrarDD();try{history.replaceState(null,"","#"+st.cat);if(st.cat!=="wish")localStorage.setItem("ft_cat",st.cat)}catch(_){}render();if(primera)$(".momb").focus({preventScroll:true})}
+ else if(t.dataset.z){st.zonas.has(t.dataset.z)?st.zonas.delete(t.dataset.z):st.zonas.add(t.dataset.z);render()}
+ else if(t.dataset.ti){st.tipos.has(t.dataset.ti)?st.tipos.delete(t.dataset.ti):st.tipos.add(t.dataset.ti);render()}
+ else if(t.id==="cfg"){$("#cfgErr").textContent="";$("#dlgCfg").showModal()}
+ else if(t.dataset.w){const id=t.dataset.w;setWish(id,wish[id]?null:{lugar:id,visitado:false,agregado:Date.now()})}
+ else if(t.dataset.v){const w=wish[t.dataset.v];if(w)setWish(t.dataset.v,{...w,visitado:!w.visitado})}
+ else if(t.dataset.fb)abrirFb(t.dataset.fb);
+ else if(t.dataset.ver)verOps(t.dataset.ver);
+ else if(t.dataset.delfb)borrarFb(t);
+ else if(t.dataset.s&&t.dataset.g){notas[t.dataset.g]=notas[t.dataset.g]===+t.dataset.s?0:+t.dataset.s;pintarNotas();const b=document.querySelector(`[data-g="${t.dataset.g}"][data-s="${t.dataset.s}"]`);if(b)b.focus()}
+ else if(t.hasAttribute("data-close"))t.closest("dialog").close();
+ else if(t.id==="nuevo")abrirLugar(null);
+ else if(t.dataset.ed)abrirLugar(t.dataset.ed);
+ else if(t.dataset.sh)abrirShare(t.dataset.sh);
+ else if(t.id==="shCopy")copiar();
+ else if(t.dataset.rw){const id=t.dataset.rw;if(!wish[id])setWish(id,{lugar:id,visitado:false,agregado:Date.now()})}
+ else if(t.dataset.rv){const p=lugares.find(x=>x.id===t.dataset.rv);if(p){st.cat=p.cats.includes(st.cat)?st.cat:p.cats[0];st.zonas.clear();st.tipos.clear();st.q=p.n;$("#q").value=p.n;render();$("#lista").scrollIntoView({behavior:"smooth"})}}
+ else if(t.hasAttribute("data-rx")){recoSlug=null;try{history.replaceState(null,"","#"+st.cat)}catch(_){}render()}
+ else if(t.id==="lugDel")borrarLugar(t);
+});
+$("#q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#meta").scrollIntoView({behavior:"smooth",block:"start"})}});
+$("#orden").addEventListener("change",e=>{st.orden=e.target.value;render()});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
+
+function mensaje(){
+ const p=shP,nota=$("#shNota").value.trim();
+ return `Te recomiendo ${p.n} (${p.t||"lugar"} en ${p.z}${p.d?", "+p.d:""}).${nota?"\n"+nota:""}\nMiralo en FoodTrip: ${APP_URL}#${slugOf(p)}`;
+}
+function pintarShare(){const m=mensaje();$("#shTxt").value=m;$("#shWa").href="https://wa.me/?text="+encodeURIComponent(m)}
+function abrirShare(id){shP=lugares.find(p=>p.id===id);if(!shP)return;$("#shNota").value="";$("#shMsg").textContent="";pintarShare();$("#dlgSh").showModal()}
+async function copiar(){
+ try{await navigator.clipboard.writeText($("#shTxt").value);$("#shMsg").textContent="Copiado. Pegalo donde quieras."}
+ catch(e){const ta=$("#shTxt");ta.focus();ta.select();$("#shMsg").textContent="No pude copiar solo: el texto quedó seleccionado, copialo con el teclado o manteniendo apretado."}
+}
+$("#shNota").addEventListener("input",pintarShare);
+
+function abrirLugar(id){
+ const f=$("#formLugar");f.reset();$("#lugErr").textContent="";
+ const p=id?lugares.find(x=>x.id===id):null;editId=p?p.id:null;
+ $("#lugT").textContent=p?"Editar lugar":"Sumar un lugar";
+ $("#lugN").textContent=p?"Los cambios se ven para todas las personas que usan la app.":"Para los que tienen guardados en Instagram y todavía no están en la lista.";
+ $("#lugOk").textContent=p?"Guardar cambios":"Agregar";
+ $("#lugW").style.display=p?"none":"flex";
+ const del=$("#lugDel");del.hidden=!p;del.classList.remove("arm");del.textContent="Eliminar lugar";
+ if(p){
+  for(const [sel,v] of [["#selZ",p.z],["#selT",p.t]]){const el=$(sel);if(v&&![...el.options].some(o=>o.value===v))el.add(new Option(v,v));el.value=v||el.options[0]?.value}
+  f.n.value=p.n||"";f.d.value=p.d||"";f.ig.value=p.ig||"";
+  f.querySelectorAll("[name=cat]").forEach(c=>c.checked=(p.cats||[]).includes(c.value));
+ }
+ $("#dlgLugar").showModal();
+}
+async function borrarLugar(btn){
+ if(!editId)return;
+ if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent="¿Seguro? Tocá de nuevo para eliminar";return}
+ const id=editId;
+ try{await api("DELETE","lugares/"+encodeURIComponent(id));if(wish[id])setWish(id,null);editId=null;$("#dlgLugar").close();await cargar()}
+ catch(err){btn.classList.remove("arm");btn.textContent="Eliminar lugar";$("#lugErr").textContent=err.message}
+}
+function setWish(id,obj){if(obj)wish[id]=obj;else delete wish[id];LS.set("ft_wish",wish);render()}
+
+$("#formFb").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target;
+ if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
+ const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
+ const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim()};
+ const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
+ try{await api("POST","feedback",body);$("#dlgFb").close();const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar()}
+ catch(err){$("#fbErr").textContent=err.message}
+ finally{ok.disabled=false}
+});
+$("#formLugar").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.target;
+ const cats=[...f.querySelectorAll("[name=cat]:checked")].map(x=>x.value);
+ if(!cats.length){$("#lugErr").textContent="Marcá al menos un momento del día.";return}
+ const ig=f.ig.value.trim();
+ if(ig&&!/^https?:\/\//i.test(ig)){$("#lugErr").textContent="El link de Instagram tiene que empezar con https://";return}
+ const body={nombre:f.n.value.trim(),zona:f.z.value,tipo:f.t.value,direccion:f.d.value.trim(),cats,ig};
+ $("#lugErr").textContent="Guardando…";
+ try{
+  if(editId){await api("PUT","lugares/"+encodeURIComponent(editId),body);editId=null}
+  else{const d=await api("POST","lugares",body);if(f.w.checked&&d.id)setWish(d.id,{lugar:d.id,visitado:false,agregado:Date.now()});if(st.cat!=="wish"&&!cats.includes(st.cat))st.cat=cats[0]}
+  $("#dlgLugar").close();await cargar();
+ }catch(err){$("#lugErr").textContent=err.message}
+});
+for(const [fid,col,lista] of [["#formZ","zonas",ZONAS],["#formT","tipos",TIPOS]]){
+ $(fid).addEventListener("submit",async e=>{
+  e.preventDefault();const inp=e.target.v,v=inp.value.trim().replace(/\s+/g," ");
+  if(!v)return;
+  if(lista().some(x=>x.toLowerCase()===v.toLowerCase())){$("#cfgErr").textContent=`"${v}" ya existe.`;return}
+  try{await api("POST",col,{v});inp.value="";$("#cfgErr").textContent=`Listo, se agregó "${v}".`;await cargar()}
+  catch(err){$("#cfgErr").textContent=err.message}
+ });
+}
+
+render();
+cargar();
+}
+</script>
+</body>
+</html>
