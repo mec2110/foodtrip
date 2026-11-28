@@ -53,6 +53,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wel-q{font:400 24px/1.2 "Marko One",Georgia,serif;margin:18px 0 16px;color:#fff}
 .wel-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:540px;margin:0 auto}
 .wel-b{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font:17px "Marko One",Georgia,serif;cursor:pointer}
+.wel-s{width:100%;max-width:540px;margin:18px auto 0;display:flex}.wel-s .sbox{max-width:none;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.14);color:#fff}.wel-s .sbox input{color:#fff}.wel-s .sbox input::placeholder{color:#fff;opacity:.85}.wel-s .sbox:focus-within{outline-color:#fff}
+.wel-t{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:540px;margin:12px auto 0}
+.wel-t button,.wel-c button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}.wel-t button:hover,.wel-c button:hover{background:rgba(255,255,255,.16)}
+.wel-c{max-width:540px;margin:22px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#fff;font-size:14px}.wel-c h3{width:100%;margin:0 0 2px;font:400 17px "Marko One",Georgia,serif}.wel-c button[aria-current=true]{background:#fff;color:#14284a;border-color:#fff}
+.wel-com{margin:10px 0 0;color:#e3ecf8;font-size:15px}.wel-com b{color:#fff}
+.combar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 2px;padding:10px 12px;border-radius:12px;background:var(--amberBg);color:var(--amberT)}
+.combar.pub{background:transparent;padding:0}
+.combar .ddb{background:var(--card);color:var(--ink);border-color:var(--line)}.combar .cm-n{font-size:14px}
+.combar .cm-b{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid currentColor;background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.combar .cm-b.arm,.mi.arm{color:var(--redT)}
+.cp-l{display:flex;flex-direction:column;gap:8px}.cp-l button{justify-content:flex-start}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:10px 14px;border-radius:12px;background:var(--cardF);border:1px solid var(--line)}.undo button{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .wel-b:hover{background:rgba(255,255,255,.24)}.wel-b[data-cat=mias]{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px}.wel-b .icm{width:38px;height:38px}
 .mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
 .mom{display:flex;justify-content:center;margin:12px 0 6px}
@@ -216,8 +228,12 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
+   <p class="wel-com" id="welCom" hidden></p>
    <h2 class="wel-q">¿Para qué estás hoy?</h2>
    <div class="wel-g" id="welG"></div>
+   <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="O buscá: pizzería, bodegón, un nombre…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
+   <div class="wel-t" id="welT" role="group" aria-label="Buscar por tipo de lugar"></div>
+   <div class="wel-c" id="welC"></div>
   </div>
   <div class="dd mom" id="momBox">
    <button class="ddb momb" aria-expanded="false" aria-controls="pM"><span class="sr">¿Para qué estás hoy? Elegido:</span><span id="lM">Helado</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
@@ -228,6 +244,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
 
 <main class="wrap" id="main">
  <h1 class="sr">FoodTrip: lugares accesibles para comer en silla de ruedas</h1>
+ <div id="combar"></div>
  <div id="wishbar"></div>
  <div class="filters">
   <div class="dd">
@@ -245,7 +262,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
  </div>
  <div class="srow">
   <label class="sbox"><span class="sr">Buscar lugares</span>
-   <input id="q" type="search" placeholder="Buscar por nombre y calle" autocomplete="off">
+   <input id="q" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off">
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </label>
   <label class="ord"><span class="sr">Ordenar</span>
@@ -325,6 +342,46 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
  </div>
 </dialog>
 
+<dialog id="dlgCom">
+ <form class="dlg f" id="formCom" method="dialog">
+  <h2>Crear una comunidad</h2>
+  <p class="note">Una lista aparte para compartir solo con quienes invites. Los lugares y opiniones que carguen ahí no los ve nadie más.</p>
+  <label>Nombre<input name="nombre" required maxlength="40" placeholder="Ej. Amigos de Haedo"></label>
+  <p class="note" id="comErr" role="alert"></p>
+  <div class="acts"><button class="btn" value="ok">Crear</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+ </form>
+</dialog>
+
+<dialog id="dlgInv">
+ <div class="dlg f">
+  <h2 id="invT">Invitar</h2>
+  <p class="note">Quien abra este link se suma a la comunidad. Compartilo solo con las personas que quieras.</p>
+  <label>Link de invitación<input id="invLink" readonly></label>
+  <p class="note" id="invMsg" role="status"></p>
+  <div class="acts sh-acts"><button class="sh-ico" type="button" id="invCopy" aria-label="Copiar link" data-tip="Copiar link"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><a class="sh-ico wa" id="invWa" target="_blank" rel="noopener" aria-label="Enviar invitación por WhatsApp" data-tip="Enviar por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z" fill="currentColor" stroke-width="1"/></svg></a><button class="btn ghost" type="button" data-close>Listo</button></div>
+ </div>
+</dialog>
+
+<dialog id="dlgUnir">
+ <div class="dlg f">
+  <h2 id="unirT">Te invitaron a una comunidad</h2>
+  <p id="unirN"></p>
+  <p class="note">En una comunidad ves solo los lugares y opiniones que cargan sus miembros. Podés volver a la lista de FoodTrip cuando quieras.</p>
+  <p class="note" id="unirErr" role="alert"></p>
+  <div class="acts"><button class="btn" type="button" id="unirOk">Unirme</button><button class="btn ghost" type="button" data-close>Ahora no</button></div>
+ </div>
+</dialog>
+
+<dialog id="dlgCp">
+ <div class="dlg f">
+  <h2>Sumar a una comunidad</h2>
+  <p class="note" id="cpN"></p>
+  <div class="cp-l" id="cpL"></div>
+  <p class="note" id="cpMsg" role="status"></p>
+  <div class="acts"><button class="btn ghost" type="button" data-close>Listo</button></div>
+ </div>
+</dialog>
+
 <dialog id="dlgCfg">
  <div class="dlg f">
   <h2>Zonas y tipos de lugar</h2>
@@ -343,6 +400,8 @@ const CATS=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],[
 const MIAS=["mias","Mis opiniones"];
 const tengoOps=()=>feedbacks.some(f=>f.mine);
 const CATSV=()=>tengoOps()?[...CATS,MIAS]:CATS;
+const TODOS=["todos","Todos los momentos"];
+const CATSM=()=>[TODOS,...CATSV()];
 /* Íconos provisorios de cada momento (se reemplazan por las ilustraciones propias) */
 const ICM={
  heladeria:'<path d="M7.5 10a4.5 4.5 0 0 1 9 0"/><path d="M6.5 10h11L12 21z"/><path d="M9.5 13.5l4 3.5M14.5 13l-3 3"/>',
@@ -350,6 +409,7 @@ const ICM={
  brunch:'<path d="M12 4.5c3.3 0 4.6 2.2 6.3 3.6 1.9 1.6 2.6 3.7 1.8 6-1 2.9-4 5.4-8.1 5.4s-7-2.2-8-5c-.8-2.4.2-4.6 2-6.2C7.6 6.8 8.8 4.5 12 4.5z"/><circle cx="12" cy="12.5" r="3"/>',
  almuerzo:'<circle cx="12" cy="12" r="5"/><path d="M3 4v4.5a1.5 1.5 0 0 0 3 0V4M4.5 9v11"/><path d="M21 4c-1.6 0-2.6 2.2-2.6 5.5H21V20"/>',
  merienda:'<path d="M6 12h12l-1.6 8H7.6z"/><path d="M6 12a3 3 0 0 1 1.6-5.6 4.4 4.4 0 0 1 8.8 0A3 3 0 0 1 18 12"/><path d="M10.2 12.5l.4 7M13.8 12.5l-.4 7"/>',
+ todos:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
  mias:'<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.4A7.5 7.5 0 1 1 20 11.5z"/><path d="M8.5 10h7M8.5 13h4.5"/>',
  cena:'<path d="M7 3h8v4.5a4 4 0 0 1-8 0z"/><path d="M11 11.5V20M7.5 20h7"/><path d="M19.5 3.5a2.6 2.6 0 1 0 1.8 4.6 3.2 3.2 0 0 1-1.8-4.6z"/>'};
 const icm=k=>`<svg class="icm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k]||""}</svg>`;
@@ -377,12 +437,15 @@ let editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,ser
 let wish=LS.get("ft_wish",{});
 const APP_URL=location.origin+location.pathname;
 const slugOf=p=>"l-"+String(p.id).toLowerCase().replace(/[^a-z0-9-]/g,"");
-const esCat=h=>h==="wish"||h==="mias"||CATS.some(c=>c[0]===h);
+const esCat=h=>h==="wish"||h==="mias"||h==="todos"||CATS.some(c=>c[0]===h);
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+let com=LS.get("ft_com",null),comunidades=[],deshacer=null,cpP=null,unirTok=null;
+const comAct=()=>comunidades.find(c=>c.id===com)||null;
 try{const h=location.hash.slice(1);
  if(h.startsWith("l-")){recoSlug=h;st.elegido=true;const g=localStorage.getItem("ft_cat");if(g&&esCat(g))st.cat=g}
  else if(esCat(h)){st.cat=h;st.elegido=true}
  else{const g=localStorage.getItem("ft_cat");if(g&&esCat(g)){st.cat=g;st.elegido=true}}}catch(e){}
-const puedeEditar=p=>admin||(p.mine&&!p.base);
+const puedeEditar=p=>admin||(p.mine&&!p.base)||(!!com&&!!comAct()?.mia);
 const mapa=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.n,p.d,p.z].filter(Boolean).join(", "));
 
 /* ---------- Conexión con el servidor ---------- */
@@ -390,13 +453,16 @@ async function api(method,path,body){
  const h={"X-Device":DEV};if(ADMIN_KEY)h["X-Admin-Key"]=ADMIN_KEY;if(body)h["content-type"]="application/json";
  let r;try{r=await fetch("/api/"+path,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(e){throw new Error("No hay conexión. Revisá internet y probá de nuevo.")}
  let d={};try{d=await r.json()}catch(e){}
- if(!r.ok)throw new Error(d.error||"No se pudo conectar con el servidor.");
+ if(!r.ok){const e=new Error(d.error||"No se pudo conectar con el servidor.");e.status=r.status;throw e}
  return d;
 }
 let ultimaCarga=0;
 async function cargar(){
  try{
-  const d=await api("GET","data");admin=!!d.admin;
+  let d;
+  try{d=await api("GET","data"+(com?"?c="+encodeURIComponent(com):""))}
+  catch(e){if(e.status===403&&com){com=null;LS.set("ft_com",null);d=await api("GET","data")}else throw e}
+  admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine}));
   feedbacks=d.feedback||[];zonasX=d.zonas||[];tiposX=d.tipos||[];
   $("#modo").textContent=admin?"Modo administradora: podés editar y borrar cualquier lugar u opinión.":(ADMIN_KEY?"La clave de administradora no es correcta.":"");
@@ -433,15 +499,25 @@ function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"v
 
 function render(){
  if(st.cat==="mias"&&listo&&!tengoOps())st.cat=(CATS.find(c=>c[0]===st.prev)||CATS[0])[0];
- $("#tabs").innerHTML=CATSV().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
+ $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
  $("#welG").innerHTML=CATSV().map(([k,l])=>`<button class="wel-b" data-cat="${k}">${icm(k)}<span>${l}</span></button>`).join("");
+ const CA=comAct();
+ $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
+ $("#welT").innerHTML=TIPOS().filter(t=>t!=="Heladería").map(t=>`<button data-wt="${esc(t)}">${esc(t)}</button>`).join("");
+ $("#welC").innerHTML=comunidades.length?`<h3>Tus comunidades</h3><button data-com="" aria-current="${!com}">FoodTrip (todos)</button>${comunidades.map(c=>`<button data-com="${esc(c.id)}" aria-current="${c.id===com}">${esc(c.nombre)}</button>`).join("")}<button data-comnueva>+ Crear comunidad</button>`
+  :`<span>¿Querés una lista solo con tus amigos?</span><button data-comnueva>Crear una comunidad</button>`;
+ $("#combar").className="combar"+(CA?"":" pub");
+ $("#combar").innerHTML=!comunidades.length?"":`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pC"><span>${CA?"Comunidad: "+esc(CA.nombre):"Viendo: FoodTrip (todos)"}</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
+  <div class="ddp" id="pC" hidden><button class="mi" data-com="" aria-current="${!com}">FoodTrip (todos los lugares)</button>${comunidades.map(c=>`<button class="mi" data-com="${esc(c.id)}" aria-current="${c.id===com}">${esc(c.nombre)}</button>`).join("")}<button class="mi" data-comnueva>+ Crear comunidad</button></div></div>
+  ${CA?`<span class="cm-n">Privada · ${CA.n} ${CA.n===1?"miembro":"miembros"}</span><button class="cm-b" data-inv>Invitar</button><button class="cm-b" data-salir>Salir de la comunidad</button>`:""}`;
  $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||st.cat==="wish";$("#main").hidden=!st.elegido;
  const W=st.cat==="wish";
- $("#wishbar").innerHTML=W?`<h2>Tu Foodlist</h2>`:"";
+ if(!W)deshacer=null;
+ $("#wishbar").innerHTML=W?`<h2>Tu Foodlist</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu Foodlist.</span><button data-undo>Deshacer</button></div>`:""}`:"";
  const fav=$(".fav[data-cat=wish]"),nW=Object.keys(wish).length;
  fav.setAttribute("aria-pressed",String(W));fav.setAttribute("aria-label","Mi Foodlist"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
  $("#favN").textContent=nW||"";
- $("#lM").textContent=W?"Tu Foodlist":(CATSV().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
+ $("#lM").textContent=W?"Tu Foodlist":(CATSM().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
  $("#lZ").textContent=st.zonas.size?`Zona (${st.zonas.size})`:"Zona";$("#lT").textContent=st.tipos.size?`Tipo de lugar (${st.tipos.size})`:"Tipo de lugar";
  $("#zonas").innerHTML=ZONAS().map(z=>`<button class="chip" aria-pressed="${st.zonas.has(z)}" data-z="${esc(z)}">${esc(z)}</button>`).join("");
  $("#tipos").innerHTML=TIPOS().map(z=>`<button class="chip" aria-pressed="${st.tipos.has(z)}" data-ti="${esc(z)}">${esc(z)}</button>`).join("");
@@ -454,15 +530,15 @@ function render(){
   <button class="btn" data-rw="${esc(rp.id)}">${wish[rp.id]?"♥ Ya está en tu Foodlist":"♡ Sumar a mi Foodlist"}</button>
   <button class="btn" data-rv="${esc(rp.id)}">Ver ficha</button><button class="btn x" data-rx aria-label="Cerrar recomendación">✕</button></div>`
   :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
- const q=st.q.toLowerCase();
- let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):p.cats.includes(st.cat))&&(!st.zonas.size||st.zonas.has(p.z))&&(!st.tipos.size||st.tipos.has(p.t))&&(!q||(p.n+" "+p.d).toLowerCase().includes(q)));
+ const q=norm(st.q.trim()),todo=st.cat==="todos"||!!q;
+ let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(!st.zonas.size||st.zonas.has(p.z))&&(!st.tipos.size||st.tipos.has(p.t))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
  items.forEach(p=>p.res=resumen(p.id));
  const k=st.orden,val=p=>p.res[k]??-1;
  items.sort((a,b)=>k==="az"?a.n.localeCompare(b.n,"es"):(val(b)-val(a))||(b.res.n-a.res.n)||a.n.localeCompare(b.n,"es"));
  if(W)items.sort((a,b)=>(!!wish[a.id].visitado)-(!!wish[b.id].visitado));
  if(M)items.sort((a,b)=>(mia(b.id).creado||0)-(mia(a.id).creado||0));
  const ev=items.filter(p=>p.res.n).length;
- $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu Foodlist - ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} - ${ev} ${ev===1?"evaluado":"evaluados"}`;
+ $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu Foodlist - ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} - ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
   <article class="card">
    <div class="c-top">
@@ -479,6 +555,8 @@ function render(){
      <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
      <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
      ${p.ig?`<a class="c-link" href="${esc(p.ig)}" target="_blank" rel="noopener">Instagram</a>`:""}
+     ${!com&&comunidades.length?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
+     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi Foodlist" data-tip="Sacar de mi Foodlist">${IC.trash}</button>`:""}
      ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
      ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
     </div>
@@ -487,7 +565,7 @@ function render(){
      ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}">Cargar feedback</button>`}
     </div>
    </div>
-  </article>`}).join(""):`<div class="empty">${W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
+  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde FoodTrip (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
 }
 
 const IC={
@@ -500,6 +578,8 @@ const IC={
  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.83 2.83 0 0 0-4-4L4 16v4"/><path d="m13.5 6.5 4 4"/></svg>',
  visit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.5 2.5 2.5 4.5-5"/></svg>',
  visitOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m8 12.5 2.8 2.8 5.2-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ group:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><path d="M19 8v6M16 11h6"/></svg>',
+ trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
  heartOn:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="m12 21.35-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>'};
 
 function mia(id){return feedbacks.filter(f=>f.lugar===id&&f.mine).sort((a,b)=>(b.creado||0)-(a.creado||0))[0]}
@@ -547,11 +627,21 @@ document.addEventListener("click",e=>{
  if(t.closest("#pA"))cerrarDD();
  if(t.hasAttribute("data-home")){e.preventDefault();cerrarDD();st.elegido=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}render();window.scrollTo(0,0);return}
  if(t.classList.contains("fav")&&st.cat==="wish"){const v=(CATSV().find(c=>c[0]===st.prev)||CATS[0])[0];st.cat=v;try{history.replaceState(null,"","#"+v)}catch(_){}render();return}
+ if(t.dataset.com!==undefined){cerrarDD();cambiarCom(t.dataset.com||null);return}
+ if(t.hasAttribute("data-comnueva")){cerrarDD();$("#formCom").reset();$("#comErr").textContent="";$("#dlgCom").showModal();return}
+ if(t.hasAttribute("data-inv")){abrirInv();return}
+ if(t.hasAttribute("data-salir")){salirCom(t);return}
+ if(t.hasAttribute("data-undo")){if(deshacer){wish[deshacer.id]=deshacer.obj;LS.set("ft_wish",wish);deshacer=null;render()}return}
+ if(t.dataset.wt){st.cat="todos";st.tipos=new Set([t.dataset.wt]);st.q="";$("#q").value="";st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();return}
  if(t.dataset.cat){if(t.dataset.cat==="wish"&&st.cat!=="wish")st.prev=st.cat;st.cat=t.dataset.cat;const primera=!st.elegido;st.elegido=true;cerrarDD();try{history.replaceState(null,"","#"+st.cat);if(st.cat!=="wish")localStorage.setItem("ft_cat",st.cat)}catch(_){}render();if(primera)$(".momb").focus({preventScroll:true})}
  else if(t.dataset.z){st.zonas.has(t.dataset.z)?st.zonas.delete(t.dataset.z):st.zonas.add(t.dataset.z);render()}
  else if(t.dataset.ti){st.tipos.has(t.dataset.ti)?st.tipos.delete(t.dataset.ti):st.tipos.add(t.dataset.ti);render()}
  else if(t.id==="cfg"){$("#cfgErr").textContent="";$("#dlgCfg").showModal()}
- else if(t.dataset.w){const id=t.dataset.w;setWish(id,wish[id]?null:{lugar:id,visitado:false,agregado:Date.now()})}
+ else if(t.dataset.w){const id=t.dataset.w;if(wish[id]&&st.cat==="wish"){const p=lugares.find(x=>x.id===id);deshacer={id,obj:wish[id],n:p?p.n:"El lugar"}}setWish(id,wish[id]?null:{lugar:id,visitado:false,agregado:Date.now()})}
+ else if(t.dataset.cp)abrirCp(t.dataset.cp);
+ else if(t.dataset.cpto)copiarA(t);
+ else if(t.id==="invCopy")copiarInv();
+ else if(t.id==="unirOk")unirme();
  else if(t.dataset.v){const w=wish[t.dataset.v];if(w)setWish(t.dataset.v,{...w,visitado:!w.visitado})}
  else if(t.dataset.fb)abrirFb(t.dataset.fb);
  else if(t.dataset.ver)verOps(t.dataset.ver);
@@ -569,6 +659,7 @@ document.addEventListener("click",e=>{
  else if(t.id==="lugDel")borrarLugar(t);
 });
 $("#q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("#welS").addEventListener("submit",e=>{e.preventDefault();const v=$("#wq").value.trim();if(!v)return;st.q=v;$("#q").value=v;st.cat="todos";st.tipos.clear();st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();$("#meta").scrollIntoView({block:"start"})});
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#meta").scrollIntoView({behavior:"smooth",block:"start"})}});
 $("#orden").addEventListener("change",e=>{st.orden=e.target.value;render()});
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
@@ -589,7 +680,8 @@ function abrirLugar(id){
  const f=$("#formLugar");f.reset();$("#lugErr").textContent="";
  const p=id?lugares.find(x=>x.id===id):null;editId=p?p.id:null;
  $("#lugT").textContent=p?"Editar lugar":"Sumar un lugar";
- $("#lugN").textContent=p?"Los cambios se ven para todas las personas que usan la app.":"Para los que tienen guardados en Instagram y todavía no están en la lista.";
+ const CA=comAct();
+ $("#lugN").textContent=CA?`Lo ven solo los miembros de ${CA.nombre}.`:p?"Los cambios se ven para todas las personas que usan la app.":"Para los que tienen guardados en Instagram y todavía no están en la lista.";
  $("#lugOk").textContent=p?"Guardar cambios":"Agregar";
  $("#lugW").style.display=p?"none":"flex";
  const del=$("#lugDel");del.hidden=!p;del.classList.remove("arm");del.textContent="Eliminar lugar";
@@ -607,6 +699,33 @@ async function borrarLugar(btn){
  try{await api("DELETE","lugares/"+encodeURIComponent(id));if(wish[id])setWish(id,null);editId=null;$("#dlgLugar").close();await cargar()}
  catch(err){btn.classList.remove("arm");btn.textContent="Eliminar lugar";$("#lugErr").textContent=err.message}
 }
+/* ---------- Comunidades ---------- */
+function cambiarCom(id){com=id;LS.set("ft_com",id);st.zonas.clear();st.tipos.clear();listo=false;lugares=[];feedbacks=[];render();cargar()}
+function linkInv(c){return APP_URL+"?unirse="+encodeURIComponent(c.token)}
+function abrirInv(){const c=comAct();if(!c)return;const l=linkInv(c);$("#invT").textContent="Invitar a "+c.nombre;$("#invLink").value=l;$("#invMsg").textContent="";
+ $("#invWa").href="https://wa.me/?text="+encodeURIComponent(`Sumate a mi comunidad "${c.nombre}" en FoodTrip para compartir lugares accesibles: ${l}`);$("#dlgInv").showModal()}
+async function copiarInv(){try{await navigator.clipboard.writeText($("#invLink").value);$("#invMsg").textContent="Link copiado."}catch(e){const i=$("#invLink");i.focus();i.select();$("#invMsg").textContent="El link quedó seleccionado: copialo con el teclado o manteniendo apretado."}}
+async function salirCom(btn){const c=comAct();if(!c)return;
+ if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent=c.n<=1?"Sos la única persona: se borra la comunidad. ¿Seguro?":"¿Seguro? Tocá de nuevo para salir";return}
+ try{await api("DELETE","comunidades/"+encodeURIComponent(c.id));cambiarCom(null)}catch(e){btn.textContent=e.message}}
+async function revisarInvitacion(){
+ let tok=null;try{const u=new URL(location.href);tok=u.searchParams.get("unirse");if(tok){u.searchParams.delete("unirse");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
+ if(!tok)return;unirTok=tok;$("#unirErr").textContent="";$("#unirOk").hidden=false;
+ try{const d=await api("GET","invitacion/"+encodeURIComponent(tok));
+  $("#unirT").textContent=d.ya?"Ya sos parte de esta comunidad":"Te invitaron a una comunidad";
+  $("#unirN").innerHTML=`<b>${esc(d.nombre)}</b> · ${d.n} ${d.n===1?"miembro":"miembros"}`;$("#unirOk").textContent=d.ya?"Ir a la comunidad":"Unirme"}
+ catch(e){$("#unirT").textContent="Invitación no válida";$("#unirN").textContent=e.message;$("#unirOk").hidden=true}
+ $("#dlgUnir").showModal()}
+async function unirme(){if(!unirTok)return;$("#unirErr").textContent="Uniéndote…";
+ try{const d=await api("POST","unirse",{token:unirTok});unirTok=null;$("#dlgUnir").close();st.elegido=false;cambiarCom(d.id)}catch(e){$("#unirErr").textContent=e.message}}
+function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").textContent=`Copiá ${cpP.n} a una de tus comunidades. Las opiniones de FoodTrip no se copian: en la comunidad empieza sin opiniones.`;$("#cpMsg").textContent="";
+ $("#cpL").innerHTML=comunidades.map(c=>`<button class="btn ghost" data-cpto="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");$("#dlgCp").showModal()}
+async function copiarA(btn){const c=comunidades.find(x=>x.id===btn.dataset.cpto);if(!c||!cpP)return;btn.disabled=true;$("#cpMsg").textContent="Sumando…";
+ try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`}
+ catch(e){btn.disabled=false;$("#cpMsg").textContent=e.message}}
+$("#formCom").addEventListener("submit",async e=>{e.preventDefault();const n=e.target.nombre.value.trim();if(!n)return;$("#comErr").textContent="Creando…";
+ try{const d=await api("POST","comunidades",{nombre:n});$("#dlgCom").close();com=d.id;LS.set("ft_com",d.id);listo=false;await cargar();abrirInv()}catch(err){$("#comErr").textContent=err.message}});
+
 function setWish(id,obj){if(obj)wish[id]=obj;else delete wish[id];LS.set("ft_wish",wish);render()}
 
 $("#formFb").addEventListener("submit",async e=>{
@@ -629,7 +748,7 @@ $("#formLugar").addEventListener("submit",async e=>{
  $("#lugErr").textContent="Guardando…";
  try{
   if(editId){await api("PUT","lugares/"+encodeURIComponent(editId),body);editId=null}
-  else{const d=await api("POST","lugares",body);if(f.w.checked&&d.id)setWish(d.id,{lugar:d.id,visitado:false,agregado:Date.now()});if(st.cat!=="wish"&&!cats.includes(st.cat))st.cat=cats[0]}
+  else{if(com)body.comunidad=com;const d=await api("POST","lugares",body);if(f.w.checked&&d.id)setWish(d.id,{lugar:d.id,visitado:false,agregado:Date.now()});if(st.cat!=="wish"&&!cats.includes(st.cat))st.cat=cats[0]}
   $("#dlgLugar").close();await cargar();
  }catch(err){$("#lugErr").textContent=err.message}
 });
@@ -645,6 +764,7 @@ for(const [fid,col,lista] of [["#formZ","zonas",ZONAS],["#formT","tipos",TIPOS]]
 
 render();
 cargar();
+revisarInvitacion();
 }
 </script>
 </body>
