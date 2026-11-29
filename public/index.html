@@ -70,6 +70,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wel-b:hover{background:rgba(255,255,255,.24)}.wel-b[data-cat=mias]{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px}.wel-b .icm{width:40px;height:40px;stroke-width:2.2}.wel-b .ilu{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:92px;height:auto;pointer-events:none}.wel-b.con-ilu{padding-top:46px}.wel-b.con-ilu .icm{display:none}
 .wel-g:has(.con-ilu){margin-top:40px;row-gap:56px}
 .mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
+.hdr:not(.full){position:sticky;top:0;z-index:25;transition:padding .2s}
+.hdr.mini{padding-bottom:14px;border-radius:0 0 28px 28px}.hdr.mini #momBox{display:none}.hdr.mini .logo{margin-top:8px}
+.hdr-s{display:flex;justify-content:center;margin-top:10px}.hdr-s .sbox{flex:1;max-width:520px;min-height:46px;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff}.hdr-s .sbox input{color:#fff;font-size:15px}.hdr-s .sbox input::placeholder{color:#fff;opacity:.85}.hdr-s .sbox:focus-within{outline-color:#fff}
 .mom{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0}
 .mom-pill{display:inline-flex;align-items:center;gap:8px;min-height:43px;margin:0;padding:0 22px 0 8px;border-radius:20px;background:rgba(219,191,167,.3);color:#fff;font:16px "Marko One",Georgia,serif;outline:none}.mom-pill .icm{width:34px;height:34px}
 .mom-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;max-width:520px}
@@ -249,6 +252,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
    <p class="mom-pill" id="momPill" tabindex="-1"><span id="momIc"></span><span id="lM">¡Vamos por helado!</span></p>
    <nav class="mom-row" aria-label="Cambiar momento del día" id="tabs"></nav>
   </div>
+  <div class="hdr-s" id="hdrS" hidden><label class="sbox"><span class="sr">Buscar lugares</span><input id="hq" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></div>
  </div>
 </header>
 
@@ -485,6 +489,14 @@ async function cargar(){
  ultimaCarga=Date.now();listo=true;render();
 }
 addEventListener("focus",()=>{if(Date.now()-ultimaCarga>15000)cargar()});
+/* Header fijo: al bajar bastante, los momentos se cambian por un buscador */
+let mini=false,rafS=0;
+function chequearMini(){rafS=0;const hd=$(".hdr");if(hd.classList.contains("full")){if(mini){mini=false;hd.classList.remove("mini");$("#hdrS").hidden=true}return}
+ const y=scrollY,quiero=mini?y>180:y>340;if(quiero===mini)return;
+ if(!quiero&&document.activeElement===$("#hq"))return;
+ const h0=hd.offsetHeight;mini=quiero;hd.classList.toggle("mini",mini);$("#hdrS").hidden=!mini;
+ const d=h0-hd.offsetHeight;if(d)scrollBy(0,-d)}
+addEventListener("scroll",()=>{if(!rafS)rafS=requestAnimationFrame(chequearMini)},{passive:true});
 
 /* ---------- Puntajes de la comunidad ---------- */
 const prom=(fs,k)=>{const v=fs.map(f=>f[k]).filter(n=>n>=1&&n<=5);return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
@@ -524,6 +536,7 @@ function render(){
  $("#welG").innerHTML=CATS.map(([k,l])=>`<button class="wel-b${ILU[k]?" con-ilu":""}" data-cat="${k}">${ILU[k]?`<img class="ilu" src="${ILU[k]}" alt="">`:""}${icm(k)}<span>${l}</span></button>`).join("");
  const CA=comAct();
  $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
+ if(document.activeElement!==$("#hq"))$("#hq").value=st.q;if(typeof chequearMini==="function")chequearMini();
  $("#bnav").hidden=!st.elegido;document.body.classList.toggle("con-bnav",st.elegido);
  $("#combar").className="combar"+(CA?"":" pub");
  $("#combar").innerHTML=!comunidades.length?"":`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pC"><span>${CA?"Comunidad: "+esc(CA.nombre):"Viendo: FoodTrip (todos)"}</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
@@ -677,7 +690,9 @@ document.addEventListener("click",e=>{
  else if(t.hasAttribute("data-rx")){recoSlug=null;try{history.replaceState(null,"","#"+st.cat)}catch(_){}render()}
  else if(t.id==="lugDel")borrarLugar(t);
 });
-$("#q").addEventListener("input",e=>{st.q=e.target.value;render()});
+$("#q").addEventListener("input",e=>{st.q=e.target.value;$("#hq").value=st.q;render()});
+$("#hq").addEventListener("input",e=>{st.q=e.target.value;$("#q").value=st.q;render()});
+$("#hq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();const m=$("#meta");scrollTo({top:m.getBoundingClientRect().top+scrollY-$(".hdr").offsetHeight-8,behavior:"smooth"})}});
 $("#welS").addEventListener("submit",e=>{e.preventDefault();const v=$("#wq").value.trim();if(!v)return;st.q=v;$("#q").value=v;st.cat="todos";st.tipos.clear();st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();$("#meta").scrollIntoView({block:"start"})});
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#meta").scrollIntoView({behavior:"smooth",block:"start"})}});
 $("#orden").addEventListener("change",e=>{st.orden=e.target.value;render()});
