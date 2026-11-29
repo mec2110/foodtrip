@@ -75,6 +75,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .hdr-s{display:flex;justify-content:center;margin-top:10px}.hdr-s .sbox{flex:1;max-width:520px;min-height:46px;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff}.hdr-s .sbox input{color:#fff;font-size:15px}.hdr-s .sbox input::placeholder{color:#fff;opacity:.85}.hdr-s .sbox:focus-within{outline-color:#fff}
 .mom{display:flex;justify-content:center;margin:16px 0 0}
 .ddb.momb{width:min(292px,100%);min-height:44px;justify-content:space-between;gap:8px;padding:0 14px 0 10px;border-radius:20px;border:1px solid #fff;background:rgba(219,191,167,.3);color:#fff;font:16px "Marko One",Georgia,serif}.ddb.momb:hover{background:rgba(219,191,167,.42)}
+.ddb.momb{position:relative}.ddb.momb.con-ilu{padding-left:58px}.ddb.momb .mom-ilu{position:absolute;left:-2px;top:-8px;width:47px;height:auto;pointer-events:none}
 .ddb.momb #lM{flex:1;text-align:left}.ddb.momb .icm{width:28px;height:28px}.ddb.momb svg.momv{width:20px;height:20px}
 .mom .ddp{left:50%;transform:translateX(-50%);min-width:250px}
 .mom-pill{display:inline-flex;align-items:center;gap:8px;min-height:43px;margin:0;padding:0 22px 0 8px;border-radius:20px;background:rgba(219,191,167,.3);color:#fff;font:16px "Marko One",Georgia,serif;outline:none}.mom-pill .icm{width:34px;height:34px}
@@ -525,13 +526,14 @@ function sintesis(id){
 function res2txt(n){return`${n} ${n>1?"opiniones":"opinión"} sin detalle.`}
 function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"visita"}`:"Todavía nadie evaluó este lugar."}
 
+/* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
+const ILU={heladeria:"img/helado.svg",desayuno:"img/desayuno.svg",brunch:"img/brunch.svg",almuerzo:"img/almuerzo.svg",merienda:"img/merienda.svg",cena:"img/cena.svg"};
 function render(){
  if(st.cat==="mias"&&listo&&!tengoOps())st.cat=(CATS.find(c=>c[0]===st.prev)||CATS[0])[0];
  const VAMOS={heladeria:"¡Vamos por helado!",desayuno:"¡Vamos a desayunar!",brunch:"¡Vamos por un brunch!",almuerzo:"¡Vamos a almorzar!",merienda:"¡Vamos a merendar!",cena:"¡Vamos a cenar!",todos:"Todos los momentos",mias:"Mis opiniones"};
  $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
- $("#momIc").innerHTML=icm(st.cat);
- /* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
- const ILU={heladeria:"img/helado.svg",desayuno:"img/desayuno.svg",brunch:"img/brunch.svg",almuerzo:"img/almuerzo.svg",merienda:"img/merienda.svg",cena:"img/cena.svg"};
+ $("#momIc").innerHTML=ILU[st.cat]?`<img class="mom-ilu" src="${ILU[st.cat]}" alt="">`:icm(st.cat);$("#momPill").classList.toggle("con-ilu",!!ILU[st.cat]);
+ 
  $("#welG").innerHTML=CATS.map(([k,l])=>`<button class="wel-b${ILU[k]?" con-ilu":""}" data-cat="${k}">${ILU[k]?`<img class="ilu" src="${ILU[k]}" alt="">`:""}${icm(k)}<span>${l}</span></button>`).join("");
  const CA=comAct();
  $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
