@@ -22,7 +22,7 @@
 --cardF:light-dark(#ffffff,#1a2742);--capuBtn:var(--pri);--pri:#a82a17;--priH:#861f0f;--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,var(--bg) 25%,var(--bgEnd) 100%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:url(img/ondas-crema.svg) 0 0/240px 240px,linear-gradient(180deg,var(--bg) 0%,var(--bg) 25%,var(--bgEnd) 100%);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid light-dark(var(--deep),#b9d2f2);outline-offset:2px}
@@ -49,11 +49,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab[aria-selected=true]{background:#fff;color:var(--deep)}
 [hidden]{display:none!important}
 .wel{text-align:center;padding:4px 0 10px}
-.hdr.full{min-height:min(92vh,760px);display:flex;flex-direction:column}.hdr.full .hdr-in{flex:1;display:flex;flex-direction:column;width:100%}.hdr.full .wel{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
-.wel-q{font:400 24px/1.2 "Marko One",Georgia,serif;margin:18px 0 16px;color:#fff}
-.wel-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;max-width:540px;margin:0 auto}
-.wel-b{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font:17px "Marko One",Georgia,serif;cursor:pointer}
-.wel-s{width:100%;max-width:540px;margin:18px auto 0;display:flex}.wel-s .sbox{max-width:none;border-color:rgba(255,255,255,.7);background:rgba(255,255,255,.14);color:#fff}.wel-s .sbox input{color:#fff}.wel-s .sbox input::placeholder{color:#fff;opacity:.85}.wel-s .sbox:focus-within{outline-color:#fff}
+.hdr.full{min-height:100dvh;display:flex;flex-direction:column;border-radius:0;background:url(img/ondas-claras.svg) 0 0/240px 240px,linear-gradient(155deg,#c12f1d 0%,#732b3d 48%,#1a2743 100%)}
+.hdr.full .hdr-top{display:none}
+.wel-logo{margin:0 0 6px;font:700 43px/1 Inter,system-ui,sans-serif;color:#ffb428}.wel-logo span:first-child{color:#fecf77}.wel-logo .trip{font:400 45px/1 "Kirang Haerang",cursive;color:#b9d2f2;margin-left:2px}.hdr.full .hdr-in{flex:1;display:flex;flex-direction:column;width:100%}.hdr.full .wel{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
+.wel-q{font:400 31px/1.25 "Marko One",Georgia,serif;margin:28px 0 52px;color:#fff}.wel-q span{color:#b9d2f2}
+.wel-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:451px;margin:0 auto}
+.wel-b{position:relative;min-height:116px;border-radius:18px!important;border:1.6px solid rgba(254,207,119,.39)!important;font-size:22px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font:17px "Marko One",Georgia,serif;cursor:pointer}
+.wel-s{width:100%;max-width:451px;margin:56px auto 0;display:flex}.wel-s .sbox{max-width:none;min-height:55px;border-radius:28px;border:1.6px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;padding:0 20px}.wel-s .sbox input{font-size:15px}.wel-s .sbox input{color:#fff}.wel-s .sbox input::placeholder{color:#fff;opacity:.85}.wel-s .sbox:focus-within{outline-color:#fff}
 .wel-t{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:540px;margin:12px auto 0}
 .wel-t button,.wel-c button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}.wel-t button:hover,.wel-c button:hover{background:rgba(255,255,255,.16)}
 .wel-c{max-width:540px;margin:22px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#fff;font-size:14px}.wel-c h3{width:100%;margin:0 0 2px;font:400 17px "Marko One",Georgia,serif}.wel-c button[aria-current=true]{background:#fff;color:#14284a;border-color:#fff}
@@ -65,9 +67,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .combar .cm-b.arm,.mi.arm{color:var(--redT)}
 .cp-l{display:flex;flex-direction:column;gap:8px}.cp-l button{justify-content:flex-start}
 .undo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:10px 14px;border-radius:12px;background:var(--cardF);border:1px solid var(--line)}.undo button{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
-.wel-b:hover{background:rgba(255,255,255,.24)}.wel-b[data-cat=mias]{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px}.wel-b .icm{width:38px;height:38px}
+.wel-b:hover{background:rgba(255,255,255,.24)}.wel-b[data-cat=mias]{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px}.wel-b .icm{width:40px;height:40px;stroke-width:2.2}.wel-b .ilu{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:92px;height:auto;pointer-events:none}.wel-b.con-ilu{padding-top:46px}.wel-b.con-ilu .icm{display:none}
+.wel-g:has(.con-ilu){margin-top:40px}
 .mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
-.mom{display:flex;justify-content:center;margin:12px 0 6px}
+.mom{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0}
+.mom-pill{display:inline-flex;align-items:center;gap:8px;min-height:43px;margin:0;padding:0 22px 0 8px;border-radius:20px;background:rgba(219,191,167,.3);color:#fff;font:16px "Marko One",Georgia,serif;outline:none}.mom-pill .icm{width:34px;height:34px}
+.mom-row{display:flex;flex-wrap:wrap;justify-content:center;gap:0 4px;max-width:520px}
+.mom-row button{min-height:40px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#fff;font:13px "Marko One",Georgia,serif;cursor:pointer}.mom-row button:hover{background:rgba(255,255,255,.14)}
+.mom-row .dd{position:relative}.mom-row .ddb{min-height:40px;padding:0 9px;border:0;border-radius:8px;background:transparent;color:#fff;font:13px "Marko One",Georgia,serif}.mom-row .ddp{left:auto;right:0}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(110deg,#14284a 0%,#6e2a3a 45%,#c9361f 100%);color:#fff;text-align:center}
+.bnav p{margin:0;font:17px/1.3 Inter,system-ui,sans-serif}
+.bnav button{min-height:47px;padding:0 30px;border-radius:24px;border:1.6px solid rgba(255,255,255,.58);background:rgba(255,255,255,.03);color:#fff;font:600 17px Inter,system-ui,sans-serif;cursor:pointer}.bnav button:hover{background:rgba(255,255,255,.14)}
+body.con-bnav{padding-bottom:132px}
 .ddb.momb{background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.5);font-size:16px;padding:0 18px}
 .mom .ddp{left:50%;transform:translateX(-50%);min-width:230px}
 .momlist .mi[aria-current=true]{background:var(--amberBg);font-weight:700}
@@ -189,7 +200,7 @@ footer{background:var(--deep);color:#fff6ec;padding:24px max(5vw,16px) 40px;font
 footer>*{max-width:1240px;margin-inline:auto}
 footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.cafe-n a{color:var(--clayT);text-underline-offset:3px}
 @media(max-width:560px){.logo{font-size:28px}.logo .trip{font-size:30px}.fav{min-width:58px}}
-@media(max-width:400px){.wel-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){.wel-b{font-size:18px!important}.wel-q{font-size:26px}}
 @media(max-width:440px){.ddb .long{display:none}.ddb .short{display:inline}}
 @media(max-width:600px){.hdr{border-radius:0 0 32px 32px}.tabrow{justify-content:flex-start}.ddb{padding:0 12px;font-size:14px}.srow{flex-wrap:wrap}.sbox{max-width:none;flex-basis:100%}.row2,.seg{grid-template-columns:1fr}}
 /* Celular: filtros en carrusel, botón flotante para sumar, diálogos como hoja inferior */
@@ -228,16 +239,15 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
+   <p class="wel-logo" aria-hidden="true"><span>F</span><span class="o">ood</span><span class="trip">Trip</span></p>
    <p class="wel-com" id="welCom" hidden></p>
-   <h2 class="wel-q">¿Para qué estás hoy?</h2>
+   <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
-   <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="O buscá: pizzería, bodegón, un nombre…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
-   <div class="wel-t" id="welT" role="group" aria-label="Buscar por tipo de lugar"></div>
-   <div class="wel-c" id="welC"></div>
+   <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="O buscá: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
   </div>
-  <div class="dd mom" id="momBox">
-   <button class="ddb momb" aria-expanded="false" aria-controls="pM"><span class="sr">¿Para qué estás hoy? Elegido:</span><span id="lM">Helado</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
-   <div class="ddp" id="pM" hidden><nav aria-label="Momento del día" id="tabs" class="momlist"></nav></div>
+  <div class="mom" id="momBox">
+   <p class="mom-pill" id="momPill" tabindex="-1"><span id="momIc"></span><span id="lM">¡Vamos por helado!</span></p>
+   <nav class="mom-row" aria-label="Cambiar momento del día" id="tabs"></nav>
   </div>
  </div>
 </header>
@@ -273,6 +283,11 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
  <p class="meta" id="meta"></p>
  <div class="grid" id="lista"></div>
 </main>
+
+<nav class="bnav" id="bnav" aria-label="Comunidades" hidden>
+ <p>¿Querés una lista solo con tus amigos?</p>
+ <button type="button" data-comnueva>Creá tu comunidad</button>
+</nav>
 
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de FoodTrip después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
@@ -441,10 +456,10 @@ const esCat=h=>h==="wish"||h==="mias"||h==="todos"||CATS.some(c=>c[0]===h);
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 let com=LS.get("ft_com",null),comunidades=[],deshacer=null,cpP=null,unirTok=null;
 const comAct=()=>comunidades.find(c=>c.id===com)||null;
-try{const h=location.hash.slice(1);
- if(h.startsWith("l-")){recoSlug=h;st.elegido=true;const g=localStorage.getItem("ft_cat");if(g&&esCat(g))st.cat=g}
- else if(esCat(h)){st.cat=h;st.elegido=true}
- else{const g=localStorage.getItem("ft_cat");if(g&&esCat(g)){st.cat=g;st.elegido=true}}}catch(e){}
+/* Al entrar siempre se abre el Inicio; solo un link de recomendación abre directo la lista */
+try{const h=location.hash.slice(1);const g=localStorage.getItem("ft_cat");if(g&&esCat(g)&&g!=="wish")st.cat=g;
+ if(h.startsWith("l-")){recoSlug=h;st.elegido=true}
+ else if(h){history.replaceState(null,"",location.pathname+location.search)}}catch(e){}
 const puedeEditar=p=>admin||(p.mine&&!p.base)||(!!com&&!!comAct()?.mia);
 const mapa=p=>"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent([p.n,p.d,p.z].filter(Boolean).join(", "));
 
@@ -499,13 +514,16 @@ function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"v
 
 function render(){
  if(st.cat==="mias"&&listo&&!tengoOps())st.cat=(CATS.find(c=>c[0]===st.prev)||CATS[0])[0];
- $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
- $("#welG").innerHTML=CATSV().map(([k,l])=>`<button class="wel-b" data-cat="${k}">${icm(k)}<span>${l}</span></button>`).join("");
+ const VAMOS={heladeria:"¡Vamos por helado!",desayuno:"¡Vamos a desayunar!",brunch:"¡Vamos por un brunch!",almuerzo:"¡Vamos a almorzar!",merienda:"¡Vamos a merendar!",cena:"¡Vamos a cenar!",todos:"Todos los momentos",mias:"Mis opiniones"};
+ const otros=[TODOS,...(tengoOps()?[MIAS]:[])].filter(c=>c[0]!==st.cat);
+ $("#tabs").innerHTML=CATS.filter(c=>c[0]!==st.cat).map(([k,l])=>`<button data-cat="${k}">${l}</button>`).join("")
+  +`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pO">Otros</button><div class="ddp" id="pO" hidden>${otros.map(([k,l])=>`<button class="mi" data-cat="${k}">${l}</button>`).join("")}</div></div>`;
+ $("#momIc").innerHTML=icm(st.cat);
+ const ILU={heladeria:"img/helado.svg"};
+ $("#welG").innerHTML=CATS.map(([k,l])=>`<button class="wel-b${ILU[k]?" con-ilu":""}" data-cat="${k}">${ILU[k]?`<img class="ilu" src="${ILU[k]}" alt="">`:""}${icm(k)}<span>${l}</span></button>`).join("");
  const CA=comAct();
  $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
- $("#welT").innerHTML=TIPOS().filter(t=>t!=="Heladería").map(t=>`<button data-wt="${esc(t)}">${esc(t)}</button>`).join("");
- $("#welC").innerHTML=comunidades.length?`<h3>Tus comunidades</h3><button data-com="" aria-current="${!com}">FoodTrip (todos)</button>${comunidades.map(c=>`<button data-com="${esc(c.id)}" aria-current="${c.id===com}">${esc(c.nombre)}</button>`).join("")}<button data-comnueva>+ Crear comunidad</button>`
-  :`<span>¿Querés una lista solo con tus amigos?</span><button data-comnueva>Crear una comunidad</button>`;
+ $("#bnav").hidden=!st.elegido;document.body.classList.toggle("con-bnav",st.elegido);
  $("#combar").className="combar"+(CA?"":" pub");
  $("#combar").innerHTML=!comunidades.length?"":`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pC"><span>${CA?"Comunidad: "+esc(CA.nombre):"Viendo: FoodTrip (todos)"}</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
   <div class="ddp" id="pC" hidden><button class="mi" data-com="" aria-current="${!com}">FoodTrip (todos los lugares)</button>${comunidades.map(c=>`<button class="mi" data-com="${esc(c.id)}" aria-current="${c.id===com}">${esc(c.nombre)}</button>`).join("")}<button class="mi" data-comnueva>+ Crear comunidad</button></div></div>
@@ -517,7 +535,7 @@ function render(){
  const fav=$(".fav[data-cat=wish]"),nW=Object.keys(wish).length;
  fav.setAttribute("aria-pressed",String(W));fav.setAttribute("aria-label","Mi Foodlist"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
  $("#favN").textContent=nW||"";
- $("#lM").textContent=W?"Tu Foodlist":(CATSM().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
+ $("#lM").textContent=W?"Tu Foodlist":VAMOS[st.cat]||(CATSM().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
  $("#lZ").textContent=st.zonas.size?`Zona (${st.zonas.size})`:"Zona";$("#lT").textContent=st.tipos.size?`Tipo de lugar (${st.tipos.size})`:"Tipo de lugar";
  $("#zonas").innerHTML=ZONAS().map(z=>`<button class="chip" aria-pressed="${st.zonas.has(z)}" data-z="${esc(z)}">${esc(z)}</button>`).join("");
  $("#tipos").innerHTML=TIPOS().map(z=>`<button class="chip" aria-pressed="${st.tipos.has(z)}" data-ti="${esc(z)}">${esc(z)}</button>`).join("");
@@ -633,7 +651,7 @@ document.addEventListener("click",e=>{
  if(t.hasAttribute("data-salir")){salirCom(t);return}
  if(t.hasAttribute("data-undo")){if(deshacer){wish[deshacer.id]=deshacer.obj;LS.set("ft_wish",wish);deshacer=null;render()}return}
  if(t.dataset.wt){st.cat="todos";st.tipos=new Set([t.dataset.wt]);st.q="";$("#q").value="";st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();return}
- if(t.dataset.cat){if(t.dataset.cat==="wish"&&st.cat!=="wish")st.prev=st.cat;st.cat=t.dataset.cat;const primera=!st.elegido;st.elegido=true;cerrarDD();try{history.replaceState(null,"","#"+st.cat);if(st.cat!=="wish")localStorage.setItem("ft_cat",st.cat)}catch(_){}render();if(primera)$(".momb").focus({preventScroll:true})}
+ if(t.dataset.cat){if(t.dataset.cat==="wish"&&st.cat!=="wish")st.prev=st.cat;st.cat=t.dataset.cat;const primera=!st.elegido;st.elegido=true;cerrarDD();try{history.replaceState(null,"","#"+st.cat);if(st.cat!=="wish")localStorage.setItem("ft_cat",st.cat)}catch(_){}render();if(primera)$("#momPill").focus({preventScroll:true})}
  else if(t.dataset.z){st.zonas.has(t.dataset.z)?st.zonas.delete(t.dataset.z):st.zonas.add(t.dataset.z);render()}
  else if(t.dataset.ti){st.tipos.has(t.dataset.ti)?st.tipos.delete(t.dataset.ti):st.tipos.add(t.dataset.ti);render()}
  else if(t.id==="cfg"){$("#cfgErr").textContent="";$("#dlgCfg").showModal()}
