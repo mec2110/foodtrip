@@ -68,7 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .cp-l{display:flex;flex-direction:column;gap:8px}.cp-l button{justify-content:flex-start}
 .undo{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:8px 0;padding:10px 14px;border-radius:12px;background:var(--cardF);border:1px solid var(--line)}.undo button{min-height:40px;padding:0 12px;border-radius:8px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer}
 .wel-b:hover{background:rgba(255,255,255,.24)}.wel-b[data-cat=mias]{grid-column:1/-1;min-height:60px;flex-direction:row;gap:10px}.wel-b .icm{width:40px;height:40px;stroke-width:2.2}.wel-b .ilu{position:absolute;top:-46px;left:50%;transform:translateX(-50%);width:92px;height:auto;pointer-events:none}.wel-b.con-ilu{padding-top:46px}.wel-b.con-ilu .icm{display:none}
-.wel-g:has(.con-ilu){margin-top:40px}
+.wel-g:has(.con-ilu){margin-top:40px;row-gap:56px}
 .mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
 .mom{display:flex;flex-direction:column;align-items:center;gap:10px;margin:14px 0 0}
 .mom-pill{display:inline-flex;align-items:center;gap:8px;min-height:43px;margin:0;padding:0 22px 0 8px;border-radius:20px;background:rgba(219,191,167,.3);color:#fff;font:16px "Marko One",Georgia,serif;outline:none}.mom-pill .icm{width:34px;height:34px}
@@ -519,7 +519,8 @@ function render(){
  $("#tabs").innerHTML=CATS.filter(c=>c[0]!==st.cat).map(([k,l])=>`<button data-cat="${k}">${l}</button>`).join("")
   +`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pO">Otros</button><div class="ddp" id="pO" hidden>${otros.map(([k,l])=>`<button class="mi" data-cat="${k}">${l}</button>`).join("")}</div></div>`;
  $("#momIc").innerHTML=icm(st.cat);
- const ILU={heladeria:"img/helado.svg"};
+ /* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
+ const ILU={heladeria:"img/helado.svg",desayuno:"img/desayuno.svg",brunch:"img/brunch.svg",almuerzo:"img/almuerzo.svg",merienda:"img/merienda.svg",cena:"img/cena.svg"};
  $("#welG").innerHTML=CATS.map(([k,l])=>`<button class="wel-b${ILU[k]?" con-ilu":""}" data-cat="${k}">${ILU[k]?`<img class="ilu" src="${ILU[k]}" alt="">`:""}${icm(k)}<span>${l}</span></button>`).join("");
  const CA=comAct();
  $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
