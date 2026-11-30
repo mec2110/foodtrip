@@ -26,6 +26,8 @@ CREATE TABLE IF NOT EXISTS feedback (
   fecha      TEXT,
   firma      TEXT,
   comentario TEXT,
+  destacados TEXT,
+  precio INTEGER,
   autor      TEXT,
   creado     INTEGER NOT NULL
 );

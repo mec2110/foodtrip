@@ -69,9 +69,14 @@ async function migrar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS miembros (comunidad TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (comunidad, autor))"),
   ]);
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
+  try { await db.prepare("ALTER TABLE feedback ADD COLUMN destacados TEXT").run(); } catch (e) { /* ya existe */ }
+  try { await db.prepare("ALTER TABLE feedback ADD COLUMN precio INTEGER").run(); } catch (e) { /* ya existe */ }
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
   migrado = true;
 }
+const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
+const limpiarDest = v => JSON.stringify(Array.isArray(v) ? [...new Set(v.filter(k => DESTACADOS.includes(k)))] : []);
+const precioOk = v => [1, 2, 3].includes(Number(v)) ? Number(v) : null;
 const tokenNuevo = () => {
   const a = new Uint8Array(12); crypto.getRandomValues(a);
   return [...a].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
@@ -103,7 +108,7 @@ export async function onRequest({ request, env, params }) {
       if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
       const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado FROM lugares WHERE ${filtro} ORDER BY nombre`);
-      const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,autor,creado FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
+      const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
       const [l, f, z, t, c] = await db.batch([
         com ? lq.bind(com) : lq,
         com ? fq.bind(com) : fq,
@@ -116,7 +121,7 @@ export async function onRequest({ request, env, params }) {
         comunidad: com,
         comunidades: c.results.map(({ autor, ...r }) => ({ ...r, mia: !!yo && autor === yo })),
         lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo })),
-        feedback: f.results.map(({ autor, ...r }) => ({ ...r, checks: JSON.parse(r.checks || "{}"), mine: !!yo && autor === yo })),
+        feedback: f.results.map(({ autor, ...r }) => ({ ...r, checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
       });
@@ -167,9 +172,9 @@ export async function onRequest({ request, env, params }) {
           for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
         const nid = nuevoId("f");
-        await db.prepare("INSERT INTO feedback (id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,autor,creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+        await db.prepare("INSERT INTO feedback (id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(nid, lugar, body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
-                fecha, txt(body.firma, 40), txt(body.comentario, 600), yo, Date.now()).run();
+                fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), yo, Date.now()).run();
         return json({ ok: true, id: nid }, 201);
       }
       if (metodo === "PUT" && id) {
@@ -181,9 +186,9 @@ export async function onRequest({ request, env, params }) {
         if (body.checks && typeof body.checks === "object")
           for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
-        await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=? WHERE id=?")
+        await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
           .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
-                fecha, txt(body.firma, 40), txt(body.comentario, 600), id).run();
+                fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), id).run();
         return json({ ok: true });
       }
       if (metodo === "DELETE" && id) {

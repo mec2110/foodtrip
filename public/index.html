@@ -87,6 +87,14 @@ button,input,select,textarea{font:inherit;color:inherit}
 .pickbar{position:fixed;z-index:35;left:50%;transform:translateX(-50%);bottom:20px;width:min(720px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;background:var(--amberBg);color:var(--amberT);box-shadow:0 8px 28px rgba(20,41,74,.22)}
 @media(max-width:760px){.pickbar{bottom:calc(84px + env(safe-area-inset-bottom))}}body.picking{padding-bottom:190px!important}.pickbar p{margin:0;font-size:15px}
 .c-pick{width:100%;min-height:44px;margin-bottom:4px;border-radius:8px;border:1.5px dashed var(--amberT);background:var(--amberBg);color:var(--amberT);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}.c-pick:disabled{border-style:solid;cursor:default;opacity:.85}
+.dest-f{border:0;margin:0;padding:0}.dest-f legend{font-weight:600;margin-bottom:4px}.dest-g{margin:10px 0 6px;font:600 13px Inter,system-ui,sans-serif;color:light-dark(#6e2a3a,#ffc9c2)}
+.dest-o{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 12px 0 10px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:light-dark(#6e2a3a,#ffc9c2);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}.dchip svg{width:18px;height:18px;flex:none}
+.dchip[aria-pressed=true]{background:#6e2a3a;border-color:#6e2a3a;color:#fff}.dchip.dprecio{min-width:52px;justify-content:center;padding:0 14px;font-weight:700}
+.c-dest{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;align-items:center}
+.dpill{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:0 10px 0 8px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:light-dark(#6e2a3a,#ffc9c2);font:600 13px Inter,system-ui,sans-serif}.dpill svg{width:17px;height:17px;flex:none}.dpill.dprecio{padding:0 10px;font-weight:700}
+.c-dest.solo-ico .dpill:not(.dprecio){width:32px;height:32px;padding:0;justify-content:center}.c-dest.solo-ico .dt{display:none}
+.c-dest:not(.solo-ico) .dpill .sr{display:none}.c-dest.fb-dest{flex-wrap:wrap;overflow:visible}
 .empty-a{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
 .com-new{margin-top:14px;border-radius:16px;padding:18px;background:linear-gradient(110deg,#14284a 0%,#6e2a3a 55%,#1e181a 100%);color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 .com-new p{margin:0;font-size:14px;color:#e3ecf8}.com-new .t{font:400 19px/1.3 "Marko One",Georgia,serif;color:#fff}
@@ -341,6 +349,9 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
    <label>Fecha de visita<input type="date" name="fecha" required></label>
    <label>Firmado por<input name="firma" maxlength="40" placeholder="Opcional"></label>
   </div>
+  <fieldset class="dest-f"><legend>¿Qué destacarías? <span class="note">(opcional)</span></legend>
+   <div id="destF"></div>
+  </fieldset>
   <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
   <p class="note" id="fbErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
@@ -471,6 +482,28 @@ let ADMIN_KEY=null;
 try{const u=new URL(location.href);if(u.searchParams.has("admin")){const k=u.searchParams.get("admin");k?localStorage.setItem("ft_admin",k):localStorage.removeItem("ft_admin");u.searchParams.delete("admin");history.replaceState(null,"",u.pathname+u.search+u.hash)}ADMIN_KEY=localStorage.getItem("ft_admin")}catch(e){}
 
 let st={elegido:false,prev:null,cat:H,vista:"lista",zonas:new Set(),tipos:new Set(),acc:new Set(),q:"",orden:"acc"};
+/* Etiquetas "¿Qué destacarías?" */
+const DEST=[["tranquilo", "Tranquilo", "<path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/>"], ["ruidoso", "Ruidoso", "<path d=\"M4 9v6h4l5 4V5L8 9z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>"], ["charlar", "Ideal para charlar", "<path d=\"M4 5h11v8H8l-4 3z\"/><path d=\"M15 9h5v8l-3-2h-6v-2\"/>"], ["musica", "Música en vivo", "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>"], ["tacc", "Opciones sin TACC", "<path d=\"M12 21V9M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 9c-2 0-3-2-3-4 2 0 3 2 3 4zM12 9c2 0 3-2 3-4-2 0-3 2-3 4z\"/><path d=\"M4 4l16 16\"/>"], ["vegano", "Veganas o vegetarianas", "<path d=\"M5 19c0-8 5-13 14-14-1 9-6 14-14 14z\"/><path d=\"M5 19 13 11\"/>"], ["abundante", "Porciones abundantes", "<path d=\"M3 12h18a9 9 0 0 1-18 0z\"/><path d=\"M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4\"/>"], ["chicos", "Para ir con chicos", "<circle cx=\"12\" cy=\"6\" r=\"2.5\"/><path d=\"M8 21v-6l-2-3 3-3h6l3 3-2 3v6M10 21v-4h4v4\"/>"], ["pet", "Pet friendly", "<circle cx=\"6\" cy=\"10\" r=\"1.8\"/><circle cx=\"10\" cy=\"6\" r=\"1.8\"/><circle cx=\"14\" cy=\"6\" r=\"1.8\"/><circle cx=\"18\" cy=\"10\" r=\"1.8\"/><path d=\"M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1.5C10 19 8 19 8 17z\"/>"], ["grupos", "Para grupos", "<circle cx=\"8\" cy=\"8\" r=\"2.6\"/><circle cx=\"16\" cy=\"8\" r=\"2.6\"/><path d=\"M3 19c.5-3 2.5-5 5-5s4.5 2 5 5M11 19c.5-3 2.5-5 5-5s4.5 2 5 5\"/>"], ["estac", "Estacionamiento cerca", "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M10 16V8h3a2.5 2.5 0 0 1 0 5h-3\"/>"], ["reserva", "Reserva online", "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>"], ["tarde", "Abre tarde", "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2\"/>"]];
+const DEST_G=[["Ambiente", ["tranquilo", "ruidoso", "charlar", "musica"]], ["Comida", ["tacc", "vegano", "abundante"]], ["Con quién ir", ["chicos", "pet", "grupos"]], ["Práctico", ["estac", "reserva", "tarde"]]];
+const PRECIO=["$","$$","$$$"];
+const icd=k=>{const d=DEST.find(x=>x[0]===k);return d?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[2]}</svg>`:""};
+const labd=k=>(DEST.find(x=>x[0]===k)||[,k])[1];
+let destSel=new Set(),precioSel=null;
+function pintarDest(){
+ $("#destF").innerHTML=DEST_G.map(([g,ks])=>`<p class="dest-g">${g}</p><div class="dest-o" role="group" aria-label="${g}">${ks.map(k=>`<button type="button" class="dchip" data-dk="${k}" aria-pressed="${destSel.has(k)}">${icd(k)}${labd(k)}</button>`).join("")}</div>`).join("")
+  +`<p class="dest-g">Precio</p><div class="dest-o" role="group" aria-label="Precio">${PRECIO.map((t,i)=>`<button type="button" class="dchip dprecio" data-dp="${i+1}" aria-pressed="${precioSel===i+1}" aria-label="Precio ${i+1} de 3">${t}</button>`).join("")}</div>`}
+function destacadosDe(id){
+ const fs=feedbacks.filter(f=>f.lugar===id),c={};
+ fs.forEach(f=>(f.destacados||[]).forEach(k=>c[k]=(c[k]||0)+1));
+ const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,4);
+ const pc={};fs.forEach(f=>{if(f.precio)pc[f.precio]=(pc[f.precio]||0)+1});
+ const pr=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];
+ return{ks,precio:pr?Number(pr):null};
+}
+function filaDest(id){const{ks,precio}=destacadosDe(id);if(!ks.length&&!precio)return"";
+ return`<div class="c-dest" aria-label="Lo que más destacan">${ks.map(k=>`<span class="dpill" title="${labd(k)}">${icd(k)}<span class="dt">${labd(k)}</span><span class="sr">${labd(k)}</span></span>`).join("")}${precio?`<span class="dpill dprecio" title="Precio ${precio} de 3"><span aria-hidden="true">${PRECIO[precio-1]}</span><span class="sr">Precio ${precio} de 3</span></span>`:""}</div>`}
+function ajustarDest(){document.querySelectorAll(".c-dest").forEach(r=>{r.classList.remove("solo-ico");if(r.scrollWidth>r.clientWidth+1)r.classList.add("solo-ico")})}
+addEventListener("resize",()=>requestAnimationFrame(ajustarDest));
 const ACCS=[["si","Accesible"],["parcial","Con ayuda"],["no","No accesible"],["sin","Sin opiniones"]];
 let pickAdd=new Set(),editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
 let wish=LS.get("ft_wish",{});
@@ -555,7 +588,7 @@ function render(){
  const CA=comAct();
  $("#welCom").hidden=!CA;$("#welCom").innerHTML=CA?`Estás en la comunidad <b>${esc(CA.nombre)}</b>`:"";
  if(document.activeElement!==$("#hq"))$("#hq").value=st.q;if(typeof chequearMini==="function")chequearMini();
- document.body.classList.toggle("con-tabs",st.elegido);
+ document.body.classList.toggle("con-tabs",st.elegido);requestAnimationFrame(ajustarDest);
  const PK=st.pick&&comunidades.find(c=>c.id===st.pick);
  $("#pickbar").hidden=!PK||!!com||st.vista==="com";document.body.classList.toggle("picking",!$("#pickbar").hidden);if(PK)$("#pickbar").innerHTML=`<p>Elegí lugares para sumar a <b>${esc(PK.nombre)}</b>. Podés buscar o filtrar como siempre.</p><button class="btn" data-pickfin>Listo, ver ${esc(PK.nombre)}</button>`;
  $("#combar").className="combar"+(CA?"":" pub");
@@ -609,6 +642,7 @@ function render(){
     ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)} <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
    </div>
    <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+   ${filaDest(id)}
    <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
    ${r.n?`<div class="c-notas"><span>Accesibilidad <b>${f1(r.acc)}</b></span><span>Servicio <b>${f1(r.servicio)}</b></span><span>Comida <b>${f1(r.comida)}</b></span></div>`:""}
    <div class="c-foot">
@@ -649,6 +683,7 @@ function abrirFb(id,fb){
  actual=lugares.find(p=>p.id===id);if(!actual)return;editFb=fb||null;
  const f=$("#formFb");f.reset();notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
  {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ destSel=new Set(fb?fb.destacados||[]:[]);precioSel=fb&&fb.precio?fb.precio:null;pintarDest();
  if(fb){const r=f.querySelector(`[name=apto][value="${fb.apto}"]`);if(r)r.checked=true;notas={acc:fb.acc||0,servicio:fb.servicio||0,comida:fb.comida||0};
   CHECKS.forEach(([k])=>{f["c_"+k].value=(fb.checks||{})[k]||""});if(fb.fecha)f.fecha.value=fb.fecha;f.firma.value=fb.firma||"";f.comentario.value=fb.comentario||""}
  pintarNotas();
@@ -666,6 +701,7 @@ function verOps(id){
   <span>Accesibilidad ${f.acc||"—"} · Servicio ${f.servicio||"—"} · Comida ${f.comida||"—"}</span>
   <span class="note">${esc(f.fecha||"")}${f.firma?" · "+esc(f.firma):""}</span>
   ${f.checks&&Object.keys(f.checks).length?`<span>${CHECKS.filter(c=>f.checks[c[0]]).map(c=>`${c[1]}: ${f.checks[c[0]]==="si"?"sí":"no"}`).map(esc).join(" · ")}</span>`:""}
+  ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
   ${f.comentario?`<span>${esc(f.comentario)}</span>`:""}
   ${f.mine||admin?`<div class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button></div>`:""}</div>`).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
  if(!$("#dlgVer").open)$("#dlgVer").showModal();
@@ -688,6 +724,8 @@ document.addEventListener("click",e=>{
  if(t.classList.contains("ddb")){const ab=t.getAttribute("aria-expanded")==="true";cerrarDD(t);t.setAttribute("aria-expanded",String(!ab));$("#"+t.getAttribute("aria-controls")).hidden=ab;return}
  if(t.closest("#pA"))cerrarDD();
  if(t.hasAttribute("data-home")){e.preventDefault();cerrarDD();st.elegido=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}render();window.scrollTo(0,0);return}
+ if(t.dataset.dk){const k=t.dataset.dk;destSel.has(k)?destSel.delete(k):destSel.add(k);t.setAttribute("aria-pressed",String(destSel.has(k)));return}
+ if(t.dataset.dp){const v=Number(t.dataset.dp);precioSel=precioSel===v?null:v;document.querySelectorAll("[data-dp]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.dp)===precioSel)));return}
  if(t.dataset.tab){cerrarDD();irTab(t.dataset.tab);return}
  if(t.dataset.ac){st.acc.has(t.dataset.ac)?st.acc.delete(t.dataset.ac):st.acc.add(t.dataset.ac);render();return}
  if(t.dataset.comadd){const id=t.dataset.comadd;st.pick=null;st.vista="lista";if(st.cat==="wish"||st.cat==="mias")st.cat=momentoBase();st.elegido=true;if(com!==id)cambiarCom(id);else render();abrirLugar(null);return}
@@ -821,7 +859,7 @@ $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
  const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
- const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim()};
+ const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
  try{if(editFb)await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);else await api("POST","feedback",body);$("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar()}
  catch(err){$("#fbErr").textContent=err.message}
