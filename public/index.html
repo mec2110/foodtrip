@@ -255,6 +255,40 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
  .reco{margin-inline:-4px}
 }
 @media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+
+/* Fotos */
+.c-foto{display:block;position:relative;width:calc(100% + 40px);margin:-20px -20px 0;aspect-ratio:16/9;border:0;padding:0;background:#f3e3d0;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;overflow:hidden;cursor:zoom-in}
+.c-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.c-fn{position:absolute;right:8px;bottom:8px;background:rgba(26,39,67,.82);color:#fff;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px}
+.foto-f{border:0;padding:0;margin:0;display:grid;gap:8px}
+.foto-f legend{font-weight:600;padding:0;margin-bottom:4px}
+.foto-sel{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.foto-in{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #c9a88a;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600;color:#7a4d0b;background:#fff8ef}
+.foto-in svg{width:20px;height:20px}
+.foto-in input{position:absolute;width:1px;height:1px;opacity:0}
+.foto-in:focus-within{outline:2px solid #1a2743;outline-offset:2px}
+.foto-p{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden}
+.foto-p img{width:100%;height:100%;object-fit:cover}
+.foto-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(26,39,67,.85);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+.foto-av{font-size:12.5px;color:#6b5a4c;margin:0}
+.gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.gal-i,.fb-foto{position:relative;flex:0 0 auto;width:104px;height:104px;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:zoom-in;background:#f3e3d0}
+.gal-i img,.fb-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.gal-i span,.fb-foto span{position:absolute;left:6px;bottom:6px;background:rgba(26,39,67,.82);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
+.fb-foto{width:120px;height:90px}
+dialog.visor{padding:0;border:0;background:#12151f;border-radius:12px;max-width:min(960px,100vw);width:100%;max-height:100dvh}
+dialog.visor::backdrop{background:rgba(15,18,30,.92)}
+.vz{display:grid;gap:8px;color:#fff;padding:12px}
+.vz-top{display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.vz-mid{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+.vz-mid img{width:100%;max-height:72dvh;object-fit:contain;border-radius:8px;background:#000}
+.vz-b{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.vz-b[hidden]{display:block;visibility:hidden}
+.vz-cat{margin:0;font-weight:700}.vz-by{margin:0;font-size:13px;opacity:.8}
+.vz-acts{display:flex;gap:16px}
+.vz-o{background:none;border:0;color:#fecf77;text-decoration:underline;cursor:pointer;padding:6px 0;font:inherit;font-size:14px}
+.vz-o.arm{color:#ff9b8a}
+@media (max-width:760px){dialog.visor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0}.vz{height:100%;align-content:center}.vz-mid{grid-template-columns:1fr;position:relative}.vz-mid .vz-b{position:absolute;top:50%;transform:translateY(-50%);background:rgba(15,18,30,.55)}#vzPrev{left:6px}#vzNext{right:6px}.vz-mid img{max-height:66dvh}}
 </style>
 </head>
 <body>
@@ -352,6 +386,12 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
   <fieldset class="dest-f"><legend>¿Qué destacarías? <span class="note">(opcional)</span></legend>
    <div id="destF"></div>
   </fieldset>
+  <fieldset class="foto-f" id="fotoF" hidden><legend>Foto <span class="note">(opcional, 1 por opinión)</span></legend>
+   <p class="note">Lo más útil es la entrada o el baño.</p>
+   <div class="dest-o" id="fotoCat" role="group" aria-label="Qué muestra la foto"></div>
+   <div class="foto-sel"><div id="fotoPrev"></div><label class="foto-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fotoInT">Sacar o elegir foto</span><input type="file" id="fotoFile" accept="image/*"></label></div>
+   <p class="foto-av">Mostrá el lugar y evitá sacar caras de otras personas. Al subirla, borramos la ubicación guardada en la foto y la achicamos para que cargue rápido.</p>
+  </fieldset>
   <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
   <p class="note" id="fbErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
@@ -359,6 +399,13 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
 </dialog>
 
 <dialog id="dlgVer"><div class="dlg"><h2 id="verT"></h2><div id="verL"></div><div class="acts"><button class="btn ghost" data-close>Cerrar</button></div></div></dialog>
+
+<dialog id="dlgFoto" class="visor"><div class="vz">
+ <div class="vz-top"><span id="vzPos"></span><button type="button" class="vz-b" data-close aria-label="Cerrar">×</button></div>
+ <div class="vz-mid"><button type="button" class="vz-b" id="vzPrev" aria-label="Foto anterior">‹</button><img id="vzImg" alt=""><button type="button" class="vz-b" id="vzNext" aria-label="Foto siguiente">›</button></div>
+ <p class="vz-cat" id="vzCat"></p><p class="vz-by" id="vzBy"></p>
+ <div class="vz-acts"><button type="button" class="vz-o" id="vzBorrar">Borrar foto</button><button type="button" class="vz-o" id="vzDen">Denunciar foto</button></div>
+</div></dialog>
 
 <dialog id="dlgLugar">
  <form class="dlg f" id="formLugar" method="dialog">
@@ -500,12 +547,19 @@ function destacadosDe(id){
  const pr=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];
  return{ks,precio:pr?Number(pr):null};
 }
+/* ---------- Fotos ---------- */
+const FCATS=[["entrada","Entrada"],["bano","Baño"],["salon","Salón"],["plato","Plato"]];
+const fcat=k=>(FCATS.find(c=>c[0]===k)||[,""])[1];
+const fotoUrl=f=>"/api/foto/"+encodeURIComponent(f.id);
+function fotosDe(id){const o={entrada:0,bano:1,salon:2,plato:3};return fotos.filter(f=>f.lugar===id).sort((a,b)=>(o[a.cat]-o[b.cat])||(b.creado-a.creado))}
+function fotoTarjeta(p){if(!fotosOn)return"";const fs=fotosDe(p.id);if(!fs.length)return"";const f=fs[0];
+ return`<button class="c-foto" data-vf="${esc(f.id)}" aria-label="Ver ${fs.length>1?"las "+fs.length+" fotos":"la foto"} de ${esc(p.n)}"><img src="${fotoUrl(f)}" alt="" loading="lazy" decoding="async"><span class="c-fn">${fs.length} ${fs.length>1?"fotos":"foto"}</span></button>`}
 function filaDest(id){const{ks,precio}=destacadosDe(id);if(!ks.length&&!precio)return"";
  return`<div class="c-dest" aria-label="Lo que más destacan">${ks.map(k=>`<span class="dpill" title="${labd(k)}">${icd(k)}<span class="dt">${labd(k)}</span><span class="sr">${labd(k)}</span></span>`).join("")}${precio?`<span class="dpill dprecio" title="Precio ${precio} de 3"><span aria-hidden="true">${PRECIO[precio-1]}</span><span class="sr">Precio ${precio} de 3</span></span>`:""}</div>`}
 function ajustarDest(){document.querySelectorAll(".c-dest").forEach(r=>{r.classList.remove("solo-ico");if(r.scrollWidth>r.clientWidth+1)r.classList.add("solo-ico")})}
 addEventListener("resize",()=>requestAnimationFrame(ajustarDest));
 const ACCS=[["si","Accesible"],["parcial","Con ayuda"],["no","No accesible"],["sin","Sin opiniones"]];
-let pickAdd=new Set(),editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
+let fotos=[],fotosOn=false,fotoCat="entrada",fotoNueva=null,fotoQuitar=false,fotoActual=null,vzLista=[],vzI=0,pickAdd=new Set(),editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
 let wish=LS.get("ft_wish",{});
 const APP_URL=location.origin+location.pathname;
 const slugOf=p=>"l-"+String(p.id).toLowerCase().replace(/[^a-z0-9-]/g,"");
@@ -536,7 +590,7 @@ async function cargar(){
   catch(e){if(e.status===403&&com){com=null;LS.set("ft_com",null);d=await api("GET","data")}else throw e}
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine}));
-  feedbacks=d.feedback||[];zonasX=d.zonas||[];tiposX=d.tipos||[];
+  feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
   $("#modo").textContent=admin?"Modo administradora: podés editar y borrar cualquier lugar u opinión.":(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;render();
@@ -635,6 +689,7 @@ function render(){
  $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu Foodlist · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
   <article class="card">
+   ${fotoTarjeta(p)}
    <div class="c-top">
     <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
      <h3 class="c-name">${esc(p.n)}</h3>
@@ -683,6 +738,8 @@ function abrirFb(id,fb){
  actual=lugares.find(p=>p.id===id);if(!actual)return;editFb=fb||null;
  const f=$("#formFb");f.reset();notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
  {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+ fotoActual=fb?fotos.find(x=>x.feedback===fb.id)||null:null;fotoCat=fotoActual?fotoActual.cat:"entrada";if(fotoNueva)URL.revokeObjectURL(fotoNueva.url);fotoNueva=null;fotoQuitar=false;
+ $("#fotoF").hidden=!fotosOn;if(fotosOn)pintarFoto();
  destSel=new Set(fb?fb.destacados||[]:[]);precioSel=fb&&fb.precio?fb.precio:null;pintarDest();
  if(fb){const r=f.querySelector(`[name=apto][value="${fb.apto}"]`);if(r)r.checked=true;notas={acc:fb.acc||0,servicio:fb.servicio||0,comida:fb.comida||0};
   CHECKS.forEach(([k])=>{f["c_"+k].value=(fb.checks||{})[k]||""});if(fb.fecha)f.fecha.value=fb.fecha;f.firma.value=fb.firma||"";f.comentario.value=fb.comentario||""}
@@ -697,13 +754,15 @@ function verOps(id){
  const p=lugares.find(x=>x.id===id);if(!p)return;
  const fs=feedbacks.filter(f=>f.lugar===id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
  $("#verT").textContent=p.n;
- $("#verL").innerHTML=fs.map(f=>`<div class="fb"><b>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[f.apto]||""}</b>
+ const gal=fotosOn?fotosDe(id):[];
+ $("#verL").innerHTML=(gal.length?`<div class="gal" aria-label="Fotos de la comunidad">${gal.map(g=>`<button class="gal-i" data-vf="${esc(g.id)}" aria-label="Ver foto de ${fcat(g.cat).toLowerCase()}"><img src="${fotoUrl(g)}" alt="" loading="lazy"><span>${fcat(g.cat)}</span></button>`).join("")}</div>`:"")+fs.map(f=>{const ph=fotosOn&&fotos.find(x=>x.feedback===f.id);return`<div class="fb"><b>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[f.apto]||""}</b>
   <span>Accesibilidad ${f.acc||"—"} · Servicio ${f.servicio||"—"} · Comida ${f.comida||"—"}</span>
   <span class="note">${esc(f.fecha||"")}${f.firma?" · "+esc(f.firma):""}</span>
   ${f.checks&&Object.keys(f.checks).length?`<span>${CHECKS.filter(c=>f.checks[c[0]]).map(c=>`${c[1]}: ${f.checks[c[0]]==="si"?"sí":"no"}`).map(esc).join(" · ")}</span>`:""}
   ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
   ${f.comentario?`<span>${esc(f.comentario)}</span>`:""}
-  ${f.mine||admin?`<div class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button></div>`:""}</div>`).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
+  ${ph?`<button class="fb-foto" data-vf="${esc(ph.id)}" aria-label="Ver la foto de esta opinión"><img src="${fotoUrl(ph)}" alt="" loading="lazy"><span>${fcat(ph.cat)}</span></button>`:""}
+  ${f.mine||admin?`<div class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button></div>`:""}</div>`}).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
  if(!$("#dlgVer").open)$("#dlgVer").showModal();
 }
 async function borrarFb(btn){
@@ -855,13 +914,60 @@ $("#formCom").addEventListener("submit",async e=>{e.preventDefault();const n=e.t
 
 function setWish(id,obj){if(obj)wish[id]=obj;else delete wish[id];LS.set("ft_wish",wish);render()}
 
+async function achicar(file){
+ const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
+ const k=Math.min(1,1200/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+ const cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(bmp,0,0,w,h);bmp.close&&bmp.close();
+ const como=(t,q)=>new Promise(r=>cv.toBlob(b=>r(b),t,q));
+ let b=await como("image/webp",.8);if(!b||b.type!=="image/webp")b=await como("image/jpeg",.8);
+ if(b.size>650*1024)b=await como("image/jpeg",.6);
+ return b}
+function pintarFoto(){
+ $("#fotoCat").innerHTML=FCATS.map(([k,l])=>`<button type="button" class="dchip" data-fc="${k}" aria-pressed="${fotoCat===k}">${l}</button>`).join("");
+ const src=fotoNueva?fotoNueva.url:(fotoActual&&!fotoQuitar?fotoUrl(fotoActual):null);
+ $("#fotoPrev").innerHTML=src?`<div class="foto-p"><img src="${src}" alt="Tu foto"><button type="button" class="foto-x" data-fx aria-label="Quitar la foto">×</button></div>`:"";
+ $("#fotoInT").textContent=src?"Cambiar foto":"Sacar o elegir foto"}
+$("#fotoF").addEventListener("click",e=>{
+ const c=e.target.closest("[data-fc]");if(c){fotoCat=c.dataset.fc;if(fotoActual&&!fotoNueva&&!fotoQuitar&&fotoActual.cat!==fotoCat){/* para cambiar el tipo hay que volver a subirla */$("#fbErr").textContent="Para cambiar qué muestra, volvé a elegir la foto."}pintarFoto();return}
+ if(e.target.closest("[data-fx]")){if(fotoNueva){URL.revokeObjectURL(fotoNueva.url);fotoNueva=null}else fotoQuitar=true;pintarFoto()}});
+$("#fotoFile").addEventListener("change",async e=>{const file=e.target.files[0];e.target.value="";if(!file)return;
+ $("#fotoInT").textContent="Preparando foto…";
+ try{const blob=await achicar(file);if(fotoNueva)URL.revokeObjectURL(fotoNueva.url);fotoNueva={blob,url:URL.createObjectURL(blob)};fotoQuitar=false;$("#fbErr").textContent=""}
+ catch(err){$("#fbErr").textContent="No pudimos leer esa imagen. Probá con otra."}
+ pintarFoto()});
+async function subirFoto(fbId){
+ const h={"X-Device":DEV,"Content-Type":fotoNueva.blob.type};
+ let r;try{r=await fetch("/api/fotos?feedback="+encodeURIComponent(fbId)+"&cat="+fotoCat,{method:"PUT",headers:h,body:fotoNueva.blob})}catch(e){throw new Error("No hay conexión.")}
+ if(!r.ok){let d={};try{d=await r.json()}catch(e){}throw new Error(d.error||"No se pudo subir la foto.")}}
+function abrirVisor(fid){const f=fotos.find(x=>x.id===fid);if(!f)return;vzLista=fotosDe(f.lugar);vzI=Math.max(0,vzLista.findIndex(x=>x.id===fid));pintarVisor();if(!$("#dlgFoto").open)$("#dlgFoto").showModal()}
+function pintarVisor(){const f=vzLista[vzI];if(!f)return;const p=lugares.find(x=>x.id===f.lugar),op=feedbacks.find(x=>x.id===f.feedback);
+ $("#vzImg").src=fotoUrl(f);$("#vzImg").alt=`Foto de ${fcat(f.cat).toLowerCase()}${p?" de "+p.n:""}`;
+ $("#vzPos").textContent=`${vzI+1} de ${vzLista.length}`;$("#vzCat").textContent=fcat(f.cat);
+ $("#vzBy").textContent=[op&&op.firma?"De "+op.firma:"",new Date(f.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})].filter(Boolean).join(" · ");
+ $("#vzPrev").hidden=$("#vzNext").hidden=vzLista.length<2;
+ const b=$("#vzBorrar");b.hidden=!(f.mine||admin);b.textContent=f.mine?"Borrar mi foto":"Borrar foto";b.classList.remove("arm");
+ const d=$("#vzDen");d.hidden=!!f.mine;d.disabled=false;d.textContent="Denunciar foto"}
+$("#vzPrev").addEventListener("click",()=>{vzI=(vzI-1+vzLista.length)%vzLista.length;pintarVisor()});
+$("#vzNext").addEventListener("click",()=>{vzI=(vzI+1)%vzLista.length;pintarVisor()});
+$("#dlgFoto").addEventListener("keydown",e=>{if(vzLista.length<2)return;if(e.key==="ArrowLeft")$("#vzPrev").click();if(e.key==="ArrowRight")$("#vzNext").click()});
+$("#dlgFoto").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+$("#vzDen").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLista[vzI];if(!f)return;b.disabled=true;try{await api("POST","fotos/"+encodeURIComponent(f.id)+"/denuncia",{});b.textContent="Gracias, la vamos a revisar"}catch(err){b.disabled=false;b.textContent=err.message}});
+$("#vzBorrar").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLista[vzI];if(!f)return;
+ if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="¿Seguro? Tocá de nuevo";return}
+ try{await api("DELETE","fotos/"+encodeURIComponent(f.id));$("#dlgFoto").close();await cargar();if($("#dlgVer").open)verOps(f.lugar)}catch(err){b.textContent=err.message}});
+document.addEventListener("click",e=>{const v=e.target.closest("[data-vf]");if(v){e.preventDefault();abrirVisor(v.dataset.vf)}});
 $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
  const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
  const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
- try{if(editFb)await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);else await api("POST","feedback",body);$("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar()}
+ try{let fbId;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{fbId=(await api("POST","feedback",body)).id}
+  let avisoFoto="";
+  if(fotosOn&&fotoNueva){$("#fbErr").textContent="Subiendo la foto…";try{await subirFoto(fbId)}catch(er){avisoFoto=er.message}}
+  else if(fotosOn&&fotoQuitar&&fotoActual){try{await api("DELETE","fotos/"+encodeURIComponent(fotoActual.id))}catch(er){avisoFoto=er.message}}
+  if(avisoFoto){await cargar();editFb=feedbacks.find(x=>x.id===fbId)||null;$("#fbErr").textContent="Tu opinión se guardó, pero la foto no: "+avisoFoto;return}
+  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar()}
  catch(err){$("#fbErr").textContent=err.message}
  finally{ok.disabled=false}
 });

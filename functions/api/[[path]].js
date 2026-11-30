@@ -12,6 +12,12 @@
 //   GET    /api/invitacion/TOKEN  -> nombre de la comunidad antes de unirse
 //   POST   /api/unirse            -> unirse con el token de invitación
 //   DELETE /api/comunidades/:id   -> salir de la comunidad
+//   PUT    /api/fotos?feedback=ID&cat=entrada -> subir la foto de una opinión (cuerpo: la imagen ya achicada)
+//   GET    /api/foto/:id          -> ver una foto (guardada en R2, binding FOTOS)
+//   DELETE /api/fotos/:id         -> borrar foto (quien la subió o la administradora)
+//   POST   /api/fotos/:id/denuncia -> denunciar una foto (con 3 denuncias se oculta)
+//
+// Fotos: 1 por opinión, hasta 2 por tipo y 6 por lugar (las más viejas se reemplazan).
 //
 // Comunidades: los lugares con columna "comunidad" solo los ven sus miembros, con sus opiniones.
 // La lista pública nunca incluye lugares de comunidades.
@@ -71,12 +77,27 @@ async function migrar(db) {
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN destacados TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN precio INTEGER").run(); } catch (e) { /* ya existe */ }
+  await db.prepare("CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, lugar TEXT NOT NULL, feedback TEXT NOT NULL, cat TEXT NOT NULL, autor TEXT, creado INTEGER, denuncias INTEGER DEFAULT 0, oculta INTEGER DEFAULT 0)").run();
+  await db.prepare("CREATE INDEX IF NOT EXISTS fotos_lugar ON fotos(lugar)").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_foto (foto TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (foto, autor))").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
   migrado = true;
 }
 const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
 const limpiarDest = v => JSON.stringify(Array.isArray(v) ? [...new Set(v.filter(k => DESTACADOS.includes(k)))] : []);
 const precioOk = v => [1, 2, 3].includes(Number(v)) ? Number(v) : null;
+const CATS_FOTO = ["entrada", "bano", "salon", "plato"];
+const TIPOS_IMG = ["image/webp", "image/jpeg"];
+const MAX_FOTO = 700 * 1024;
+const idFoto = () => { const a = new Uint8Array(18); crypto.getRandomValues(a); return "p" + [...a].map(b => b.toString(16).padStart(2, "0")).join(""); };
+// Borra de R2 y de la base las fotos que cumplan la condición
+async function borrarFotos(db, env, where, ...args) {
+  const r = await db.prepare(`SELECT id FROM fotos WHERE ${where}`).bind(...args).all();
+  const ids = r.results.map(x => x.id);
+  if (!ids.length) return;
+  if (env.FOTOS) await env.FOTOS.delete(ids);
+  await db.prepare(`DELETE FROM fotos WHERE ${where}`).bind(...args).run();
+}
 const tokenNuevo = () => {
   const a = new Uint8Array(12); crypto.getRandomValues(a);
   return [...a].map(b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
@@ -95,11 +116,13 @@ export async function onRequest({ request, env, params }) {
   const admin = !!env.ADMIN_KEY && request.headers.get("X-Admin-Key") === env.ADMIN_KEY;
 
   let body = {};
-  if (metodo === "POST" || metodo === "PUT") {
+  const esSubida = metodo === "PUT" && recurso === "fotos" && !id;
+  if ((metodo === "POST" || metodo === "PUT") && !esSubida) {
     try { body = await request.json(); } catch { return error("Datos inválidos."); }
     if (!yo) return error("Falta el identificador del dispositivo.", 401);
   }
   if (metodo === "DELETE" && !yo && !admin) return error("Falta el identificador del dispositivo.", 401);
+  if (esSubida && !yo) return error("Falta el identificador del dispositivo.", 401);
 
   try {
     // ---------- Lectura ----------
@@ -109,12 +132,14 @@ export async function onRequest({ request, env, params }) {
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
       const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado FROM lugares WHERE ${filtro} ORDER BY nombre`);
       const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
-      const [l, f, z, t, c] = await db.batch([
+      const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
+      const [l, f, z, t, c, ph] = await db.batch([
         com ? lq.bind(com) : lq,
         com ? fq.bind(com) : fq,
         db.prepare("SELECT v FROM zonas ORDER BY creado"),
         db.prepare("SELECT v FROM tipos ORDER BY creado"),
         db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-"),
+        com ? pq.bind(com) : pq,
       ]);
       return json({
         admin,
@@ -124,6 +149,8 @@ export async function onRequest({ request, env, params }) {
         feedback: f.results.map(({ autor, ...r }) => ({ ...r, checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
+        fotosOn: !!env.FOTOS,
+        fotos: ph.results.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
       });
     }
 
@@ -145,6 +172,7 @@ export async function onRequest({ request, env, params }) {
         const puede = admin || (!actual.base && actual.autor && actual.autor === yo) || (actual.comunidad && actual.creador && actual.creador === yo);
         if (!puede) return error("Solo puede cambiarlo quien lo cargó o la administradora.", 403);
         if (metodo === "DELETE") {
+          await borrarFotos(db, env, "lugar=?", id);
           await db.batch([
             db.prepare("DELETE FROM feedback WHERE lugar=?").bind(id),
             db.prepare("DELETE FROM lugares WHERE id=?").bind(id),
@@ -195,9 +223,64 @@ export async function onRequest({ request, env, params }) {
         const actual = await db.prepare("SELECT autor FROM feedback WHERE id=?").bind(id).first();
         if (!actual) return error("Esa opinión ya no existe.", 404);
         if (!(admin || (actual.autor && actual.autor === yo))) return error("Solo puede borrarla quien la cargó o la administradora.", 403);
+        await borrarFotos(db, env, "feedback=?", id);
         await db.prepare("DELETE FROM feedback WHERE id=?").bind(id).run();
         return json({ ok: true });
       }
+    }
+
+    // ---------- Fotos ----------
+    if (recurso === "foto" && metodo === "GET" && id) {
+      if (!env.FOTOS) return error("Las fotos todavía no están activadas.", 503);
+      const fila = await db.prepare("SELECT oculta FROM fotos WHERE id=?").bind(id).first();
+      if (!fila || fila.oculta) return error("Esa foto no existe.", 404);
+      const obj = await env.FOTOS.get(id);
+      if (!obj) return error("Esa foto no existe.", 404);
+      const h = new Headers();
+      obj.writeHttpMetadata(h);
+      h.set("Cache-Control", "public, max-age=31536000, immutable");
+      return new Response(obj.body, { headers: h });
+    }
+    if (recurso === "fotos" && esSubida) {
+      if (!env.FOTOS) return error("Las fotos todavía no están activadas.", 503);
+      const u = new URL(request.url);
+      const fb = u.searchParams.get("feedback") || "", cat = u.searchParams.get("cat") || "";
+      if (!CATS_FOTO.includes(cat)) return error("Elegí qué muestra la foto.");
+      const tipo = (request.headers.get("Content-Type") || "").split(";")[0].trim();
+      if (!TIPOS_IMG.includes(tipo)) return error("La foto tiene que ser JPG o WebP.");
+      const op = await db.prepare("SELECT f.autor,f.lugar,l.comunidad FROM feedback f JOIN lugares l ON l.id=f.lugar WHERE f.id=?").bind(fb).first();
+      if (!op) return error("No encontramos esa opinión.", 404);
+      if (op.autor !== yo) return error("Solo podés subir fotos a tus opiniones.", 403);
+      if (op.comunidad && !(await esMiembro(db, op.comunidad, yo))) return error("No sos parte de esa comunidad.", 403);
+      const hoy = Date.now() - 24 * 3600 * 1000;
+      const cuantas = await db.prepare("SELECT COUNT(*) AS n FROM fotos WHERE autor=? AND creado>?").bind(yo, hoy).first();
+      if (cuantas && cuantas.n >= 10) return error("Llegaste al máximo de 10 fotos por día. Probá mañana.", 429);
+      const datos = await request.arrayBuffer();
+      if (!datos.byteLength) return error("La foto está vacía.");
+      if (datos.byteLength > MAX_FOTO) return error("La foto es muy pesada.", 413);
+      // 1 foto por opinión: si ya tenía, se reemplaza
+      await borrarFotos(db, env, "feedback=?", fb);
+      const nid = idFoto();
+      await env.FOTOS.put(nid, datos, { httpMetadata: { contentType: tipo } });
+      await db.prepare("INSERT INTO fotos (id,lugar,feedback,cat,autor,creado) VALUES (?,?,?,?,?,?)").bind(nid, op.lugar, fb, cat, yo, Date.now()).run();
+      // Hasta 2 por tipo y 6 por lugar: se borran las más viejas
+      await borrarFotos(db, env, "lugar=? AND cat=? AND id NOT IN (SELECT id FROM fotos WHERE lugar=? AND cat=? ORDER BY creado DESC LIMIT 2)", op.lugar, cat, op.lugar, cat);
+      await borrarFotos(db, env, "lugar=? AND id NOT IN (SELECT id FROM fotos WHERE lugar=? ORDER BY creado DESC LIMIT 6)", op.lugar, op.lugar);
+      return json({ ok: true, id: nid }, 201);
+    }
+    if (recurso === "fotos" && metodo === "DELETE" && id) {
+      const fila = await db.prepare("SELECT autor FROM fotos WHERE id=?").bind(id).first();
+      if (!fila) return error("Esa foto ya no existe.", 404);
+      if (!(admin || (fila.autor && fila.autor === yo))) return error("Solo puede borrarla quien la subió o la administradora.", 403);
+      await borrarFotos(db, env, "id=?", id);
+      return json({ ok: true });
+    }
+    if (recurso === "fotos" && metodo === "POST" && id && path[2] === "denuncia") {
+      if (!yo) return error("Falta el identificador del dispositivo.", 401);
+      await db.prepare("INSERT OR IGNORE INTO denuncias_foto (foto,autor,creado) VALUES (?,?,?)").bind(id, yo, Date.now()).run();
+      const n = await db.prepare("SELECT COUNT(*) AS n FROM denuncias_foto WHERE foto=?").bind(id).first();
+      await db.prepare("UPDATE fotos SET denuncias=?, oculta=CASE WHEN ?>=3 THEN 1 ELSE oculta END WHERE id=?").bind(n.n, n.n, id).run();
+      return json({ ok: true });
     }
 
     // ---------- Comunidades ----------
@@ -228,7 +311,8 @@ export async function onRequest({ request, env, params }) {
       await db.prepare("DELETE FROM miembros WHERE comunidad=? AND autor=?").bind(id, yo).run();
       const quedan = await db.prepare("SELECT COUNT(*) AS n FROM miembros WHERE comunidad=?").bind(id).first();
       if (!quedan || !quedan.n) {
-        // Nadie más en la comunidad: se borra con sus lugares y opiniones.
+        // Nadie más en la comunidad: se borra con sus lugares, opiniones y fotos.
+        await borrarFotos(db, env, "lugar IN (SELECT id FROM lugares WHERE comunidad=?)", id);
         await db.batch([
           db.prepare("DELETE FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE comunidad=?)").bind(id),
           db.prepare("DELETE FROM lugares WHERE comunidad=?").bind(id),
