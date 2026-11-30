@@ -1,4 +1,4 @@
-// FoodTrip — API en Cloudflare Pages Functions + D1
+// FUDtrip — API en Cloudflare Pages Functions + D1
 // Rutas (todas bajo /api):
 //   GET    /api/data              -> lugares, opiniones, zonas y tipos
 //   POST   /api/lugares           -> sumar lugar

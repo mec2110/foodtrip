@@ -1,16 +1,28 @@
 <svg width="103" height="115" viewBox="0 0 103 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="51.5" cy="61.1" r="51.6" fill="#FECF77"/>
-<path d="M64 6l-12 50" stroke="#8A1782" stroke-width="5" stroke-linecap="round"/>
-<path d="M57 3l-3 13M63 4l-3 13M69 5l-3 13M54 16c2 5 10 7 13 2" stroke="#8A1782" stroke-width="3" stroke-linecap="round"/>
-<path d="M22 54c2-14 14-20 29-20s27 6 29 20z" fill="#FFE3B0"/>
-<path d="M27 50c4-7 8 3 12-4s8 4 12-3 8 4 12-3 8 5 11-1M30 44c5-5 9 2 14-3s9 3 14-2 8 3 12-1" stroke="#FFAB00" stroke-width="3" stroke-linecap="round"/>
-<path d="M35 39c5-3 10 0 14-2" stroke="#8A1782" stroke-width="2" stroke-linecap="round"/>
-<path d="M42 40c4-6 10-6 13 0-4 4-9 4-13 0z" fill="#c9361f"/><circle cx="60" cy="45" r="4" fill="#c9361f"/>
-<path d="M33 44c3-5 8-5 10 1-3 2-7 2-10-1z" fill="#8DC56E"/><path d="M63 38c4-4 9-2 9 2-4 2-7 1-9-2z" fill="#8DC56E"/>
-<path d="M14 54h75c0 22-16 38-37.5 38S14 76 14 54z" fill="#FFAB00"/>
-<path opacity=".25" d="M19 57c1 14 9 25 22 30-15-1-24-14-24-30z" fill="white"/>
-<path d="M14 61h75" stroke="#8DC56E" stroke-width="6"/>
-<path d="M13 54h77" stroke="#8A1782" stroke-width="2.5" stroke-linecap="round"/>
-<path d="M66 84c9-5 15-13 17-24" stroke="#8A1782" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M40 92h23l-2 6H42z" fill="#B87244"/>
+<circle cx="51.5" cy="61" r="37" fill="white"/>
+<!-- montaña de fideos -->
+<path d="M18 56C18 38 32 22 52 22C72 22 86 38 86 56Z" fill="#FFE9D6"/>
+<g stroke="#F6B48F" stroke-width="2.2" stroke-linecap="round" fill="none">
+<path d="M22 54C24 42 32 34 40 33C48 32 52 40 58 40C64 40 68 34 74 38C80 42 82 48 82 54"/>
+<path d="M28 55C30 47 36 43 42 43C48 43 52 50 58 49C64 48 68 44 74 48C77 50 78 53 78 55"/>
+<path d="M32 32C38 26 46 25 52 27C58 29 64 27 70 31"/>
+</g>
+<!-- salsa -->
+<path d="M30 40C33 30 44 25 54 26C64 25 74 31 74 40C72 46 64 45 60 48C56 51 50 46 44 48C38 51 28 48 30 40Z" fill="#C9361F"/>
+<path d="M36 50C35 53 36 55 35 57M60 48C61 51 60 54 61 56M48 48C48 51 49 53 48 55" stroke="#C9361F" stroke-width="3" stroke-linecap="round"/>
+<path d="M36 35C40 30 47 28 53 28.5" stroke="#C86A4E" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="#861F0F"><circle cx="45" cy="38" r="2.4"/><circle cx="60" cy="35" r="2"/><circle cx="55" cy="42" r="1.8"/><circle cx="66" cy="41" r="1.6"/></g>
+<!-- albahaca -->
+<path d="M48 26C50 19 58 16 63 19C61 25 54 28 48 26Z" fill="#735700"/>
+<path d="M50 25C54 22.5 57.5 21 61 20" stroke="#FFE9D6" stroke-opacity=".5" stroke-width="1" stroke-linecap="round"/>
+<!-- tenedor clavado -->
+<path d="M84 4L66 36" stroke="#B87244" stroke-width="3.6" stroke-linecap="round"/>
+<path d="M62 30L60.5 34.5C59.5 38 61.5 41 65 42C68.5 43 71.5 41 72.5 38L74 33.5" stroke="#B87244" stroke-width="2.6" stroke-linecap="round"/>
+<!-- bowl -->
+<path d="M14 54H89C89 76 72 94 51.5 94C31 94 14 76 14 54Z" fill="#C9361F"/>
+<path d="M70 54H89C89 76 72 94 51.5 94C64 90 72 74 70 54Z" fill="#861F0F"/>
+<path d="M19 60H30C31 72 36 82 44 89C30 85 20 74 19 60Z" fill="#C86A4E"/>
+<rect x="12" y="51" width="79" height="6" rx="3" fill="#861F0F"/>
+<rect x="12" y="51" width="40" height="3" rx="1.5" fill="#C86A4E"/>
+<path d="M38 94H65L62 100H41Z" fill="#861F0F"/>
 </svg>

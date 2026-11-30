@@ -1,14 +1,23 @@
 <svg width="103" height="115" viewBox="0 0 103 115" fill="none" xmlns="http://www.w3.org/2000/svg">
-<circle cx="51.5" cy="61.1" r="51.6" fill="#FECF77"/>
-<g transform="rotate(-12 51 62)">
-<path d="M20 34c0-16 13-26 31-26s31 10 31 26c0 6-4 10-7 11v47a6 6 0 0 1-6 6H33a6 6 0 0 1-6-6V45c-3-1-7-5-7-11z" fill="#B87244"/>
-<path d="M26 35c0-12 10-20 25-20s25 8 25 20c0 4-3 7-6 8v45a3 3 0 0 1-3 3H35a3 3 0 0 1-3-3V43c-3-1-6-4-6-8z" fill="#FFE3B0"/>
-<path d="M28 44c6-6 9 2 15-4s10 3 16-3 9 2 13-2v28c-5 4-9-3-15 2s-10-3-15 2-9-3-14 1z" fill="#8DC56E"/>
-<path d="M30 52c4-2 7 1 10-1M50 48c3-2 6 0 9-2M36 63c4-2 6 1 9-1M55 60c3-2 6 0 9-1" stroke="#735700" stroke-width="1.6" stroke-linecap="round" opacity=".45"/>
-<path d="M33 30c4-9 31-11 38 1" stroke="#8A1782" stroke-width="2.2" stroke-linecap="round"/>
-<path d="M76 46v40" stroke="#8A1782" stroke-width="2.2" stroke-linecap="round" opacity=".8"/>
-<path d="M33 73c3-7 13-9 19-6s15-1 17 6-3 14-12 13-10 4-17 1-10-7-7-14z" fill="white"/>
-<circle cx="50" cy="76" r="7.5" fill="#FFAB00"/><path d="M45 72a7 7 0 0 1 6-3.5" stroke="white" stroke-width="2" stroke-linecap="round" opacity=".8"/>
-<path d="M57.5 76a7.5 7.5 0 0 1-12 6" stroke="#8A1782" stroke-width="2.2" stroke-linecap="round"/>
+<circle cx="51.5" cy="61" r="37" fill="white"/>
+<ellipse cx="51.5" cy="95" rx="40" ry="8.5" fill="#F6B48F"/>
+<ellipse cx="51.5" cy="93.5" rx="31" ry="5.5" fill="#FFE9D6"/>
+<!-- tostada -->
+<path d="M25 92V50C16 47 13 36 19 28C26 18 40 16 51.5 19C63 16 77 18 84 28C90 36 87 47 78 50V92Z" fill="#B87244"/>
+<path d="M30.5 90V46C23 44.5 20.5 37 25 31C30 24 41 22.5 51.5 25.5C62 22.5 73 24 78 31C82.5 37 80 44.5 72.5 46V90Z" fill="#FFE9D6"/>
+<path d="M65 90V46C71 44 74 38 71 31C69 28 66 26.5 62 25.5C68 25 75 27 78 31C82.5 37 80 44.5 72.5 46V90Z" fill="#F6B48F" fill-opacity=".6"/>
+<path d="M18 40C16 33 20 25 28 21C36 17 44 18 50 20C42 19 34 21 28 25C22 29 19 34 18 40Z" fill="#C86A4E"/>
+<!-- palta en rodajas -->
+<g transform="rotate(-8 51 46)">
+<path d="M33 46C33 40 37 37 41 37C45 37 49 40 49 46C45 48 37 48 33 46Z" fill="#735700"/>
+<path d="M35 45.5C35 41.5 38 39.3 41 39.3C44 39.3 47 41.5 47 45.5C43.5 46.5 38.5 46.5 35 45.5Z" fill="#B8B04A"/>
+<path d="M50 44C50 38 54 35 58 35C62 35 66 38 66 44C62 46 54 46 50 44Z" fill="#735700"/>
+<path d="M52 43.5C52 39.5 55 37.3 58 37.3C61 37.3 64 39.5 64 43.5C60.5 44.5 55.5 44.5 52 43.5Z" fill="#B8B04A"/>
 </g>
+<!-- huevo -->
+<path d="M33 72C33 62 42 58 51 61C59 57 72 61 71 71C73 80 64 86 54 84C44 88 33 83 33 72Z" fill="white" stroke="#F6B48F" stroke-width="1.6"/>
+<circle cx="52" cy="71" r="8.5" fill="#FFAB00"/>
+<circle cx="52" cy="71" r="8.5" fill="#C9361F" fill-opacity=".15"/>
+<path d="M47.5 68C48.5 65.5 51 64.3 53.5 64.6" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+<g fill="#861F0F"><circle cx="40" cy="77" r="1"/><circle cx="63" cy="76" r="1"/><circle cx="58" cy="81" r=".9"/><circle cx="42" cy="67" r=".9"/></g>
 </svg>
