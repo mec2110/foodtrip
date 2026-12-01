@@ -16,6 +16,9 @@
 //   GET    /api/foto/:id          -> ver una foto (guardada en R2, binding FOTOS)
 //   DELETE /api/fotos/:id         -> borrar foto (quien la subió o la administradora)
 //   POST   /api/fotos/:id/denuncia -> denunciar una foto (con 3 denuncias se oculta)
+//   POST   /api/sugerencias       -> comentario sobre la app (solo lo lee la administradora)
+//   GET    /api/sugerencias       -> listar comentarios (solo administradora)
+//   DELETE /api/sugerencias/:id   -> borrar un comentario (solo administradora)
 //
 // Fotos: 1 por opinión, hasta 2 por tipo y 6 por lugar (las más viejas se reemplazan).
 //
@@ -80,6 +83,7 @@ async function migrar(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, lugar TEXT NOT NULL, feedback TEXT NOT NULL, cat TEXT NOT NULL, autor TEXT, creado INTEGER, denuncias INTEGER DEFAULT 0, oculta INTEGER DEFAULT 0)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS fotos_lugar ON fotos(lugar)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_foto (foto TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (foto, autor))").run();
+  await db.prepare("CREATE TABLE IF NOT EXISTS sugerencias (id TEXT PRIMARY KEY, texto TEXT NOT NULL, autor TEXT, creado INTEGER)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
   migrado = true;
 }
@@ -284,6 +288,28 @@ export async function onRequest({ request, env, params }) {
     }
 
     // ---------- Comunidades ----------
+    // ---------- Sugerencias sobre la app ----------
+    if (recurso === "sugerencias" && metodo === "POST") {
+      if (!yo) return error("Falta el identificador del dispositivo.", 401);
+      const texto = String(body.texto || "").trim().slice(0, 1000);
+      if (texto.length < 3) return error("Escribí un poco más.");
+      const hoy = Date.now() - 24 * 3600 * 1000;
+      const n = await db.prepare("SELECT COUNT(*) AS n FROM sugerencias WHERE autor=? AND creado>?").bind(yo, hoy).first();
+      if (n && n.n >= 5) return error("Ya mandaste varios comentarios hoy. ¡Gracias! Probá mañana.", 429);
+      await db.prepare("INSERT INTO sugerencias (id,texto,autor,creado) VALUES (?,?,?,?)").bind(crypto.randomUUID(), texto, yo, Date.now()).run();
+      return json({ ok: true }, 201);
+    }
+    if (recurso === "sugerencias" && metodo === "GET") {
+      if (!admin) return error("Solo la administradora puede ver los comentarios.", 403);
+      const r = await db.prepare("SELECT id,texto,creado FROM sugerencias ORDER BY creado DESC LIMIT 300").all();
+      return json({ sugerencias: r.results });
+    }
+    if (recurso === "sugerencias" && metodo === "DELETE" && id) {
+      if (!admin) return error("Solo la administradora puede borrar comentarios.", 403);
+      await db.prepare("DELETE FROM sugerencias WHERE id=?").bind(id).run();
+      return json({ ok: true });
+    }
+
     if (recurso === "comunidades" && metodo === "POST") {
       const nombre = txt(body.nombre, 40);
       if (!nombre) return error("Ponele un nombre a la comunidad.");

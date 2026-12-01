@@ -300,14 +300,21 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .hdr.mini .logo img{height:42px}
 @media(max-width:560px){.logo img{height:46px}}
 /* Inicio: recuadros crema */
-.wel-b{background:#f9f3ea!important;color:#a3121d!important;font:600 16px/1.2 Inter,system-ui,sans-serif!important}
-.wel-b:hover{filter:none;background:#fff!important}
+.wel-b{background:rgba(255,255,255,.12)!important;color:#fff!important;font:600 16px/1.2 Inter,system-ui,sans-serif!important;border:1.5px solid rgba(255,255,255,.42)!important;
+ -webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 8px 24px rgba(10,14,30,.22),inset 0 1px 0 rgba(255,255,255,.35);text-shadow:0 1px 2px rgba(0,0,0,.25);transition:background .15s,transform .15s}
+.wel-b:hover{filter:none;background:rgba(255,255,255,.2)!important;transform:translateY(-2px)}
+@media(prefers-reduced-transparency:reduce){.wel-b{background:rgba(40,30,50,.55)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.wel-b,.wel-b:hover{transition:none;transform:none}}
 .wel-b:focus-visible{outline:3px solid #fecf77;outline-offset:3px}
 .wel-b .ilu{top:-40px!important;width:103px!important}
 .wel-b.con-ilu{padding:0 4px 12px!important;justify-content:flex-end!important;min-height:118px}
 .dd-hint{margin:10px 2px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);max-width:280px;line-height:1.4}
 .dd-hint .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:light-dark(#a3121d,#ffc9c2);text-decoration:underline;cursor:pointer}
 #tabbar:focus-visible{outline:3px solid #fecf77;outline-offset:2px}
+.sug-box{margin-top:6px;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e0,#2a2433);border:1px dashed light-dark(#e9c98a,#5a4a6a)}
+.sug-box label{margin:0}.sug-box .note{display:block;font-weight:400;margin:2px 0 6px}
+.lbl-ic{display:inline-flex;align-items:center;gap:6px}
+#modo .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 </style>
 </head>
 <body>
@@ -412,12 +419,15 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
    <p class="foto-av">Mostrá el lugar y evitá sacar caras de otras personas. Al subirla, borramos la ubicación guardada en la foto y la achicamos para que cargue rápido.</p>
   </fieldset>
   <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
+  <div class="sug-box"><label>¿Y la app? <span class="note">Opcional. Lo lee solo quien hace FUDtrip, no se publica.</span><textarea name="sugerencia" rows="2" maxlength="1000" placeholder="Algo que mejorarías o que te gustaría que tenga FUDtrip…"></textarea></label></div>
   <p class="note" id="fbErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
  </form>
 </dialog>
 
 <dialog id="dlgVer"><div class="dlg"><h2 id="verT"></h2><div id="verL"></div><div class="acts"><button class="btn ghost" data-close>Cerrar</button></div></div></dialog>
+
+<dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div></div></dialog>
 
 <dialog id="dlgFoto" class="visor"><div class="vz">
  <div class="vz-top"><span id="vzPos"></span><button type="button" class="vz-b" data-close aria-label="Cerrar">×</button></div>
@@ -437,7 +447,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
   </div>
   <label>Dirección<input name="d" maxlength="80"></label>
   <fieldset><legend>Sirve para</legend><div class="chk" id="catsNuevo"></div></fieldset>
-  <label>Link de Instagram<input name="ig" type="url" placeholder="https://instagram.com/…"></label>
+  <label><span class="lbl-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>Link de Instagram</span><input name="ig" type="url" placeholder="https://instagram.com/…"></label>
   <p class="note">El nombre, la dirección y la zona se ven para toda la comunidad. No hace falta poner datos personales.</p>
   <label id="lugW" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="w" checked style="width:20px;min-height:20px">Agregarlo a mi Foodlist</label>
   <p class="note" id="lugErr" role="alert"></p>
@@ -610,7 +620,7 @@ async function cargar(){
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  $("#modo").textContent=admin?"Modo administradora: podés editar y borrar cualquier lugar u opinión.":(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;render();
 }
@@ -721,7 +731,7 @@ function render(){
     <div class="c-links">
      <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
      <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
-     ${p.ig?`<a class="c-link" href="${esc(p.ig)}" target="_blank" rel="noopener">Instagram</a>`:""}
+     ${p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
      ${!com&&comunidades.length&&!pick?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
      ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi Foodlist" data-tip="Sacar de mi Foodlist">${IC.trash}</button>`:""}
      ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
@@ -736,7 +746,7 @@ function render(){
   </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de FUDtrip</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde FUDtrip (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
 }
 
-const IC={
+const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
  star:'<svg viewBox="0 0 14 14" aria-hidden="true"><path fill="#ff9a40" d="M13.2222 6.52557C13.3668 6.41789 13.474 6.26768 13.5288 6.096C13.5837 5.92432 13.5834 5.73978 13.5281 5.56824C13.4728 5.39671 13.3652 5.24679 13.2204 5.13951C13.0755 5.03222 12.9008 4.97295 12.7206 4.97001L9.22056 4.83779C9.20336 4.8366 9.18686 4.83046 9.17306 4.82011C9.15926 4.80976 9.14875 4.79564 9.14279 4.77945L7.93334 1.51279C7.87258 1.34659 7.76221 1.20308 7.61718 1.10169C7.47215 1.0003 7.29947 0.945923 7.12251 0.945923C6.94555 0.945923 6.77287 1.0003 6.62784 1.10169C6.48281 1.20308 6.37244 1.34659 6.31168 1.51279L5.10612 4.79112C5.10016 4.80731 5.08965 4.82143 5.07585 4.83178C5.06205 4.84213 5.04555 4.84827 5.02834 4.84945L1.52834 4.98168C1.34813 4.98462 1.17336 5.04389 1.02854 5.15117C0.883716 5.25846 0.776099 5.40838 0.72078 5.57991C0.66546 5.75144 0.665212 5.93599 0.72007 6.10767C0.774928 6.27935 0.882141 6.42956 1.02668 6.53723L3.77223 8.69557C3.78597 8.70638 3.79624 8.72098 3.80177 8.73757C3.8073 8.75416 3.80785 8.772 3.80334 8.7889L2.85834 12.1372C2.80937 12.3077 2.81412 12.4892 2.87193 12.6569C2.92974 12.8246 3.03782 12.9704 3.18145 13.0746C3.32508 13.1787 3.4973 13.236 3.67468 13.2388C3.85206 13.2415 4.02598 13.1896 4.17279 13.09L7.0739 11.1456C7.08819 11.1357 7.10514 11.1304 7.12251 11.1304C7.13988 11.1304 7.15683 11.1357 7.17112 11.1456L10.0722 13.09C10.2171 13.193 10.3904 13.2483 10.5681 13.2483C10.7458 13.2483 10.9191 13.193 11.0639 13.09C11.2076 12.9869 11.3157 12.8418 11.3735 12.6746C11.4314 12.5075 11.4359 12.3265 11.3867 12.1567L10.4339 8.79668C10.4289 8.77981 10.4291 8.76179 10.4347 8.74509C10.4403 8.72839 10.4509 8.71381 10.465 8.70334L13.2222 6.52557Z"/></svg>',
  award:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 23.2999L8.65 20H4V15.35L0.699997 12L4 8.64995V3.99995H8.65L12 0.699951L15.35 3.99995H20V8.64995L23.3 12L20 15.35V20H15.35L12 23.2999ZM12 20.5L14 18.5V14.8C13.5667 14.55 13.2083 14.129 12.925 13.537C12.6417 12.945 12.5 12.266 12.5 11.5C12.5 10.5333 12.7167 9.70828 13.15 9.02495C13.5833 8.34162 14.1167 7.99995 14.75 7.99995C15.3667 7.99995 15.896 8.34162 16.338 9.02495C16.78 9.70828 17.0007 10.5333 17 11.5C17 12.2833 16.8583 12.971 16.575 13.563C16.2917 14.155 15.9333 14.5673 15.5 14.8V18H18V14.5L20.5 12L18 9.49995V5.99995H14.5L12 3.49995L9.5 5.99995H6V9.49995L3.5 12L6 14.5V18H8.5V14C8.06666 13.9 7.70833 13.671 7.425 13.313C7.14166 12.955 7 12.5423 7 12.075V7.99995H8V11.775H8.75V7.99995H9.75V11.775H10.5V7.99995H11.5V12.075C11.5 12.5416 11.3583 12.9543 11.075 13.313C10.7917 13.6716 10.4333 13.9006 10 14V18.5L12 20.5Z"/></svg>',
  heart:'<svg viewBox="0 0 15 15" aria-hidden="true"><path fill="#fff" d="M10.3125 1.875C9.225 1.875 8.18125 2.38125 7.5 3.18125C6.81875 2.38125 5.775 1.875 4.6875 1.875C2.7625 1.875 1.25 3.3875 1.25 5.3125C1.25 7.675 3.375 9.6 6.59375 12.525L7.5 13.3438L8.40625 12.5188C11.625 9.6 13.75 7.675 13.75 5.3125C13.75 3.3875 12.2375 1.875 10.3125 1.875ZM7.5625 11.5938L7.5 11.6562L7.4375 11.5938C4.4625 8.9 2.5 7.11875 2.5 5.3125C2.5 4.0625 3.4375 3.125 4.6875 3.125C5.65 3.125 6.5875 3.74375 6.91875 4.6H8.0875C8.4125 3.74375 9.35 3.125 10.3125 3.125C11.5625 3.125 12.5 4.0625 12.5 5.3125C12.5 7.11875 10.5375 8.9 7.5625 11.5938Z"/></svg>',
@@ -753,7 +763,7 @@ const IC={
 function mia(id){return feedbacks.filter(f=>f.lugar===id&&f.mine).sort((a,b)=>(b.creado||0)-(a.creado||0))[0]}
 function abrirFb(id,fb){
  actual=lugares.find(p=>p.id===id);if(!actual)return;editFb=fb||null;
- const f=$("#formFb");f.reset();notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
+ const f=$("#formFb");f.reset();f.sugerencia.value="";notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
  {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
  fotoActual=fb?fotos.find(x=>x.feedback===fb.id)||null:null;fotoCat=fotoActual?fotoActual.cat:"entrada";if(fotoNueva)URL.revokeObjectURL(fotoNueva.url);fotoNueva=null;fotoQuitar=false;
  $("#fotoF").hidden=!fotosOn;if(fotosOn)pintarFoto();
@@ -975,6 +985,9 @@ $("#vzBorrar").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLi
  try{await api("DELETE","fotos/"+encodeURIComponent(f.id));$("#dlgFoto").close();await cargar();if($("#dlgVer").open)verOps(f.lugar)}catch(err){b.textContent=err.message}});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-vf]");if(v){e.preventDefault();abrirVisor(v.dataset.vf)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");if(!b)return;const pn=b.closest(".ddp");if(pn){pn.hidden=true;const t=document.querySelector(`[aria-controls="${pn.id}"]`);if(t)t.setAttribute("aria-expanded","false")}$("#cfg").click()});
+async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando…</p>';if(!$("#dlgSug").open)$("#dlgSug").showModal();
+ try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
+document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
@@ -982,6 +995,7 @@ $("#formFb").addEventListener("submit",async e=>{
  const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
  try{let fbId;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{fbId=(await api("POST","feedback",body)).id}
+  const sug=($("#formFb").sugerencia.value||"").trim();if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(_){}}
   let avisoFoto="";
   if(fotosOn&&fotoNueva){$("#fbErr").textContent="Subiendo la foto…";try{await subirFoto(fbId)}catch(er){avisoFoto=er.message}}
   else if(fotosOn&&fotoQuitar&&fotoActual){try{await api("DELETE","fotos/"+encodeURIComponent(fotoActual.id))}catch(er){avisoFoto=er.message}}
