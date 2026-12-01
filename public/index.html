@@ -57,7 +57,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wel-c{max-width:540px;margin:22px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#fff;font-size:14px}.wel-c h3{width:100%;margin:0 0 2px;font:400 17px Inter,system-ui,sans-serif}.wel-c button[aria-current=true]{background:#fff;color:#14284a;border-color:#fff}
 .wel-com{margin:10px 0 0;color:#e3ecf8;font-size:15px}.wel-com b{color:#fff}
 .combar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:14px 0 2px;padding:10px 12px;border-radius:12px;background:var(--amberBg);color:var(--amberT)}
-.combar.pub{background:transparent;padding:0}
+.combar.pub{display:none}.combar.cv{background:transparent;padding:0;gap:10px}.combar .cm-t{font-size:15px;color:var(--ink)}
 .combar .ddb{background:var(--card);color:var(--ink);border-color:var(--line)}.combar .cm-n{font-size:14px}
 .combar .cm-b{min-height:44px;padding:0 16px;border-radius:8px;font:600 15px Inter,system-ui,sans-serif;cursor:pointer;border:1.5px solid currentColor;background:transparent;color:inherit}
 .combar .cm-b.arm,.mi.arm{color:var(--redT)}
@@ -579,7 +579,7 @@ const APP_URL=location.origin+location.pathname;
 const slugOf=p=>"l-"+String(p.id).toLowerCase().replace(/[^a-z0-9-]/g,"");
 const esCat=h=>h==="wish"||h==="mias"||h==="todos"||CATS.some(c=>c[0]===h);
 const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-let com=LS.get("ft_com",null),comunidades=[],deshacer=null,cpP=null,unirTok=null;
+let com=null,comunidades=[],deshacer=null,cpP=null,unirTok=null;
 const comAct=()=>comunidades.find(c=>c.id===com)||null;
 /* Al entrar siempre se abre el Inicio; solo un link de recomendación abre directo la lista */
 try{const h=location.hash.slice(1);const g=localStorage.getItem("ft_cat");if(g&&esCat(g)&&g!=="wish")st.cat=g;
@@ -659,12 +659,10 @@ function render(){
  document.body.classList.toggle("con-tabs",st.elegido);requestAnimationFrame(ajustarDest);
  const PK=st.pick&&comunidades.find(c=>c.id===st.pick);
  $("#pickbar").hidden=!PK||!!com||st.vista==="com";document.body.classList.toggle("picking",!$("#pickbar").hidden);if(PK)$("#pickbar").innerHTML=`<p>Elegí lugares para sumar a <b>${esc(PK.nombre)}</b>. Podés buscar o filtrar como siempre.</p><button class="btn" data-pickfin>Listo, ver ${esc(PK.nombre)}</button>`;
- $("#combar").className="combar"+(CA?"":" pub");
- $("#combar").innerHTML=!comunidades.length?"":`<div class="dd"><button class="ddb" aria-expanded="false" aria-controls="pC"><span>${CA?"Comunidad: "+esc(CA.nombre):"Viendo: FUDtrip (todos)"}</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
-  <div class="ddp" id="pC" hidden><button class="mi" data-com="" aria-current="${!com}">FUDtrip (todos los lugares)</button>${comunidades.map(c=>`<button class="mi" data-com="${esc(c.id)}" aria-current="${c.id===com}">${esc(c.nombre)}</button>`).join("")}<button class="mi" data-comnueva>+ Crear comunidad</button></div></div>
-  ${CA?`<span class="cm-n">Privada · ${CA.n} ${CA.n===1?"miembro":"miembros"}</span><button class="cm-b" data-inv>Invitar</button><button class="cm-b" data-salir>Salir de la comunidad</button>`:""}`;
+ $("#combar").className="combar"+(CA?" cv":" pub");
+ $("#combar").innerHTML=CA?`<button class="back" data-comvolver><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Comunidades</button><span class="cm-t">Lugares de <b>${esc(CA.nombre)}</b></span>`:"";
  const V=st.vista==="com";
- const tabAct=V?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
+ const tabAct=(V||CA)?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
  ["#comview"].forEach(x=>$(x).hidden=!V);[".filters",".srow","#reco","#meta","#lista","#combar","#wishbar"].forEach(x=>$(x).hidden=V);
  if(V)$("#comview").innerHTML=vistaCom();
@@ -809,6 +807,7 @@ document.addEventListener("click",e=>{
  if(t.dataset.salirc){salirCom(t,t.dataset.salirc);return}
  if(t.dataset.com!==undefined){cerrarDD();st.vista="lista";if(st.cat==="wish"||st.cat==="mias")st.cat=momentoBase();st.elegido=true;cambiarCom(t.dataset.com||null);window.scrollTo(0,0);return}
  if(t.hasAttribute("data-comnueva")){cerrarDD();$("#formCom").reset();$("#comErr").textContent="";$("#dlgCom").showModal();return}
+ if(t.hasAttribute("data-comvolver")){irTab("com");return}
  if(t.hasAttribute("data-inv")){abrirInv(comAct());return}
  if(t.hasAttribute("data-salir")){salirCom(t,com);return}
  if(t.hasAttribute("data-undo")){if(deshacer){wish[deshacer.id]=deshacer.obj;LS.set("ft_wish",wish);deshacer=null;render()}return}
@@ -887,7 +886,7 @@ function linkInv(c){return APP_URL+"?unirse="+encodeURIComponent(c.token)}
 const momentoBase=()=>{const c=[st.prev,(()=>{try{return localStorage.getItem("ft_cat")}catch(e){return null}})()].find(x=>x&&x!=="wish"&&x!=="mias"&&esCat(x));return c||H};
 function irTab(k){
  if(k==="com"){st.vista="com"}
- else{st.vista="lista";
+ else{st.vista="lista";if(com){com=null;LS.set("ft_com",null);st.zonas.clear();st.tipos.clear();listo=false;lugares=[];feedbacks=[];cargar()}
   if(k==="explorar"){if(st.cat==="wish"||st.cat==="mias")st.cat=momentoBase()}
   else{if(st.cat!=="wish"&&st.cat!=="mias")st.prev=st.cat;st.cat=k}}
  st.elegido=true;try{history.replaceState(null,"",k==="com"?"#comunidades":"#"+st.cat)}catch(_){}
