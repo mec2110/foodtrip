@@ -270,7 +270,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
 .foto-p{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden}
 .foto-p img{width:100%;height:100%;object-fit:cover}
 .foto-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(26,39,67,.85);color:#fff;font-size:16px;line-height:1;cursor:pointer}
-.foto-av{font-size:12.5px;color:#6b5a4c;margin:0}
+.foto-av{font-size:12.5px;color:var(--soft);margin:0}
 .gal{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .gal-i,.fb-foto{position:relative;flex:0 0 auto;width:104px;height:104px;border:0;padding:0;border-radius:8px;overflow:hidden;cursor:zoom-in;background:#f3e3d0}
 .gal-i img,.fb-foto img{width:100%;height:100%;object-fit:cover;display:block}
@@ -300,8 +300,9 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .wel-b:focus-visible{outline:3px solid #fecf77;outline-offset:3px}
 .wel-b .ilu{top:-40px!important;width:103px!important}
 .wel-b.con-ilu{padding:0 4px 12px!important;justify-content:flex-end!important;min-height:118px}
-.dd-hint{margin:10px 2px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute,#6b5a4c);max-width:280px;line-height:1.4}
-.dd-hint .lnk{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--accent,#a3121d);text-decoration:underline;cursor:pointer}
+.dd-hint{margin:10px 2px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);max-width:280px;line-height:1.4}
+.dd-hint .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:light-dark(#a3121d,#ffc9c2);text-decoration:underline;cursor:pointer}
+#tabbar:focus-visible{outline:3px solid #fecf77;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -705,7 +706,7 @@ function render(){
    ${fotoTarjeta(p)}
    <div class="c-top">
     <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
-     <h3 class="c-name">${esc(p.n)}</h3>
+     <h2 class="c-name">${esc(p.n)}</h2>
      <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
     ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)} <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
    </div>
