@@ -101,10 +101,15 @@ button,input,select,textarea{font:inherit;color:inherit}
 .com-new button{min-height:44px;padding:0 20px;border-radius:8px;border:1.5px solid rgba(255,255,255,.58);background:transparent;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 @media(max-width:760px){
  .hdr-top{grid-template-columns:1fr}.hdr-left{display:none}.logo{margin-top:4px}
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:6px 4px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;box-shadow:0 -4px 16px rgba(20,41,74,.08)}
- .tab{min-width:0;color:var(--soft);font-size:12px;border-radius:10px}.tab:hover{background:transparent}.tab[aria-current=true]{background:transparent;color:var(--clayT)}.tab[aria-current=true] svg{stroke-width:2.3}
+ .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;
+  background:light-dark(rgba(255,250,244,.8),rgba(20,39,67,.78));border:1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
+  box-shadow:0 10px 30px light-dark(rgba(20,41,74,.18),rgba(0,0,0,.45)),inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.1));
+  -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
+ .tab{min-width:0;min-height:54px;padding:4px 2px;white-space:nowrap;letter-spacing:-.01em;color:light-dark(#4f3d33,#e6d6c8);font-size:11.5px;border-radius:20px}.tab:hover{background:transparent}
+ .tab[aria-current=true]{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));color:light-dark(#8c1f10,#ffc9c2);box-shadow:0 1px 4px light-dark(rgba(20,41,74,.1),transparent)}.tab[aria-current=true] svg{stroke-width:2.3}
+ @media(prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
  .tab b{right:calc(50% - 22px)}
- body.con-tabs{padding-bottom:84px}
+ body.con-tabs{padding-bottom:100px}
 }
 
 
