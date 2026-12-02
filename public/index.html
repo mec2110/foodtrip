@@ -396,6 +396,7 @@ html:has(.hdr.full){background:#1a2743}
 .hdr-info[hidden]{display:none}
 .hdr-info:hover{background:rgba(255,255,255,.26)}
 .sec-intro:focus{outline:3px solid #fecf77;outline-offset:2px}
+.f-hint{margin:-4px 0 4px!important;border:0!important;padding:0!important;max-width:none!important}
 </style>
 </head>
 <body>
@@ -574,8 +575,8 @@ html:has(.hdr.full){background:#1a2743}
   <p class="note" id="lugN">Para los que tienen guardados en Instagram y todavía no están en la lista.</p>
   <label>Nombre<input name="n" required maxlength="60"></label>
   <div class="row2">
-   <label>Zona<select name="z" id="selZ"></select></label>
-   <label>Tipo de lugar<select name="t" id="selT"></select></label>
+   <label>Zona<select name="z" id="selZ"></select></label><p class="dd-hint f-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p>
+   <label>Tipo de lugar<select name="t" id="selT"></select></label><p class="dd-hint f-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p>
   </div>
   <label>Dirección<input name="d" maxlength="80"></label>
   <fieldset><legend>Sirve para</legend><div class="chk" id="catsNuevo"></div></fieldset>
@@ -1135,7 +1136,7 @@ async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
 
-function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba, buscá o usá Filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
+function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba, buscá o usá Filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
  if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
 document.addEventListener("click",e=>{const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
  if(e.target.closest("#hdrInfo")){LS.set("ft_intro_exp",false);render();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const b=$("#secIntro .sec-intro");if(b){b.setAttribute("tabindex","-1");b.focus({preventScroll:true})}return}
