@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MorFan · Morfamos sin barreras</title>
+<title>MorFan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -296,8 +296,10 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 @media (max-width:760px){dialog.visor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0}.vz{height:100%;align-content:center}.vz-mid{grid-template-columns:1fr;position:relative}.vz-mid .vz-b{position:absolute;top:50%;transform:translateY(-50%);background:rgba(15,18,30,.55)}#vzPrev{left:6px}#vzNext{right:6px}.vz-mid img{max-height:66dvh}}
 
 .logo{line-height:0}.logo img{display:block;height:44px;width:auto}
-.wel-logo{line-height:0;margin:0}.wel-logo img{display:block;width:230px;max-width:62vw;height:auto;margin:0 auto}
-.wel-tag{margin:8px 0 0;color:#fff;font:500 16px/1.35 Inter,system-ui,sans-serif;text-align:center}
+.wel-logo{line-height:0;margin:0}.wel-logo img{display:block;width:250px;max-width:66vw;height:auto;margin:0 auto}
+.wel-info{display:inline-flex;align-items:center;gap:6px;margin:10px auto 0;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.1);color:#fff;font:500 14px/1 Inter,system-ui,sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.wel-info:hover{background:rgba(255,255,255,.2)}
+.dlg.info{max-width:460px}.dlg.info h3{font-size:15px;margin:14px 0 4px}.dlg.info ul{margin:4px 0 8px;padding-left:20px}.dlg.info li{margin:4px 0}.dlg.info p{margin:6px 0}.dlg.info img{display:block}.dlg.info a{color:light-dark(#a3121d,#ffc9c2);font-weight:600}.dlg.info h2:focus{outline:none}
 .hdr.mini .logo img{height:42px}
 @media(max-width:560px){.logo img{height:46px}}
 /* Inicio: recuadros crema */
@@ -329,14 +331,14 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
  <div class="hdr-in">
   <div class="hdr-top">
    <div class="hdr-left"></div>
-   <a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio"><img src="img/morfan-header.svg" alt=""></a>
+   <a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio"><img src="img/morfan.svg" alt=""></a>
    <div class="hdr-acts">
     <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Foodlist</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
-   <p class="wel-logo"><img src="img/morfan-inicio.svg" alt="MorFan"></p>
-   <p class="wel-tag">Morfamos sin barreras</p>
+   <p class="wel-logo"><img src="img/morfan.svg" alt="MorFan"></p>
+   <button type="button" class="wel-info" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>¿Qué es MorFan?</button>
    <p class="wel-com" id="welCom" hidden></p>
    <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
@@ -391,6 +393,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
+ <p><button type="button" class="lnk" data-info aria-haspopup="dialog">¿Qué es MorFan y por qué existe?</button></p>
  <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
  <p id="modo"></p>
 </footer>
@@ -435,6 +438,23 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 </dialog>
 
 <dialog id="dlgVer"><div class="dlg"><h2 id="verT"></h2><div id="verL"></div><div class="acts"><button class="btn ghost" data-close>Cerrar</button></div></div></dialog>
+
+<dialog id="dlgInfo" aria-labelledby="infoT"><div class="dlg info">
+ <img src="img/iso-app.svg" alt="" width="56" height="56">
+ <h2 id="infoT" tabindex="-1" autofocus>¿Qué es MorFan?</h2>
+ <p>MorFan es una comunidad para encontrar dónde morfar <b>sin barreras</b>.</p>
+ <h3>Por qué nació</h3>
+ <p>Salir a comer con una amiga que usa silla de ruedas significaba no saber si íbamos a poder entrar, movernos adentro o usar el baño. Las reseñas hablan de la comida, pero casi nunca de eso.</p>
+ <h3>Para qué sirve</h3>
+ <ul>
+  <li>Quien visita un lugar cuenta cómo es la <b>accesibilidad</b>, el servicio y la comida, y si hay opciones <b>veganas, vegetarianas o sin TACC</b>.</li>
+  <li>Guardás los lugares que querés conocer en tu <b>Foodlist</b>.</li>
+  <li>Armás <b>comunidades</b> con tus amigos para compartir sus propios lugares.</li>
+ </ul>
+ <p>Así, cada persona elige con información real, contada por gente como vos.</p>
+ <p class="note">Es un proyecto independiente. Si te sirve, <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">podés invitarme un cafecito ☕</a></p>
+ <div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div>
+</div></dialog>
 
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div></div></dialog>
 
@@ -1003,6 +1023,7 @@ async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando
  try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
+document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal()});
 $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
