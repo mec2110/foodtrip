@@ -342,6 +342,14 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
  .wel-s{max-width:560px!important}
  .wel-logo img{width:240px!important}
 }
+body:has(.hdr.full){background:#1a2743}
+html:has(.hdr.full){background:#1a2743}
+.wel-cafe{margin:auto 0 0!important;padding:36px 0 6px;color:#fde6cf;font:400 14px/1.4 Inter,system-ui,sans-serif}
+.wel-cafe a{color:#fff;font-weight:600;text-underline-offset:3px}
+.wel-q{margin:40px 0 0!important}
+.wel-g{margin-top:36px!important}
+@media(min-width:900px){.wel-g{margin-top:12px!important}}
+@media(min-width:900px){.wel-q{margin:40px 0 58px!important}}
 </style>
 </head>
 <body>
@@ -361,6 +369,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
    <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="Buscá un lugar: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
    <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
+   <p class="wel-cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
 
   </div>
   <div class="dd mom" id="momBox">
