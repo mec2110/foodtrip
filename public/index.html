@@ -326,6 +326,22 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .dieta .chip[aria-pressed=true]{background:light-dark(#3f6a27,#a9d98f);border-color:transparent;color:light-dark(#fff,#13240b)}
 .wel-b .ilu{height:96px!important;width:118px!important;object-fit:contain;object-position:center bottom;top:-34px!important}
 .mom-ilu{object-fit:contain}
+/* Inicio: buscador arriba, link terciario, grilla compacta */
+.wel-info{display:inline-block!important;margin:2px auto 0!important;min-height:24px!important;padding:4px 6px!important;border:0!important;background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:#fde6cf!important;font:500 14px/1.2 Inter,system-ui,sans-serif!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.wel-info:hover{color:#fff!important}
+.wel-logo img{width:200px!important;max-width:56vw!important}
+.wel-s{margin:16px auto 0!important}
+.wel-q{font-size:24px!important;margin:26px 0 48px!important}
+.wel-g{row-gap:46px!important;column-gap:12px!important}
+@media(min-width:900px){
+ .wel-g{grid-template-columns:repeat(6,minmax(0,1fr))!important;max-width:1000px!important;column-gap:16px!important}
+ .wel-b.con-ilu{min-height:150px!important;padding-bottom:16px!important}
+ .wel-b .ilu{width:150px!important;height:122px!important;top:-52px!important}
+ .wel-b{font-size:17px!important}
+ .wel-q{font-size:30px!important;margin:34px 0 64px!important}
+ .wel-s{max-width:560px!important}
+ .wel-logo img{width:240px!important}
+}
 </style>
 </head>
 <body>
@@ -340,11 +356,12 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
   </div>
   <div class="wel" id="welcome" hidden>
    <p class="wel-logo"><img src="img/morfan.svg" alt="MorFan"></p>
-   <button type="button" class="wel-info" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>¿Qué es MorFan?</button>
+   <button type="button" class="wel-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
    <p class="wel-com" id="welCom" hidden></p>
+   <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="Buscá un lugar: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
    <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
-   <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="O buscá: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
+
   </div>
   <div class="dd mom" id="momBox">
    <button class="ddb momb" id="momPill" aria-expanded="false" aria-controls="pM"><span id="momIc"></span><span class="sr">¿Para qué estás hoy? Elegido:</span><span id="lM">¡Vamos por helado!</span><svg class="momv" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13L10 15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
