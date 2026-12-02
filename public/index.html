@@ -350,6 +350,11 @@ html:has(.hdr.full){background:#1a2743}
 .wel-g{margin-top:36px!important}
 @media(min-width:900px){.wel-g{margin-top:12px!important}}
 @media(min-width:900px){.wel-q{margin:40px 0 58px!important}}
+.lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:light-dark(#a3121d,#ffc9c2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#pie .lnk{color:inherit}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#1a2743;color:#fff;padding:12px 18px;border-radius:14px;font:500 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
 </style>
 </head>
 <body>
@@ -421,7 +426,7 @@ html:has(.hdr.full){background:#1a2743}
 
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
- <p><button type="button" class="lnk" data-info aria-haspopup="dialog">¿Qué es MorFan y por qué existe?</button></p>
+ <p><button type="button" class="lnk" data-info aria-haspopup="dialog">¿Qué es MorFan y por qué existe?</button> · <button type="button" class="lnk" data-priv aria-haspopup="dialog">Privacidad</button> · <button type="button" class="lnk" data-escribime aria-haspopup="dialog">Escribime</button></p>
  <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
  <p id="modo"></p>
 </footer>
@@ -480,9 +485,43 @@ html:has(.hdr.full){background:#1a2743}
   <li>Armás <b>comunidades</b> con tus amigos para compartir sus propios lugares.</li>
  </ul>
  <p>Así, cada persona elige con información real, contada por gente como vos.</p>
+ <p class="note"><button type="button" class="lnk" data-priv>Privacidad</button> · <button type="button" class="lnk" data-escribime>Escribime</button></p>
  <p class="note">Soy Euge, y este es un proyecto independiente inspirado en un amigo y pensado para ayudar a toda una comunidad. Si te sirve, <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">podés invitarme un cafecito ☕</a></p>
  <div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div>
 </div></dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<dialog id="dlgPriv" aria-labelledby="privT"><div class="dlg info">
+ <h2 id="privT" tabindex="-1" autofocus>Privacidad en MorFan</h2>
+ <p>MorFan no te pide nombre, mail ni contraseña. No hay publicidad, no vendemos datos y no usamos herramientas para seguirte.</p>
+ <h3>Qué se guarda en tu celular o computadora</h3>
+ <ul>
+  <li>Un código al azar que identifica a tu dispositivo, para saber qué opiniones y fotos son tuyas y poder editarlas.</li>
+  <li>Tu Foodlist. Queda solo en tu dispositivo: si borrás los datos del navegador, se pierde.</li>
+ </ul>
+ <h3>Qué se guarda en MorFan</h3>
+ <ul>
+  <li>Los lugares y opiniones que cargás, con la firma si decidís ponerla. Son públicos, salvo los de una comunidad, que solo ven sus miembros.</li>
+  <li>Las fotos que subís. Antes de subirlas les borramos la ubicación guardada en la imagen. Evitá sacar caras de otras personas.</li>
+  <li>Las comunidades a las que te sumás.</li>
+  <li>Los comentarios y mensajes sobre la app: solo los leo yo, no se publican y pueden llegarme por mail a través de un servicio de envío de correos (Resend).</li>
+  <li>Tu código de dispositivo no se guarda tal cual: se transforma para que no se pueda volver atrás.</li>
+ </ul>
+ <h3>Dónde se guarda</h3>
+ <p>En los servidores de Cloudflare, que pueden estar fuera de Argentina. La tipografía se carga desde Google Fonts, así que Google recibe la dirección de conexión de quien abre la app, como en la mayoría de los sitios.</p>
+ <h3>Borrar tus datos</h3>
+ <p>Podés editar o borrar tus opiniones y fotos desde la app, en "Mis opiniones". Si querés que se borre algo que no podés borrar vos, o denunciar un contenido, <button type="button" class="lnk" data-escribime>escribime</button>.</p>
+ <p class="note">Última actualización: diciembre de 2026.</p>
+ <div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div>
+</div></dialog>
+
+<dialog id="dlgEsc" aria-labelledby="escT"><form class="dlg info" id="formEsc">
+ <h2 id="escT">Escribime</h2>
+ <p class="note">Para pedir que se borre algo, contarme un problema o sugerir mejoras. Lo leo yo y no se publica. Si querés respuesta, dejá un mail o un usuario de Instagram en el mensaje.</p>
+ <label>Mensaje<textarea name="texto" rows="5" maxlength="1000" required></textarea></label>
+ <p class="err" id="escErr" role="alert"></p>
+ <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" value="ok">Enviar</button></div>
+</form></dialog>
 
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div></div></dialog>
 
@@ -1052,7 +1091,12 @@ async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando
  try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
-document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal()});
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
+document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
+ if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
+ if(e.target.closest("[data-escribime]")){document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("#formEsc").reset();$("#escErr").textContent="";$("#dlgEsc").showModal()}});
+$("#formEsc").addEventListener("submit",async e=>{e.preventDefault();const t=$("#formEsc").texto.value.trim();if(t.length<3){$("#escErr").textContent="Escribí un poco más.";return}
+ $("#escErr").textContent="Enviando…";try{await api("POST","sugerencias",{texto:t});$("#escErr").textContent="";$("#dlgEsc").close();toast("¡Gracias! Ya me llegó tu mensaje.")}catch(er){$("#escErr").textContent=er.message}});
 $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
