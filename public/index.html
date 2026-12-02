@@ -17,7 +17,7 @@
 --coffee:#1e181a;--deep:#14284a;--blue:#5b8fd1;--tomato:#c9361f;--tomatoD:#a82a17;--amber:#ffb800;--capu:#c17b40;--pastas:#fecf77;--pista:#8dc56e;--straw:#f82434;--neutro:#dbbfa7;--fruit:#ff9a40;
 --bg:light-dark(#fff6ec,#0f1a30);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#1a2742);--ink:light-dark(#1e181a,#f6ece3);
 --soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#33456b);
---clay:var(--tomato);--clayD:var(--tomatoD);--clayT:light-dark(#a12a17,#ff9a85);--sage:var(--pista);
+--clay:var(--tomato);--clayD:var(--tomatoD);--clayT:light-dark(#a12a17,#ff9a85);--focus:light-dark(#a3121d,#fecf77);--focusOnDark:#fecf77;--sage:var(--pista);
 --mus:var(--fruit);--ok:var(--pista);--mid:var(--fruit);--no:var(--straw);--noT:light-dark(#c4101f,#ff6b74);
 --cardF:light-dark(#ffffff,#1a2742);--capuBtn:var(--pri);--pri:#a82a17;--priH:#861f0f;--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -25,7 +25,7 @@
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,light-dark(#fde9d4,#14284a) 100%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid light-dark(var(--deep),#b9d2f2);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
 /* Header de Figma ("app comidas" › header): barra 74px con degradé tomate → azul noche, "Trip" en celeste, corazón blanco, buscador Neutro 40%, logo Food (Inter 600) + Trip (Kirang Haerang) 32px, buscador píldora #d9d9d9 r20 con Marko One, corazón Strawberry */
 /* Estructura del MVP de Figma ("mvp"): header alto con bordes redondeados abajo, logo centrado, corazón Foodlist,
@@ -51,7 +51,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .wel-q{font:600 31px/1.25 Inter,system-ui,sans-serif;margin:28px 0 52px;color:#fff}.wel-q span{color:#b9d2f2}
 .wel-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;width:100%;max-width:451px;margin:0 auto}
 .wel-b{position:relative;min-height:116px;border-radius:18px!important;border:1.6px solid rgba(254,207,119,.39)!important;font-size:22px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border-radius:16px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;font:17px Inter,system-ui,sans-serif;cursor:pointer}
-.wel-s{width:100%;max-width:451px;margin:56px auto 0;display:flex}.wel-s .sbox{max-width:none;min-height:55px;border-radius:28px;border:1.6px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;padding:0 20px}.wel-s .sbox input{font-size:15px}.wel-s .sbox input{color:#fff}.wel-s .sbox input::placeholder{color:#fff;opacity:.85}.wel-s .sbox:focus-within{outline-color:#fff}
+.wel-s{width:100%;max-width:451px;margin:56px auto 0;display:flex}.wel-s .sbox{max-width:none;min-height:55px;border-radius:28px;border:1.6px solid rgba(255,255,255,.6);background:rgba(255,255,255,.12);color:#fff;padding:0 20px}.wel-s .sbox input{font-size:15px}.wel-s .sbox input{color:#fff}.wel-s .sbox input::placeholder{color:#fff;opacity:.85}.wel-s .sbox:focus-within{outline-color:var(--focusOnDark)}
 .wel-t{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:540px;margin:12px auto 0}
 .wel-t button,.wel-c button{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:transparent;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}.wel-t button:hover,.wel-c button:hover{background:rgba(255,255,255,.16)}
 .wel-c{max-width:540px;margin:22px auto 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;color:#fff;font-size:14px}.wel-c h3{width:100%;margin:0 0 2px;font:400 17px Inter,system-ui,sans-serif}.wel-c button[aria-current=true]{background:#fff;color:#14284a;border-color:#fff}
@@ -68,7 +68,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mi .icm{width:22px;height:22px;margin-right:10px;color:var(--tomato);flex:none}
 .hdr:not(.full){position:sticky;top:0;z-index:25;transition:padding .2s}
 .hdr.mini{padding-bottom:14px;border-radius:0 0 28px 28px}.hdr.mini #momBox{display:none}.hdr.mini .logo{margin-top:8px}
-.hdr-s{display:flex;justify-content:center;margin-top:10px}.hdr-s .sbox{flex:1;max-width:520px;min-height:46px;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff}.hdr-s .sbox input{color:#fff;font-size:15px}.hdr-s .sbox input::placeholder{color:#fff;opacity:.85}.hdr-s .sbox:focus-within{outline-color:#fff}
+.hdr-s{display:flex;justify-content:center;margin-top:10px}.hdr-s .sbox{flex:1;max-width:520px;min-height:46px;border-color:rgba(255,255,255,.6);background:rgba(255,255,255,.14);color:#fff}.hdr-s .sbox input{color:#fff;font-size:15px}.hdr-s .sbox input::placeholder{color:#fff;opacity:.85}.hdr-s .sbox:focus-within{outline-color:var(--focusOnDark)}
 .mom{display:flex;justify-content:center;margin:16px 0 0}
 .ddb.momb{width:min(292px,100%);min-height:44px;justify-content:space-between;gap:8px;padding:0 14px 0 10px;border-radius:20px;border:1px solid #fff;background:rgba(219,191,167,.3);color:#fff;font:16px Inter,system-ui,sans-serif}.ddb.momb:hover{background:rgba(219,191,167,.42)}
 .ddb.momb{position:relative}.ddb.momb.con-ilu{padding-left:58px}.ddb.momb .mom-ilu{position:absolute;left:-2px;top:-8px;width:47px;height:auto;pointer-events:none}
@@ -143,7 +143,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mi:hover{background:var(--amberBg)}
 .srow{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin:4px 0}
 .sbox{flex:1 1 auto;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:20px;border:1px solid light-dark(rgba(254,207,119,.6),rgba(254,207,119,.39));background:light-dark(rgba(219,191,167,.2),rgba(255,255,255,.06))}
-.sbox:focus-within{outline:3px solid var(--deep);outline-offset:2px}
+.sbox:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .sbox input{flex:1;min-width:0;border:0;background:transparent;font:16px Inter,system-ui,sans-serif;color:var(--ink);min-height:42px;outline:none}
 .sbox input::placeholder{color:var(--ink);opacity:.75}
 .sbox svg{flex:none;width:20px;height:20px}
@@ -271,7 +271,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
 .foto-in{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed #c9a88a;border-radius:8px;padding:10px 14px;cursor:pointer;font-weight:600;color:#7a4d0b;background:#fff8ef}
 .foto-in svg{width:20px;height:20px}
 .foto-in input{position:absolute;width:1px;height:1px;opacity:0}
-.foto-in:focus-within{outline:2px solid #1a2743;outline-offset:2px}
+.foto-in:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .foto-p{position:relative;width:88px;height:88px;border-radius:8px;overflow:hidden}
 .foto-p img{width:100%;height:100%;object-fit:cover}
 .foto-x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(26,39,67,.85);color:#fff;font-size:16px;line-height:1;cursor:pointer}
@@ -308,12 +308,12 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .wel-b:hover{filter:none;background:rgba(255,255,255,.2)!important;transform:translateY(-2px)}
 @media(prefers-reduced-transparency:reduce){.wel-b{background:rgba(40,30,50,.55)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 @media(prefers-reduced-motion:reduce){.wel-b,.wel-b:hover{transition:none;transform:none}}
-.wel-b:focus-visible{outline:3px solid #fecf77;outline-offset:3px}
+.wel-b:focus-visible{outline:3px solid var(--focusOnDark);outline-offset:3px}
 .wel-b .ilu{top:-40px!important;width:103px!important}
 .wel-b.con-ilu{padding:0 4px 12px!important;justify-content:flex-end!important;min-height:118px}
 .dd-hint{margin:10px 2px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);max-width:280px;line-height:1.4}
 .dd-hint .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:light-dark(#a3121d,#ffc9c2);text-decoration:underline;cursor:pointer}
-#tabbar:focus-visible{outline:3px solid #fecf77;outline-offset:2px}
+#tabbar:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sug-box{margin-top:6px;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e0,#2a2433);border:1px dashed light-dark(#e9c98a,#5a4a6a)}
 .sug-box label{margin:0}.sug-box .note{display:block;font-weight:400;margin:2px 0 6px}
 .lbl-ic{display:inline-flex;align-items:center;gap:6px}
@@ -395,8 +395,15 @@ html:has(.hdr.full){background:#1a2743}
 .hdr-info{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);display:grid;place-items:center;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer}
 .hdr-info[hidden]{display:none}
 .hdr-info:hover{background:rgba(255,255,255,.26)}
-.sec-intro:focus{outline:3px solid #fecf77;outline-offset:2px}
+.sec-intro:focus{outline:3px solid var(--focus);outline-offset:2px}
 .f-hint{margin:-4px 0 4px!important;border:0!important;padding:0!important;max-width:none!important}
+/* Foco (design system): bordó sobre fondos claros, manteca sobre fondos oscuros */
+.sbox input:focus,.sbox input:focus-visible{outline:none!important;border-color:transparent!important}
+input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
+.hdr :focus-visible,.wel :focus-visible,.visor :focus-visible,.toast :focus-visible{outline-color:var(--focusOnDark)}
+.hdr .tabs :focus-visible{outline-color:var(--focusOnDark)}
+@media(max-width:760px){.hdr .tabs :focus-visible{outline-color:var(--focus)}}
+.chip:focus-visible,.btn:focus-visible,.tab:focus-visible{outline-offset:3px}
 </style>
 </head>
 <body>
