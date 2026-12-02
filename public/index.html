@@ -316,6 +316,11 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .lbl-ic{display:inline-flex;align-items:center;gap:6px}
 #modo .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 .filters.en-wish>.dd:not(.dd-acc){display:none}
+.srow{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:8px}.srow .ord{margin-left:auto}
+.dieta{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.dieta-t{font-size:13.5px;color:var(--soft);margin-right:1px}
+.dieta .chip{min-height:34px;padding:0 10px;font-size:13.5px}
+.dieta .chip[aria-pressed=true]{background:light-dark(#3f6a27,#a9d98f);border-color:transparent;color:light-dark(#fff,#13240b)}
 </style>
 </head>
 <body>
@@ -372,6 +377,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
   </div>
  </div>
  <div class="srow">
+  <div class="dieta" role="group" aria-label="Apto para"><span class="dieta-t" aria-hidden="true">Apto para</span><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div>
   <label class="ord"><span class="sr">Ordenar</span>
    <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 2h11L8.2 7.3V12L5.8 10.6V7.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><select id="orden"><option value="acc">Ordenar: accesibilidad</option><option value="servicio">Ordenar: servicio</option><option value="comida">Ordenar: comida</option><option value="gral">Ordenar: puntaje general</option><option value="az">Ordenar: de la A a la Z</option></select>
   </label>
@@ -558,10 +564,10 @@ const DEV=(()=>{try{let d=localStorage.getItem("ft_device");if(!d){d=crypto.rand
 let ADMIN_KEY=null;
 try{const u=new URL(location.href);if(u.searchParams.has("admin")){const k=u.searchParams.get("admin");k?localStorage.setItem("ft_admin",k):localStorage.removeItem("ft_admin");u.searchParams.delete("admin");history.replaceState(null,"",u.pathname+u.search+u.hash)}ADMIN_KEY=localStorage.getItem("ft_admin")}catch(e){}
 
-let st={elegido:false,prev:null,cat:H,vista:"lista",zonas:new Set(),tipos:new Set(),acc:new Set(),q:"",orden:"acc"};
+let st={elegido:false,prev:null,cat:H,vista:"lista",zonas:new Set(),tipos:new Set(),acc:new Set(),dieta:new Set(),q:"",orden:"acc"};
 /* Etiquetas "¿Qué destacarías?" */
-const DEST=[["tranquilo", "Tranquilo", "<path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/>"], ["ruidoso", "Ruidoso", "<path d=\"M4 9v6h4l5 4V5L8 9z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>"], ["charlar", "Ideal para charlar", "<path d=\"M4 5h11v8H8l-4 3z\"/><path d=\"M15 9h5v8l-3-2h-6v-2\"/>"], ["musica", "Música en vivo", "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>"], ["tacc", "Opciones sin TACC", "<path d=\"M12 21V9M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 9c-2 0-3-2-3-4 2 0 3 2 3 4zM12 9c2 0 3-2 3-4-2 0-3 2-3 4z\"/><path d=\"M4 4l16 16\"/>"], ["vegano", "Veganas o vegetarianas", "<path d=\"M5 19c0-8 5-13 14-14-1 9-6 14-14 14z\"/><path d=\"M5 19 13 11\"/>"], ["abundante", "Porciones abundantes", "<path d=\"M3 12h18a9 9 0 0 1-18 0z\"/><path d=\"M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4\"/>"], ["chicos", "Para ir con chicos", "<circle cx=\"12\" cy=\"6\" r=\"2.5\"/><path d=\"M8 21v-6l-2-3 3-3h6l3 3-2 3v6M10 21v-4h4v4\"/>"], ["pet", "Pet friendly", "<circle cx=\"6\" cy=\"10\" r=\"1.8\"/><circle cx=\"10\" cy=\"6\" r=\"1.8\"/><circle cx=\"14\" cy=\"6\" r=\"1.8\"/><circle cx=\"18\" cy=\"10\" r=\"1.8\"/><path d=\"M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1.5C10 19 8 19 8 17z\"/>"], ["grupos", "Para grupos", "<circle cx=\"8\" cy=\"8\" r=\"2.6\"/><circle cx=\"16\" cy=\"8\" r=\"2.6\"/><path d=\"M3 19c.5-3 2.5-5 5-5s4.5 2 5 5M11 19c.5-3 2.5-5 5-5s4.5 2 5 5\"/>"], ["estac", "Estacionamiento cerca", "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M10 16V8h3a2.5 2.5 0 0 1 0 5h-3\"/>"], ["reserva", "Reserva online", "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>"], ["tarde", "Abre tarde", "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2\"/>"]];
-const DEST_G=[["Ambiente", ["tranquilo", "ruidoso", "charlar", "musica"]], ["Comida", ["tacc", "vegano", "abundante"]], ["Con quién ir", ["chicos", "pet", "grupos"]], ["Práctico", ["estac", "reserva", "tarde"]]];
+const DEST=[["tranquilo", "Tranquilo", "<path d=\"M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z\"/>"], ["ruidoso", "Ruidoso", "<path d=\"M4 9v6h4l5 4V5L8 9z\"/><path d=\"M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12\"/>"], ["charlar", "Ideal para charlar", "<path d=\"M4 5h11v8H8l-4 3z\"/><path d=\"M15 9h5v8l-3-2h-6v-2\"/>"], ["musica", "Música en vivo", "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>"], ["tacc", "Sin TACC (celíacos)", "<path d=\"M12 21V9M12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 9c-2 0-3-2-3-4 2 0 3 2 3 4zM12 9c2 0 3-2 3-4-2 0-3 2-3 4z\"/><path d=\"M4 4l16 16\"/>"], ["vegano", "Opciones veganas", "<path d=\"M5 19c0-8 5-13 14-14-1 9-6 14-14 14z\"/><path d=\"M5 19 13 11\"/>"], ["vegetariano", "Opciones vegetarianas", "<path d=\"M12 21c-5-3-7-7-7-11 3 0 5 1 7 4 2-3 4-4 7-4 0 4-2 8-7 11z\"/><path d=\"M12 21V12\"/>"], ["abundante", "Porciones abundantes", "<path d=\"M3 12h18a9 9 0 0 1-18 0z\"/><path d=\"M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4\"/>"], ["chicos", "Para ir con chicos", "<circle cx=\"12\" cy=\"6\" r=\"2.5\"/><path d=\"M8 21v-6l-2-3 3-3h6l3 3-2 3v6M10 21v-4h4v4\"/>"], ["pet", "Pet friendly", "<circle cx=\"6\" cy=\"10\" r=\"1.8\"/><circle cx=\"10\" cy=\"6\" r=\"1.8\"/><circle cx=\"14\" cy=\"6\" r=\"1.8\"/><circle cx=\"18\" cy=\"10\" r=\"1.8\"/><path d=\"M8 17c0-3 2-5 4-5s4 2 4 5c0 2-2 2-4 1.5C10 19 8 19 8 17z\"/>"], ["grupos", "Para grupos", "<circle cx=\"8\" cy=\"8\" r=\"2.6\"/><circle cx=\"16\" cy=\"8\" r=\"2.6\"/><path d=\"M3 19c.5-3 2.5-5 5-5s4.5 2 5 5M11 19c.5-3 2.5-5 5-5s4.5 2 5 5\"/>"], ["estac", "Estacionamiento cerca", "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"3\"/><path d=\"M10 16V8h3a2.5 2.5 0 0 1 0 5h-3\"/>"], ["reserva", "Reserva online", "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4\"/>"], ["tarde", "Abre tarde", "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 7v5l3.5 2\"/>"]];
+const DEST_G=[["Ambiente", ["tranquilo", "ruidoso", "charlar", "musica"]], ["Comida", ["tacc", "vegano", "vegetariano", "abundante"]], ["Con quién ir", ["chicos", "pet", "grupos"]], ["Práctico", ["estac", "reserva", "tarde"]]];
 const PRECIO=["$","$$","$$$"];
 const icd=k=>{const d=DEST.find(x=>x[0]===k);return d?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d[2]}</svg>`:""};
 const labd=k=>(DEST.find(x=>x[0]===k)||[,k])[1];
@@ -569,10 +575,13 @@ let destSel=new Set(),precioSel=null;
 function pintarDest(){
  $("#destF").innerHTML=DEST_G.map(([g,ks])=>`<p class="dest-g">${g}</p><div class="dest-o" role="group" aria-label="${g}">${ks.map(k=>`<button type="button" class="dchip" data-dk="${k}" aria-pressed="${destSel.has(k)}">${icd(k)}${labd(k)}</button>`).join("")}</div>`).join("")
   +`<p class="dest-g">Precio</p><div class="dest-o" role="group" aria-label="Precio">${PRECIO.map((t,i)=>`<button type="button" class="dchip dprecio" data-dp="${i+1}" aria-pressed="${precioSel===i+1}" aria-label="Precio ${i+1} de 3">${t}</button>`).join("")}</div>`}
+// Un lugar es apto si al menos una opinión lo marcó (lo vegano también es vegetariano)
+function aptoPara(id,k){return feedbacks.some(f=>f.lugar===id&&(f.destacados||[]).some(d=>d===k||(k==="vegetariano"&&d==="vegano")))}
 function destacadosDe(id){
  const fs=feedbacks.filter(f=>f.lugar===id),c={};
  fs.forEach(f=>(f.destacados||[]).forEach(k=>c[k]=(c[k]||0)+1));
- const ks=Object.keys(c).sort((a,b)=>c[b]-c[a]).slice(0,4);
+ const pri=k=>["vegano","vegetariano","tacc"].includes(k)?1:0;
+ const ks=Object.keys(c).sort((a,b)=>(pri(b)-pri(a))||(c[b]-c[a])).slice(0,4);
  const pc={};fs.forEach(f=>{if(f.precio)pc[f.precio]=(pc[f.precio]||0)+1});
  const pr=Object.keys(pc).sort((a,b)=>pc[b]-pc[a])[0];
  return{ks,precio:pr?Number(pr):null};
@@ -664,6 +673,7 @@ function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"v
 /* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
 const ILU={heladeria:"img/helado.svg",desayuno:"img/desayuno.svg",brunch:"img/brunch.svg",almuerzo:"img/almuerzo.svg",merienda:"img/merienda.svg",cena:"img/cena.svg"};
 function render(){
+ document.querySelectorAll("[data-di]").forEach(b=>b.setAttribute("aria-pressed",st.dieta.has(b.dataset.di)));
  const VAMOS={heladeria:"¡Vamos por helado!",desayuno:"¡Vamos a desayunar!",brunch:"¡Vamos por un brunch!",almuerzo:"¡Vamos a almorzar!",merienda:"¡Vamos a merendar!",cena:"¡Vamos a cenar!",todos:"Todos los momentos",mias:"Mis opiniones"};
  $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
  $("#momIc").innerHTML=ILU[st.cat]?`<img class="mom-ilu" src="${ILU[st.cat]}" alt="">`:icm(st.cat);$("#momPill").classList.toggle("con-ilu",!!ILU[st.cat]);
@@ -707,7 +717,7 @@ function render(){
   :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
  const q=norm(st.q.trim()),todo=st.cat==="todos"||!!q;
  const pickC=st.pick?comunidades.find(c=>c.id===st.pick):null,pick=!!pickC;
- let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(W||!st.zonas.size||st.zonas.has(p.z))&&(W||!st.tipos.size||st.tipos.has(p.t))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
+ let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(W||!st.zonas.size||st.zonas.has(p.z))&&(W||!st.tipos.size||st.tipos.has(p.t))&&(!st.dieta.size||[...st.dieta].every(k=>aptoPara(p.id,k)))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
  items.forEach(p=>p.res=resumen(p.id));
  if(st.acc.size)items=items.filter(p=>st.acc.has(p.res.cls||"sin"));
  const k=st.orden,val=p=>p.res[k]??-1;
@@ -990,6 +1000,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");i
 async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando…</p>';if(!$("#dlgSug").open)$("#dlgSug").showModal();
  try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
 $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}

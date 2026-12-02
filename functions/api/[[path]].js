@@ -84,10 +84,19 @@ async function migrar(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS fotos_lugar ON fotos(lugar)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_foto (foto TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (foto, autor))").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS sugerencias (id TEXT PRIMARY KEY, texto TEXT NOT NULL, autor TEXT, creado INTEGER)").run();
+  // Una sola vez: antes "vegano" significaba "veganas o vegetarianas"; se pasa a "vegetariano" (lo seguro para ambos casos)
+  await db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  const hecho = await db.prepare("SELECT v FROM meta WHERE k='dieta-v2'").first();
+  if (!hecho) {
+    await db.batch([
+      db.prepare("UPDATE feedback SET destacados=REPLACE(destacados,'\"vegano\"','\"vegetariano\"') WHERE destacados LIKE '%\"vegano\"%'"),
+      db.prepare("INSERT OR IGNORE INTO meta (k,v) VALUES ('dieta-v2','1')"),
+    ]);
+  }
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
   migrado = true;
 }
-const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
+const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","vegetariano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
 const limpiarDest = v => JSON.stringify(Array.isArray(v) ? [...new Set(v.filter(k => DESTACADOS.includes(k)))] : []);
 const precioOk = v => [1, 2, 3].includes(Number(v)) ? Number(v) : null;
 const CATS_FOTO = ["entrada", "bano", "salon", "plato"];
