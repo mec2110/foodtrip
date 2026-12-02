@@ -355,6 +355,34 @@ html:has(.hdr.full){background:#1a2743}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:60;background:#1a2743;color:#fff;padding:12px 18px;border-radius:14px;font:500 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:opacity .2s,transform .2s;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.wel-tag{margin:6px auto 0!important;max-width:300px;color:#fde6cf;font:400 14px/1.35 Inter,system-ui,sans-serif;text-align:center}
+.c-tag{background:transparent!important;border:1px solid var(--line);color:var(--soft)!important}
+.c-score small{font-size:.55em;font-weight:600;opacity:.8;margin-left:1px}
+.c-notas span{white-space:nowrap}
+/* Lista: buscador + Filtros + Agregar */
+.filters[hidden]{display:none!important}
+.filters{display:flex!important;flex-wrap:wrap;align-items:center;gap:10px!important}
+.filters .fsearch{flex:1 1 260px;order:0!important;margin:0!important}
+.fil-b,.add-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;white-space:nowrap}
+.fil-b{order:1}.add-b{order:2}
+.fil-n:not(:empty){display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--clayT,#a12a17);color:#fff;font-size:12px}
+.activos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.activos:empty{display:none}
+.activos .chip{min-height:34px;padding:0 12px;font-size:14px}
+.fil h3{font-size:15px;margin:18px 0 8px}
+.fil .fil-g:first-of-type h3{margin-top:6px}
+.fil select{width:100%;min-height:46px}
+.fil .dd-hint{border-top:0;padding-top:0;margin-top:8px}
+#dlgFil.en-wish .fil-zt{display:none}
+.fil .chip,.fil .dieta .chip{min-height:40px!important;padding:0 14px!important;font-size:15px!important}
+.sec-intro{margin-bottom:12px!important}
+@media(max-width:560px){.filters .fsearch{flex:1 1 100%}.fil-b{flex:0 0 auto}.add-b{flex:1 1 auto;justify-content:center}}
+/* Secciones con identidad */
+.hdr-tit{margin:10px 0 4px;color:#fff;font:600 22px/1.25 Inter,system-ui,sans-serif;text-align:center}
+.sec-intro{display:flex;align-items:flex-start;gap:10px;margin:18px 0 16px;padding:12px 12px 12px 16px;border-radius:12px;background:light-dark(#fff4e0,#2a2433);border:1px solid light-dark(#f1d9a8,#4a3d5a);color:var(--ink);font-size:13.33px;line-height:1.45}
+.sec-intro p{margin:0;flex:1}
+.sec-x{flex:0 0 auto;display:grid;place-items:center;width:32px;height:32px;margin:-6px -4px -6px 0;border:0;border-radius:8px;background:none;color:var(--soft);cursor:pointer}
+.sec-x:hover{background:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08))}
 </style>
 </head>
 <body>
@@ -364,23 +392,25 @@ html:has(.hdr.full){background:#1a2743}
    <div class="hdr-left"></div>
    <a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio"><img src="img/morfan.svg" alt=""></a>
    <div class="hdr-acts">
-    <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Foodlist</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
+    <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Por visitar</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
    <p class="wel-logo"><img src="img/morfan.svg" alt="MorFan"></p>
+   <p class="wel-tag">Lugares para comer, con opiniones reales sobre accesibilidad</p>
    <button type="button" class="wel-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
    <p class="wel-com" id="welCom" hidden></p>
    <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="Buscá un lugar: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
-   <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
+   <h2 class="wel-q">¿Qué lugar buscás para <span>comer hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
    <p class="wel-cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
 
   </div>
   <div class="dd mom" id="momBox">
-   <button class="ddb momb" id="momPill" aria-expanded="false" aria-controls="pM"><span id="momIc"></span><span class="sr">¿Para qué estás hoy? Elegido:</span><span id="lM">¡Vamos por helado!</span><svg class="momv" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13L10 15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+   <button class="ddb momb" id="momPill" aria-expanded="false" aria-controls="pM"><span id="momIc"></span><span class="sr">Momento elegido, tocá para cambiarlo:</span><span id="lM">¿Dónde tomamos un helado hoy?</span><svg class="momv" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 6h13L10 15z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
    <div class="ddp" id="pM" hidden><nav aria-label="Momento del día" id="tabs" class="momlist"></nav></div>
   </div>
+  <p class="hdr-tit" id="hdrTit" hidden></p>
   <div class="hdr-s" id="hdrS" hidden><label class="sbox"><span class="sr">Buscar lugares</span><input id="hq" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></div>
  </div>
 </header>
@@ -391,34 +421,17 @@ html:has(.hdr.full){background:#1a2743}
  <div id="pickbar" class="pickbar" role="status" hidden></div>
  <div id="combar"></div>
  <div id="wishbar"></div>
+ <div id="secIntro"></div>
  <div class="filters">
-  <div class="dd">
-   <button class="ddb" aria-expanded="false" aria-controls="pZ"><span id="lZ">Zona</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
-   <div class="ddp" id="pZ" hidden><div role="group" aria-label="Zona" id="zonas" class="chips"></div><p class="dd-hint">Si tu zona de interés no está, <button type="button" class="lnk" data-ircfg>agregala desde Sumar</button>.</p></div>
-  </div>
-  <div class="dd">
-   <button class="ddb" aria-expanded="false" aria-controls="pT"><span id="lT">Tipo de lugar</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
-   <div class="ddp" id="pT" hidden><div role="group" aria-label="Tipo de lugar" id="tipos" class="chips"></div><p class="dd-hint">Si el tipo de lugar no está, <button type="button" class="lnk" data-ircfg>agregalo desde Sumar</button>.</p></div>
-  </div>
-  <div class="dd dd-acc">
-   <button class="ddb" aria-expanded="false" aria-controls="pX"><span id="lX">Accesibilidad</span><svg viewBox="0 0 12 10" aria-hidden="true"><path fill="currentColor" d="M6 10 0 0h12z"/></svg></button>
-   <div class="ddp" id="pX" hidden><div role="group" aria-label="Accesibilidad" id="accs" class="chips"></div></div>
-  </div>
   <label class="sbox fsearch"><span class="sr">Buscar lugares</span>
-   <input id="q" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off">
+   <input id="q" type="search" placeholder="Buscar por nombre, zona o calle" autocomplete="off">
    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </label>
-  <div class="dd dd-r">
-   <button class="ddb add" aria-expanded="false" aria-controls="pA" aria-label="Sumar lugar o zona"><svg class="plus" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="long">Sumar lugar o zona</span><span class="short" aria-hidden="true">Sumar</span></button>
-   <div class="ddp" id="pA" hidden><button class="mi" id="nuevo">Sumar un lugar</button><button class="mi" id="cfg">Sumar zona o tipo de lugar</button></div>
-  </div>
+  <button type="button" class="btn ghost fil-b" id="filB" aria-haspopup="dialog"><svg viewBox="0 0 14 14" width="16" height="16" aria-hidden="true"><path d="M1.5 2h11L8.2 7.3V12L5.8 10.6V7.3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Filtros</span><b id="filN" class="fil-n"></b></button>
+  <button type="button" class="btn primary add-b" id="nuevo"><svg viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Agregar un lugar</span></button>
+  <button type="button" id="cfg" hidden>Sumar zona o tipo de lugar</button>
  </div>
- <div class="srow">
-  <div class="dieta" role="group" aria-label="Apto para"><span class="dieta-t" aria-hidden="true">Apto para</span><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div>
-  <label class="ord"><span class="sr">Ordenar</span>
-   <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 2h11L8.2 7.3V12L5.8 10.6V7.3z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><select id="orden"><option value="acc">Ordenar: accesibilidad</option><option value="servicio">Ordenar: servicio</option><option value="comida">Ordenar: comida</option><option value="gral">Ordenar: puntaje general</option><option value="az">Ordenar: de la A a la Z</option></select>
-  </label>
- </div>
+ <div class="activos" id="activos"></div>
  <div id="reco"></div>
  <p class="meta" id="meta"></p>
  <div class="grid" id="lista"></div>
@@ -481,7 +494,7 @@ html:has(.hdr.full){background:#1a2743}
  <h3>Para qué sirve</h3>
  <ul>
   <li>Quien visita un lugar cuenta cómo es la <b>accesibilidad</b>, el servicio y la comida, y si hay opciones <b>veganas, vegetarianas o sin TACC</b>.</li>
-  <li>Guardás los lugares que querés conocer en tu <b>Foodlist</b>.</li>
+  <li>Guardás los lugares que querés conocer en tu lista <b>Por visitar</b>.</li>
   <li>Armás <b>comunidades</b> con tus amigos para compartir sus propios lugares.</li>
  </ul>
  <p>Así, cada persona elige con información real, contada por gente como vos.</p>
@@ -497,7 +510,7 @@ html:has(.hdr.full){background:#1a2743}
  <h3>Qué se guarda en tu celular o computadora</h3>
  <ul>
   <li>Un código al azar que identifica a tu dispositivo, para saber qué opiniones y fotos son tuyas y poder editarlas.</li>
-  <li>Tu Foodlist. Queda solo en tu dispositivo: si borrás los datos del navegador, se pierde.</li>
+  <li>Tu lista Por visitar. Queda solo en tu dispositivo: si borrás los datos del navegador, se pierde.</li>
  </ul>
  <h3>Qué se guarda en MorFan</h3>
  <ul>
@@ -523,6 +536,16 @@ html:has(.hdr.full){background:#1a2743}
  <div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn primary" value="ok">Enviar</button></div>
 </form></dialog>
 
+<dialog id="dlgFil" aria-labelledby="filT"><div class="dlg f fil">
+ <h2 id="filT">Filtros</h2>
+ <section class="fil-g"><h3>Accesibilidad</h3><div role="group" aria-label="Accesibilidad" id="accs" class="chips"></div></section>
+ <section class="fil-g"><h3>Apto para</h3><div class="chips dieta" role="group" aria-label="Apto para"><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div></section>
+ <section class="fil-g fil-zt"><h3>Zona</h3><div role="group" aria-label="Zona" id="zonas" class="chips"></div><p class="dd-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p></section>
+ <section class="fil-g fil-zt"><h3>Tipo de lugar</h3><div role="group" aria-label="Tipo de lugar" id="tipos" class="chips"></div><p class="dd-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p></section>
+ <section class="fil-g"><h3><label for="orden">Ordenar por</label></h3><select id="orden"><option value="acc">accesibilidad</option><option value="servicio">servicio</option><option value="comida">comida</option><option value="gral">puntaje general</option><option value="az">de la A a la Z</option></select></section>
+ <div class="acts"><button type="button" class="btn ghost" id="filLimpiar">Limpiar filtros</button><button type="button" class="btn primary" data-close id="filVer">Ver lugares</button></div>
+</div></dialog>
+
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
 <dialog id="dlgFoto" class="visor"><div class="vz">
@@ -545,7 +568,7 @@ html:has(.hdr.full){background:#1a2743}
   <fieldset><legend>Sirve para</legend><div class="chk" id="catsNuevo"></div></fieldset>
   <label><span class="lbl-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>Link de Instagram</span><input name="ig" type="url" placeholder="https://instagram.com/…"></label>
   <p class="note">El nombre, la dirección y la zona se ven para toda la comunidad. No hace falta poner datos personales.</p>
-  <label id="lugW" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="w" checked style="width:20px;min-height:20px">Agregarlo a mi Foodlist</label>
+  <label id="lugW" style="display:flex;align-items:center;gap:8px"><input type="checkbox" name="w" checked style="width:20px;min-height:20px">Agregarlo a mi lista Por visitar</label>
   <p class="note" id="lugErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok" id="lugOk">Agregar</button><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn ghost del" type="button" id="lugDel">Eliminar lugar</button></div>
  </form>
@@ -686,7 +709,7 @@ function filaDest(id){const{ks,precio}=destacadosDe(id);if(!ks.length&&!precio)r
  return`<div class="c-dest" aria-label="Lo que más destacan">${ks.map(k=>`<span class="dpill" title="${labd(k)}">${icd(k)}<span class="dt">${labd(k)}</span><span class="sr">${labd(k)}</span></span>`).join("")}${precio?`<span class="dpill dprecio" title="Precio ${precio} de 3"><span aria-hidden="true">${PRECIO[precio-1]}</span><span class="sr">Precio ${precio} de 3</span></span>`:""}</div>`}
 function ajustarDest(){document.querySelectorAll(".c-dest").forEach(r=>{r.classList.remove("solo-ico");if(r.scrollWidth>r.clientWidth+1)r.classList.add("solo-ico")})}
 addEventListener("resize",()=>requestAnimationFrame(ajustarDest));
-const ACCS=[["si","Accesible"],["parcial","Con ayuda"],["no","No accesible"],["sin","Sin opiniones"]];
+const ACCS=[["si","Accesible"],["parcial","Accesible con ayuda"],["no","No accesible"],["sin","Sin opiniones"]];
 let fotos=[],fotosOn=false,fotoCat="entrada",fotoNueva=null,fotoQuitar=false,fotoActual=null,vzLista=[],vzI=0,pickAdd=new Set(),editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
 let wish=LS.get("ft_wish",{});
 const APP_URL=location.origin+location.pathname;
@@ -764,7 +787,7 @@ function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"v
 const ILU={heladeria:"img/tmp/helado.svg",desayuno:"img/tmp/desayuno.webp",brunch:"img/tmp/brunch.webp",almuerzo:"img/tmp/almuerzo.webp",merienda:"img/tmp/merienda.webp",cena:"img/tmp/cena.webp"};
 function render(){
  document.querySelectorAll("[data-di]").forEach(b=>b.setAttribute("aria-pressed",st.dieta.has(b.dataset.di)));
- const VAMOS={heladeria:"¡Vamos por helado!",desayuno:"¡Vamos a desayunar!",brunch:"¡Vamos por un brunch!",almuerzo:"¡Vamos a almorzar!",merienda:"¡Vamos a merendar!",cena:"¡Vamos a cenar!",todos:"Todos los momentos",mias:"Mis opiniones"};
+ const VAMOS={heladeria:"¿Dónde tomamos un helado hoy?",desayuno:"¿Dónde desayunamos hoy?",brunch:"¿Dónde hacemos brunch hoy?",almuerzo:"¿Dónde almorzamos hoy?",merienda:"¿Dónde merendamos hoy?",cena:"¿Dónde cenamos hoy?",todos:"Todos los momentos",mias:"Mis opiniones"};
  $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
  $("#momIc").innerHTML=ILU[st.cat]?`<img class="mom-ilu" src="${ILU[st.cat]}" alt="">`:icm(st.cat);$("#momPill").classList.toggle("con-ilu",!!ILU[st.cat]);
  
@@ -780,20 +803,26 @@ function render(){
  const V=st.vista==="com";
  const tabAct=(V||CA)?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
- ["#comview"].forEach(x=>$(x).hidden=!V);[".filters",".srow","#reco","#meta","#lista","#combar","#wishbar"].forEach(x=>$(x).hidden=V);
- if(V)$("#comview").innerHTML=vistaCom();
+ ["#comview"].forEach(x=>$(x).hidden=!V);[".filters","#reco","#meta","#lista","#combar","#wishbar"].forEach(x=>$(x).hidden=V);
+ if(V)$("#comview").innerHTML=introHTML("com")+vistaCom();
  $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||V||st.cat==="wish"||st.cat==="mias";$("#main").hidden=!st.elegido;
  const W=st.cat==="wish";
  if(!W)deshacer=null;
- $("#wishbar").innerHTML=st.cat==="mias"?`<h2>Mis opiniones</h2>`:W?`<h2 class="sr">Tu Foodlist</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu Foodlist.</span><button data-undo>Deshacer</button></div>`:""}`:"";
+ $("#wishbar").innerHTML=st.cat==="mias"?`<h2 class="sr">Mis opiniones</h2>`:W?`<h2 class="sr">Por visitar</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu lista Por visitar.</span><button data-undo>Deshacer</button></div>`:""}`:"";
  $(".filters").classList.toggle("en-wish",W);
+ const M0=st.cat==="mias",SEC=V?"com":W?"wish":M0?"mias":"";
+ $("#hdrTit").hidden=!SEC||!st.elegido;$("#hdrTit").textContent={com:"Comunidades",wish:"Por visitar",mias:"Mis opiniones"}[SEC]||"";
+ $("#secIntro").innerHTML=introHTML(SEC);$("#secIntro").hidden=V;
+ $(".filters").hidden=V||M0;$("#activos").hidden=V||M0;$("#nuevo").hidden=W||M0;
+ $("#dlgFil").classList.toggle("en-wish",W);
+ const act=[...[...st.acc].map(k=>["ac",k,(ACCS.find(a=>a[0]===k)||[,k])[1]]),...[...st.dieta].map(k=>["di",k,{vegano:"Veganos",vegetariano:"Vegetarianos",tacc:"Celíacos"}[k]]),...(W?[]:[...st.zonas].map(k=>["z",k,k])),...(W?[]:[...st.tipos].map(k=>["ti",k,k]))];
+ $("#filN").textContent=act.length||"";$("#filB").setAttribute("aria-label",act.length?`Filtros, ${act.length} ${act.length>1?"activos":"activo"}`:"Filtros");
+ $("#activos").innerHTML=act.map(([t,k,l])=>`<button type="button" class="chip on" data-rm="${t}" data-v="${esc(k)}" aria-label="Quitar filtro ${esc(l)}">${esc(l)} <span aria-hidden="true">×</span></button>`).join("");
  const fav=$("#tabbar [data-tab=wish]"),nW=Object.keys(wish).length;
- fav.setAttribute("aria-label","Foodlist"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
+ fav.setAttribute("aria-label","Por visitar"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
  $("#favN").textContent=nW||"";
- $("#lM").textContent=W?"Tu Foodlist":VAMOS[st.cat]||(CATSM().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
- $("#lZ").textContent=st.zonas.size?`Zona (${st.zonas.size})`:"Zona";$("#lT").textContent=st.tipos.size?`Tipo de lugar (${st.tipos.size})`:"Tipo de lugar";
+ $("#lM").textContent=W?"Por visitar":VAMOS[st.cat]||(CATSM().find(c=>c[0]===st.cat)||CATS[0])[1];const M=st.cat==="mias";
  $("#zonas").innerHTML=ZONAS().map(z=>`<button class="chip" aria-pressed="${st.zonas.has(z)}" data-z="${esc(z)}">${esc(z)}</button>`).join("");
- $("#lX").textContent=st.acc.size?`Accesibilidad (${st.acc.size})`:"Accesibilidad";
  $("#accs").innerHTML=ACCS.map(([k,l])=>`<button class="chip" aria-pressed="${st.acc.has(k)}" data-ac="${k}">${l}</button>`).join("");
  $("#tipos").innerHTML=TIPOS().map(z=>`<button class="chip" aria-pressed="${st.tipos.has(z)}" data-ti="${esc(z)}">${esc(z)}</button>`).join("");
  $("#selZ").innerHTML=ZONAS().map(z=>`<option>${esc(z)}</option>`).join("");
@@ -802,7 +831,7 @@ function render(){
  $("#lstT").innerHTML=TIPOS().map(z=>`<span class="tag">${esc(z)}</span>`).join("");
  const rp=recoSlug&&lugares.find(p=>slugOf(p)===recoSlug);
  $("#reco").innerHTML=rp?`<div class="reco" role="status"><span>Te recomendaron <b>${esc(rp.n)}</b> · ${esc(rp.z)}${rp.d?" · "+esc(rp.d):""}</span>
-  <button class="btn" data-rw="${esc(rp.id)}">${wish[rp.id]?"♥ Ya está en tu Foodlist":"♡ Sumar a mi Foodlist"}</button>
+  <button class="btn" data-rw="${esc(rp.id)}">${wish[rp.id]?"♥ Ya está en tu lista Por visitar":"♡ Sumar a mi lista Por visitar"}</button>
   <button class="btn" data-rv="${esc(rp.id)}">Ver ficha</button><button class="btn x" data-rx aria-label="Cerrar recomendación">✕</button></div>`
   :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
  const q=norm(st.q.trim()),todo=st.cat==="todos"||!!q;
@@ -815,7 +844,7 @@ function render(){
  if(W)items.sort((a,b)=>(!!wish[a.id].visitado)-(!!wish[b.id].visitado));
  if(M)items.sort((a,b)=>(mia(b.id).creado||0)-(mia(a.id).creado||0));
  const ev=items.filter(p=>p.res.n).length;
- $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu Foodlist · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
+ $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu lista Por visitar · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
   <article class="card">
    ${fotoTarjeta(p)}
@@ -823,29 +852,29 @@ function render(){
     <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
      <h2 class="c-name">${esc(p.n)}</h2>
      <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
-    ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)} <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
+    ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
    </div>
-   <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+   <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
    ${filaDest(id)}
    <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
-   ${r.n?`<div class="c-notas"><span>Accesibilidad <b>${f1(r.acc)}</b></span><span>Servicio <b>${f1(r.servicio)}</b></span><span>Comida <b>${f1(r.comida)}</b></span></div>`:""}
+   ${r.n?`<div class="c-notas" aria-label="Puntajes de 1 a 5"><span>Accesibilidad <b>${f1(r.acc)}</b>/5</span><span>Servicio <b>${f1(r.servicio)}</b>/5</span><span>Comida <b>${f1(r.comida)}</b>/5</span></div>`:""}
    <div class="c-foot">
     <div class="c-links">
      <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
      <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
      ${p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
      ${!com&&comunidades.length&&!pick?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
-     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi Foodlist" data-tip="Sacar de mi Foodlist">${IC.trash}</button>`:""}
+     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi lista Por visitar" data-tip="Sacar de mi lista Por visitar">${IC.trash}</button>`:""}
      ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
      ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
     </div>
     ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
     <div class="c-main">
-     <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi Foodlist" title="${w?"En tu Foodlist":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
+     <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi lista Por visitar" title="${w?"En tu lista Por visitar":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
      ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}">${r.n?"Cargar feedback":"Opiná primero"}</button>`}
     </div>
    </div>
-  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde MorFan (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
+  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde MorFan (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu lista Por visitar está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
 }
 
 const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
@@ -885,7 +914,7 @@ function verOps(id){
  $("#verT").textContent=p.n;
  const gal=fotosOn?fotosDe(id):[];
  $("#verL").innerHTML=(gal.length?`<div class="gal" aria-label="Fotos de la comunidad">${gal.map(g=>`<button class="gal-i" data-vf="${esc(g.id)}" aria-label="Ver foto de ${fcat(g.cat).toLowerCase()}"><img src="${fotoUrl(g)}" alt="" loading="lazy"><span>${fcat(g.cat)}</span></button>`).join("")}</div>`:"")+fs.map(f=>{const ph=fotosOn&&fotos.find(x=>x.feedback===f.id);return`<div class="fb"><b>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[f.apto]||""}</b>
-  <span>Accesibilidad ${f.acc||"—"} · Servicio ${f.servicio||"—"} · Comida ${f.comida||"—"}</span>
+  <span>Accesibilidad ${f.acc?f.acc+"/5":"—"} · Servicio ${f.servicio?f.servicio+"/5":"—"} · Comida ${f.comida?f.comida+"/5":"—"}</span>
   <span class="note">${esc(f.fecha||"")}${f.firma?" · "+esc(f.firma):""}</span>
   ${f.checks&&Object.keys(f.checks).length?`<span>${CHECKS.filter(c=>f.checks[c[0]]).map(c=>`${c[1]}: ${f.checks[c[0]]==="si"?"sí":"no"}`).map(esc).join(" · ")}</span>`:""}
   ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
@@ -1086,11 +1115,18 @@ $("#vzBorrar").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLi
  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="¿Seguro? Tocá de nuevo";return}
  try{await api("DELETE","fotos/"+encodeURIComponent(f.id));$("#dlgFoto").close();await cargar();if($("#dlgVer").open)verOps(f.lugar)}catch(err){b.textContent=err.message}});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-vf]");if(v){e.preventDefault();abrirVisor(v.dataset.vf)}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");if(!b)return;const pn=b.closest(".ddp");if(pn){pn.hidden=true;const t=document.querySelector(`[aria-controls="${pn.id}"]`);if(t)t.setAttribute("aria-expanded","false")}$("#cfg").click()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");if(!b)return;if($("#dlgFil").open)$("#dlgFil").close();const pn=b.closest(".ddp");if(pn){pn.hidden=true;const t=document.querySelector(`[aria-controls="${pn.id}"]`);if(t)t.setAttribute("aria-expanded","false")}$("#cfg").click()});
 async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando…</p>';if(!$("#dlgSug").open)$("#dlgSug").showModal();
  try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
+
+function introHTML(k){const INTRO={wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
+ if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
+document.addEventListener("click",e=>{const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();return}
+ if(e.target.closest("#filB")){render();$("#dlgFil").showModal();return}
+ if(e.target.closest("#filLimpiar")){st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}
+ const r=e.target.closest("[data-rm]");if(r){const v=r.dataset.v;({ac:st.acc,di:st.dieta,z:st.zonas,ti:st.tipos})[r.dataset.rm].delete(v);render();const n=$("#activos .chip");(n||$("#filB")).focus()}});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
 document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
  if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
