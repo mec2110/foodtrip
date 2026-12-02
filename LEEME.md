@@ -1,6 +1,6 @@
-# FUDtrip en Cloudflare — guía paso a paso
+# MorFan en Cloudflare — guía paso a paso
 
-Esta carpeta tiene todo lo necesario para publicar FUDtrip en internet, gratis, con Cloudflare Pages y su base de datos D1.
+Esta carpeta tiene todo lo necesario para publicar MorFan en internet, gratis, con Cloudflare Pages y su base de datos D1.
 
 ## Qué hay en la carpeta
 

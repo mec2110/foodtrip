@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FUDtrip</title>
+<title>MorFan · La comunidad del morfi accesible</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -295,8 +295,9 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .vz-o.arm{color:#ff9b8a}
 @media (max-width:760px){dialog.visor{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0}.vz{height:100%;align-content:center}.vz-mid{grid-template-columns:1fr;position:relative}.vz-mid .vz-b{position:absolute;top:50%;transform:translateY(-50%);background:rgba(15,18,30,.55)}#vzPrev{left:6px}#vzNext{right:6px}.vz-mid img{max-height:66dvh}}
 
-.logo{line-height:0}.logo img{display:block;height:52px;width:auto}
-.wel-logo{line-height:0}.wel-logo img{display:block;width:190px;max-width:52vw;height:auto;margin:0 auto}
+.logo{line-height:0}.logo img{display:block;height:44px;width:auto}
+.wel-logo{line-height:0;margin:0}.wel-logo img{display:block;width:230px;max-width:62vw;height:auto;margin:0 auto}
+.wel-tag{margin:8px 0 0;color:#fff;font:500 14px/1.35 Inter,system-ui,sans-serif;text-align:center}
 .hdr.mini .logo img{height:42px}
 @media(max-width:560px){.logo img{height:46px}}
 /* Inicio: recuadros crema */
@@ -328,13 +329,14 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
  <div class="hdr-in">
   <div class="hdr-top">
    <div class="hdr-left"></div>
-   <a class="logo" href="#inicio" data-home aria-label="FUDtrip, ir al inicio"><img src="img/logo-oscuro.svg" alt=""></a>
+   <a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio"><img src="img/morfan-header.svg" alt=""></a>
    <div class="hdr-acts">
     <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Foodlist</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
-   <p class="wel-logo"><img src="img/logo-oscuro.svg" alt="FUDtrip"></p>
+   <p class="wel-logo"><img src="img/morfan-inicio.svg" alt="MorFan"></p>
+   <p class="wel-tag">La comunidad del morfi accesible<br>(en todo sentido)</p>
    <p class="wel-com" id="welCom" hidden></p>
    <h2 class="wel-q">¿Para qué <span>estás hoy</span>?</h2>
    <div class="wel-g" id="welG"></div>
@@ -349,7 +351,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 </header>
 
 <main class="wrap" id="main">
- <h1 class="sr">FUDtrip: lugares accesibles para comer en silla de ruedas</h1>
+ <h1 class="sr">MorFan: lugares accesibles para comer en silla de ruedas</h1>
  <div id="comview" hidden></div>
  <div id="pickbar" class="pickbar" role="status" hidden></div>
  <div id="combar"></div>
@@ -388,8 +390,8 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 </main>
 
 <footer id="pie">
- <p>Los puntajes los carga la comunidad de FUDtrip después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
- <p class="cafe">¿Te sirve FUDtrip? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
+ <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
+ <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
  <p id="modo"></p>
 </footer>
 
@@ -426,7 +428,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
    <p class="foto-av">Mostrá el lugar y evitá sacar caras de otras personas. Al subirla, borramos la ubicación guardada en la foto y la achicamos para que cargue rápido.</p>
   </fieldset>
   <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
-  <div class="sug-box"><label>¿Y la app? <span class="note">Opcional. Lo lee solo quien hace FUDtrip, no se publica.</span><textarea name="sugerencia" rows="2" maxlength="1000" placeholder="Algo que mejorarías o que te gustaría que tenga FUDtrip…"></textarea></label></div>
+  <div class="sug-box"><label>¿Y la app? <span class="note">Opcional. Lo lee solo quien hace MorFan, no se publica.</span><textarea name="sugerencia" rows="2" maxlength="1000" placeholder="Algo que mejorarías o que te gustaría que tenga MorFan…"></textarea></label></div>
   <p class="note" id="fbErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
  </form>
@@ -469,8 +471,8 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
   <label>Mensaje<textarea id="shTxt" rows="5" readonly></textarea></label>
   <p class="note" id="shMsg" role="status"></p>
   <div class="acts sh-acts"><button class="sh-ico" type="button" id="shCopy" aria-label="Copiar mensaje" data-tip="Copiar mensaje"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button><a class="sh-ico wa" id="shWa" target="_blank" rel="noopener" aria-label="Enviar por WhatsApp" data-tip="Enviar por WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2L9 9.5z" fill="currentColor" stroke-width="1"/></svg></a><button class="btn ghost" type="button" data-close>Cerrar</button></div>
-  <p class="note">El link abre la ficha del lugar en FUDtrip.</p>
-  <p class="note cafe-n">¿Te sirve FUDtrip? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
+  <p class="note">El link abre la ficha del lugar en MorFan.</p>
+  <p class="note cafe-n">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
  </div>
 </dialog>
 
@@ -498,7 +500,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
  <div class="dlg f">
   <h2 id="unirT">Te invitaron a una comunidad</h2>
   <p id="unirN"></p>
-  <p class="note">En una comunidad ves solo los lugares y opiniones que cargan sus miembros. Podés volver a la lista de FUDtrip cuando quieras.</p>
+  <p class="note">En una comunidad ves solo los lugares y opiniones que cargan sus miembros. Podés volver a la lista de MorFan cuando quieras.</p>
   <p class="note" id="unirErr" role="alert"></p>
   <div class="acts"><button class="btn" type="button" id="unirOk">Unirme</button><button class="btn ghost" type="button" data-close>Ahora no</button></div>
  </div>
@@ -755,7 +757,7 @@ function render(){
      ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}">${r.n?"Cargar feedback":"Opiná primero"}</button>`}
     </div>
    </div>
-  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de FUDtrip</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde FUDtrip (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
+  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde MorFan (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu Foodlist está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
 }
 
 const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
@@ -874,7 +876,7 @@ addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){s
 
 function mensaje(){
  const p=shP,nota=$("#shNota").value.trim();
- return `Te recomiendo ${p.n} (${p.t||"lugar"} en ${p.z}${p.d?", "+p.d:""}).${nota?"\n"+nota:""}\nMiralo en FUDtrip: ${APP_URL}#${slugOf(p)}`;
+ return `Te recomiendo ${p.n} (${p.t||"lugar"} en ${p.z}${p.d?", "+p.d:""}).${nota?"\n"+nota:""}\nMiralo en MorFan: ${APP_URL}#${slugOf(p)}`;
 }
 function pintarShare(){const m=mensaje();$("#shTxt").value=m;$("#shWa").href="https://wa.me/?text="+encodeURIComponent(m)}
 function abrirShare(id){shP=lugares.find(p=>p.id===id);if(!shP)return;$("#shNota").value="";$("#shMsg").textContent="";pintarShare();$("#dlgSh").showModal()}
@@ -922,11 +924,11 @@ function vistaCom(){
  const tarjetas=comunidades.map(c=>`<article class="com-c${c.id===com?" on":""}"><div><h3>${esc(c.nombre)}</h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}${c.id===com?" · <b>Estás viendo esta</b>":""}</p></div>
   <div class="com-a"><button class="btn" data-com="${esc(c.id)}">Ver lugares</button><button class="btn ghost" data-comadd="${esc(c.id)}">+ Sumar lugar</button><button class="btn ghost" data-invc="${esc(c.id)}">Invitar</button><button class="btn ghost" data-salirc="${esc(c.id)}">Salir</button></div></article>`).join("");
  return `<h2 class="vh">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>
- ${com?`<button class="btn ghost" data-com="">Volver a FUDtrip (todos los lugares)</button>`:""}
+ ${com?`<button class="btn ghost" data-com="">Volver a MorFan (todos los lugares)</button>`:""}
  <div class="com-l">${tarjetas}</div>
  <section class="com-new"><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala y compartí el link por WhatsApp.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`}
 function abrirInv(c){if(!c)return;const l=linkInv(c);$("#invT").textContent="Invitar a "+c.nombre;$("#invLink").value=l;$("#invMsg").textContent="";
- $("#invWa").href="https://wa.me/?text="+encodeURIComponent(`Sumate a mi comunidad "${c.nombre}" en FUDtrip para compartir lugares accesibles: ${l}`);$("#dlgInv").showModal()}
+ $("#invWa").href="https://wa.me/?text="+encodeURIComponent(`Sumate a mi comunidad "${c.nombre}" en MorFan para compartir lugares accesibles: ${l}`);$("#dlgInv").showModal()}
 async function copiarInv(){try{await navigator.clipboard.writeText($("#invLink").value);$("#invMsg").textContent="Link copiado."}catch(e){const i=$("#invLink");i.focus();i.select();$("#invMsg").textContent="El link quedó seleccionado: copialo con el teclado o manteniendo apretado."}}
 async function salirCom(btn,id){const c=comunidades.find(x=>x.id===id);if(!c)return;
  if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent=c.n<=1?"Sos la única persona: se borra la comunidad. ¿Seguro?":"¿Seguro? Tocá de nuevo para salir";return}
@@ -941,7 +943,7 @@ async function revisarInvitacion(){
  $("#dlgUnir").showModal()}
 async function unirme(){if(!unirTok)return;$("#unirErr").textContent="Uniéndote…";
  try{const d=await api("POST","unirse",{token:unirTok});unirTok=null;$("#dlgUnir").close();st.elegido=false;cambiarCom(d.id)}catch(e){$("#unirErr").textContent=e.message}}
-function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").textContent=`Copiá ${cpP.n} a una de tus comunidades. Las opiniones de FUDtrip no se copian: en la comunidad empieza sin opiniones.`;$("#cpMsg").textContent="";
+function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").textContent=`Copiá ${cpP.n} a una de tus comunidades. Las opiniones de MorFan no se copian: en la comunidad empieza sin opiniones.`;$("#cpMsg").textContent="";
  $("#cpL").innerHTML=comunidades.map(c=>`<button class="btn ghost" data-cpto="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");$("#dlgCp").showModal()}
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
  try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id});pickAdd.add(p.id);render()}
