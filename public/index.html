@@ -315,6 +315,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .sug-box label{margin:0}.sug-box .note{display:block;font-weight:400;margin:2px 0 6px}
 .lbl-ic{display:inline-flex;align-items:center;gap:6px}
 #modo .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
+.filters.en-wish>.dd:not(.dd-acc){display:none}
 </style>
 </head>
 <body>
@@ -684,7 +685,8 @@ function render(){
  $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||V||st.cat==="wish"||st.cat==="mias";$("#main").hidden=!st.elegido;
  const W=st.cat==="wish";
  if(!W)deshacer=null;
- $("#wishbar").innerHTML=st.cat==="mias"?`<h2>Mis opiniones</h2>`:W?`<h2>Tu Foodlist</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu Foodlist.</span><button data-undo>Deshacer</button></div>`:""}`:"";
+ $("#wishbar").innerHTML=st.cat==="mias"?`<h2>Mis opiniones</h2>`:W?`<h2 class="sr">Tu Foodlist</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu Foodlist.</span><button data-undo>Deshacer</button></div>`:""}`:"";
+ $(".filters").classList.toggle("en-wish",W);
  const fav=$("#tabbar [data-tab=wish]"),nW=Object.keys(wish).length;
  fav.setAttribute("aria-label","Foodlist"+(nW?", "+nW+(nW>1?" lugares":" lugar"):""));
  $("#favN").textContent=nW||"";
@@ -705,7 +707,7 @@ function render(){
   :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
  const q=norm(st.q.trim()),todo=st.cat==="todos"||!!q;
  const pickC=st.pick?comunidades.find(c=>c.id===st.pick):null,pick=!!pickC;
- let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(!st.zonas.size||st.zonas.has(p.z))&&(!st.tipos.size||st.tipos.has(p.t))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
+ let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(W||!st.zonas.size||st.zonas.has(p.z))&&(W||!st.tipos.size||st.tipos.has(p.t))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
  items.forEach(p=>p.res=resumen(p.id));
  if(st.acc.size)items=items.filter(p=>st.acc.has(p.res.cls||"sin"));
  const k=st.orden,val=p=>p.res[k]??-1;
