@@ -324,6 +324,8 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .dieta-t{font-size:13.5px;color:var(--soft);margin-right:1px}
 .dieta .chip{min-height:34px;padding:0 10px;font-size:13.5px}
 .dieta .chip[aria-pressed=true]{background:light-dark(#3f6a27,#a9d98f);border-color:transparent;color:light-dark(#fff,#13240b)}
+.wel-b .ilu{height:96px!important;width:118px!important;object-fit:contain;object-position:center bottom;top:-34px!important}
+.mom-ilu{object-fit:contain}
 </style>
 </head>
 <body>
@@ -693,7 +695,8 @@ function res2txt(n){return`${n} ${n>1?"opiniones":"opinión"} sin detalle.`}
 function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"visita"}`:"Todavía nadie contó cómo es. ¿Fuiste?"}
 
 /* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
-const ILU={heladeria:"img/helado.svg",desayuno:"img/desayuno.svg",brunch:"img/brunch.svg",almuerzo:"img/almuerzo.svg",merienda:"img/merienda.svg",cena:"img/cena.svg"};
+// Ilustraciones temporales (las anteriores siguen en img/*.svg por si se vuelve atrás)
+const ILU={heladeria:"img/tmp/helado.svg",desayuno:"img/tmp/desayuno.webp",brunch:"img/tmp/brunch.webp",almuerzo:"img/tmp/almuerzo.webp",merienda:"img/tmp/merienda.webp",cena:"img/tmp/cena.webp"};
 function render(){
  document.querySelectorAll("[data-di]").forEach(b=>b.setAttribute("aria-pressed",st.dieta.has(b.dataset.di)));
  const VAMOS={heladeria:"¡Vamos por helado!",desayuno:"¡Vamos a desayunar!",brunch:"¡Vamos por un brunch!",almuerzo:"¡Vamos a almorzar!",merienda:"¡Vamos a merendar!",cena:"¡Vamos a cenar!",todos:"Todos los momentos",mias:"Mis opiniones"};
