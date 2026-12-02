@@ -118,7 +118,26 @@ const tokenNuevo = () => {
 const esMiembro = async (db, com, yo) =>
   !!yo && !!(await db.prepare("SELECT 1 FROM miembros WHERE comunidad=? AND autor=?").bind(com, yo).first());
 
-export async function onRequest({ request, env, params }) {
+// Aviso por mail a la administradora (opcional): necesita los secretos RESEND_API_KEY y MAIL_ADMIN.
+// Sin dominio propio, Resend solo deja enviar al mail de la cuenta, que es justo lo que necesitamos.
+async function avisarPorMail(env, texto) {
+  if (!env.RESEND_API_KEY || !env.MAIL_ADMIN) return;
+  const fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: "MorFan <onboarding@resend.dev>",
+        to: [env.MAIL_ADMIN],
+        subject: "Nuevo comentario sobre MorFan",
+        text: `${texto}\n\n— Recibido el ${fecha}. Los ves todos en la app, en modo administradora: "Ver comentarios sobre la app".`,
+      }),
+    });
+  } catch (e) { /* si falla el mail, el comentario igual queda guardado */ }
+}
+
+export async function onRequest({ request, env, params, waitUntil }) {
   if (!env.DB) return error("Falta conectar la base de datos (binding DB).", 500);
   const db = env.DB;
   await migrar(db);
@@ -306,6 +325,8 @@ export async function onRequest({ request, env, params }) {
       const n = await db.prepare("SELECT COUNT(*) AS n FROM sugerencias WHERE autor=? AND creado>?").bind(yo, hoy).first();
       if (n && n.n >= 5) return error("Ya mandaste varios comentarios hoy. ¡Gracias! Probá mañana.", 429);
       await db.prepare("INSERT INTO sugerencias (id,texto,autor,creado) VALUES (?,?,?,?)").bind(crypto.randomUUID(), texto, yo, Date.now()).run();
+      const envio = avisarPorMail(env, texto);
+      if (typeof waitUntil === "function") waitUntil(envio); else await envio;
       return json({ ok: true }, 201);
     }
     if (recurso === "sugerencias" && metodo === "GET") {
