@@ -487,7 +487,7 @@ html:has(.hdr.full){background:#1a2743}
  <p>Así, cada persona elige con información real, contada por gente como vos.</p>
  <p class="note"><button type="button" class="lnk" data-priv>Privacidad</button> · <button type="button" class="lnk" data-escribime>Escribime</button></p>
  <p class="note">Soy Euge, y este es un proyecto independiente inspirado en un amigo y pensado para ayudar a toda una comunidad. Si te sirve, <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">podés invitarme un cafecito ☕</a></p>
- <div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div>
+ <div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div>
 </div></dialog>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -512,18 +512,18 @@ html:has(.hdr.full){background:#1a2743}
  <h3>Borrar tus datos</h3>
  <p>Podés editar o borrar tus opiniones y fotos desde la app, en "Mis opiniones". Si querés que se borre algo que no podés borrar vos, o denunciar un contenido, <button type="button" class="lnk" data-escribime>escribime</button>.</p>
  <p class="note">Última actualización: diciembre de 2026.</p>
- <div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div>
+ <div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div>
 </div></dialog>
 
-<dialog id="dlgEsc" aria-labelledby="escT"><form class="dlg info" id="formEsc">
+<dialog id="dlgEsc" aria-labelledby="escT"><form class="dlg info f" id="formEsc">
  <h2 id="escT">Escribime</h2>
  <p class="note">Para pedir que se borre algo, contarme un problema o sugerir mejoras. Lo leo yo y no se publica. Si querés respuesta, dejá un mail o un usuario de Instagram en el mensaje.</p>
  <label>Mensaje<textarea name="texto" rows="5" maxlength="1000" required></textarea></label>
  <p class="err" id="escErr" role="alert"></p>
- <div class="acts"><button type="button" class="btn" data-close>Cancelar</button><button class="btn primary" value="ok">Enviar</button></div>
+ <div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn primary" value="ok">Enviar</button></div>
 </form></dialog>
 
-<dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button type="button" class="btn" data-close>Cerrar</button></div></div></dialog>
+<dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
 <dialog id="dlgFoto" class="visor"><div class="vz">
  <div class="vz-top"><span id="vzPos"></span><button type="button" class="vz-b" data-close aria-label="Cerrar">×</button></div>
