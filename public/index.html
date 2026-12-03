@@ -426,6 +426,22 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .com-a2 .com-ib:last-child[data-tip]:hover::after,.com-a2 .com-ib:last-child[data-tip]:focus-visible::after{left:auto;right:0;transform:none}
 .com-crear{display:flex;justify-content:flex-end;margin:20px 0 8px}
 .com-new{text-align:right;align-items:flex-end!important}.com-new .t{font-weight:600!important;font-size:17px!important}
+/* Ruta dentro de una comunidad */
+.combar.cv{display:flex!important;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:18px 0 8px}
+.migas ol{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin:0;padding:0;font-size:15px}
+.migas li{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:600}
+.migas li+li::before{content:"›";color:var(--soft);font-weight:400}
+.migas button{background:none;border:0;padding:4px 0;min-height:32px;font:500 15px Inter,system-ui,sans-serif;color:light-dark(#a82a17,#ff9a85);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* Estados vacíos con ilustración */
+.empty{text-align:center;padding:24px 12px 8px}
+.empty-i{display:block;width:180px;height:auto;margin:0 auto 10px}
+.empty-t{font:600 18px/1.3 Inter,system-ui,sans-serif;color:var(--ink);margin:0 0 4px}
+.empty p{margin:0 auto 6px;max-width:320px}
+.empty-a{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:14px}
+.empty-a .add-b{order:-1!important;flex:0 1 auto!important}
+.combar .add-b{flex:0 0 auto!important;min-height:44px;margin-left:auto}
+.combar .migas{flex:1 1 100%;min-width:0}
+
 </style>
 </head>
 <body>
@@ -848,7 +864,7 @@ function render(){
  const PK=st.pick&&comunidades.find(c=>c.id===st.pick);
  $("#pickbar").hidden=!PK||!!com||st.vista==="com";document.body.classList.toggle("picking",!$("#pickbar").hidden);if(PK)$("#pickbar").innerHTML=`<p>Elegí lugares para sumar a <b>${esc(PK.nombre)}</b>. Podés buscar o filtrar como siempre.</p><button class="btn" data-pickfin>Listo, ver ${esc(PK.nombre)}</button>`;
  $("#combar").className="combar"+(CA?" cv":" pub");
- $("#combar").innerHTML=CA?`<button class="back" data-comvolver><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Comunidades</button><span class="cm-t">Lugares de <b>${esc(CA.nombre)}</b></span>`:"";
+ $("#combar").innerHTML=CA?`<nav class="migas" aria-label="Estás en"><ol><li><button type="button" data-comvolver>Comunidades</button></li><li aria-current="page">${esc(CA.nombre)}</li></ol></nav>${lugares.length?`<button type="button" class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar lugar</span></button>`:""}`:"";
  const V=st.vista==="com";
  const tabAct=(V||CA)?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
@@ -860,9 +876,9 @@ function render(){
  $("#wishbar").innerHTML=st.cat==="mias"?`<h2 class="sr">Mis opiniones</h2>`:W?`<h2 class="sr">Por visitar</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu lista Por visitar.</span><button data-undo>Deshacer</button></div>`:""}`:"";
  $(".filters").classList.toggle("en-wish",W);
  const M0=st.cat==="mias",SEC=V?"com":W?"wish":M0?"mias":"exp";
- $("#hdrTit").hidden=SEC==="exp"||!st.elegido;$("#hdrInfo").hidden=!(st.elegido&&SEC==="exp"&&LS.get("ft_intro_exp",false));$("#hdrTit").textContent={com:"Comunidades",wish:"Por visitar",mias:"Mis opiniones"}[SEC]||"";
- $("#secIntro").innerHTML=introHTML(SEC);$("#secIntro").hidden=V;
- $(".filters").hidden=V||M0;$("#activos").hidden=V||M0;$("#nuevo").hidden=W||M0;
+ $("#hdrTit").hidden=SEC==="exp"||!st.elegido;$("#hdrInfo").hidden=!!CA||!(st.elegido&&SEC==="exp"&&LS.get("ft_intro_exp",false));$("#hdrTit").textContent={com:"Comunidades",wish:"Por visitar",mias:"Mis opiniones"}[SEC]||"";
+ $("#secIntro").innerHTML=CA?"":introHTML(SEC);$("#secIntro").hidden=V||!!CA;
+ $(".filters").hidden=V||M0||!!CA;$("#activos").hidden=V||M0||!!CA;$("#nuevo").hidden=W||M0;
  $("#dlgFil").classList.toggle("en-wish",W);
  const act=[...[...st.acc].map(k=>["ac",k,(ACCS.find(a=>a[0]===k)||[,k])[1]]),...[...st.dieta].map(k=>["di",k,{vegano:"Veganos",vegetariano:"Vegetarianos",tacc:"Celíacos"}[k]]),...(W?[]:[...st.zonas].map(k=>["z",k,k])),...(W?[]:[...st.tipos].map(k=>["ti",k,k]))];
  $("#filN").textContent=act.length||"";$("#filB").setAttribute("aria-label",act.length?`Filtros, ${act.length} ${act.length>1?"activos":"activo"}`:"Filtros");
@@ -883,7 +899,7 @@ function render(){
   <button class="btn" data-rw="${esc(rp.id)}">${wish[rp.id]?"♥ Ya está en tu lista Por visitar":"♡ Sumar a mi lista Por visitar"}</button>
   <button class="btn" data-rv="${esc(rp.id)}">Ver ficha</button><button class="btn x" data-rx aria-label="Cerrar recomendación">✕</button></div>`
   :recoSlug&&!listo?"":recoSlug?`<div class="reco"><span>No encontramos el lugar recomendado. Puede que lo hayan borrado.</span><button class="btn x" data-rx aria-label="Cerrar aviso">✕</button></div>`:"";
- const q=norm(st.q.trim()),todo=st.cat==="todos"||!!q;
+ const q=CA?"":norm(st.q.trim()),todo=st.cat==="todos"||!!q||!!CA;
  const pickC=st.pick?comunidades.find(c=>c.id===st.pick):null,pick=!!pickC;
  let items=lugares.filter(p=>(W?wish[p.id]:M?mia(p.id):todo||p.cats.includes(st.cat))&&(W||!st.zonas.size||st.zonas.has(p.z))&&(W||!st.tipos.size||st.tipos.has(p.t))&&(!st.dieta.size||[...st.dieta].every(k=>aptoPara(p.id,k)))&&(!q||q.split(/\s+/).every(w=>norm([p.n,p.d,p.t,p.z].join(" ")).includes(w))));
  items.forEach(p=>p.res=resumen(p.id));
@@ -923,7 +939,7 @@ function render(){
      ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}">${r.n?"Cargar feedback":"Opiná primero"}</button>`}
     </div>
    </div>
-  </article>`}).join(""):`<div class="empty">${CA&&!lugares.length&&!M&&!W?`<p>Todavía no hay lugares en <b>${esc(CA.nombre)}</b>. ¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn" data-comadd="${esc(CA.id)}">Cargar un lugar nuevo</button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":CA&&!lugares.length?`Todavía no hay lugares en ${esc(CA.nombre)}. Sumá uno con “Sumar lugar o zona”${comunidades.length?", o desde MorFan (todos) con el ícono de comunidad de cada tarjeta":""}.`:W&&!nW?"Tu lista Por visitar está vacía. Tocá ♡ en cualquier lugar para sumarlo, o usá “Sumar lugar o zona” para agregar uno que no esté.":"No hay lugares con estos filtros. Probá con otra zona o sumá uno nuevo."}</div>`;
+  </article>`}).join(""):`<div class="empty">${CA&&!M&&!W?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Todavía no hay lugares en ${esc(CA.nombre)}</p><p>¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar un lugar nuevo</span></button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":W&&!nW?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Tu lista Por visitar está vacía</p><p>Tocá ♡ en cualquier lugar para guardarlo acá.</p>`:`<img class="empty-i" src="img/sin-resultados.svg" alt=""><p class="empty-t">No hay lugares con estos filtros</p><p>Probá sacar algún filtro o buscar otra cosa. Y si conocés uno que falta, sumalo.</p><div class="empty-a">${(st.q.trim()||st.zonas.size||st.tipos.size||st.acc.size||st.dieta.size)?`<button class="btn ghost" data-limpiar>Limpiar filtros</button>`:""}<button class="btn primary add-b" data-nuevo2><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar un lugar</span></button></div>`}</div>`;
 }
 
 const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
@@ -1182,7 +1198,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!
 
 function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba, buscá o usá Filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
  if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
-document.addEventListener("click",e=>{const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
+document.addEventListener("click",e=>{if(e.target.closest("[data-limpiar]")){st.q="";$("#q").value="";st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}if(e.target.closest("[data-nuevo2]")){$("#nuevo").click();return}
+ const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
  if(e.target.closest("#hdrInfo")){LS.set("ft_intro_exp",false);render();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const b=$("#secIntro .sec-intro");if(b){b.setAttribute("tabindex","-1");b.focus({preventScroll:true})}return}
  if(e.target.closest("#filB")){render();$("#dlgFil").showModal();return}
  if(e.target.closest("#filLimpiar")){st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}
