@@ -443,6 +443,25 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .combar .add-b{flex:0 0 auto!important;min-height:44px;margin-left:auto}
 .combar .migas{flex:1 1 100%;min-width:0}
 
+
+/* Tarjetas compactas (A) y desplegables en Por visitar (B) */
+.card{padding:16px;gap:10px}
+.c-row{display:flex;gap:12px;align-items:flex-start}
+.c-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
+.c-row .c-foto{width:84px;height:84px;flex:none;margin:0;aspect-ratio:auto;border-radius:12px}
+.c-row .c-fn{right:4px;bottom:4px;font-size:11px;padding:2px 6px}
+.cmp .c-name,.fila .c-name{font-size:18px;margin:2px 0}
+.cmp .c-score:not(.c-new),.fila .c-score:not(.c-new){font-size:17px}
+.cmp .c-foot .c-links .c-ico{width:40px}.cmp .c-foot{gap:4px 6px}.cmp .c-main{gap:6px}
+.c-mas{display:flex;flex-direction:column;gap:10px}.c-mas[hidden]{display:none}
+.c-extra{margin-left:-8px}
+.c-tg{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:light-dark(var(--tomato),#ff9a85);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}
+.c-tg svg{transition:transform .2s}.c-tg[aria-expanded=true] svg{transform:rotate(180deg)}
+.c-tgf{width:44px;height:44px;justify-content:center;padding:0;flex:none;margin:-4px -8px 0 0}
+.fila .c-row .c-foto{width:56px;height:56px;border-radius:10px}.fila .c-fn{display:none}
+.fila:not(.open) .c-sub,.fila:not(.open) .c-tag{display:none}
+.fila:not(.open){gap:0}
+.c-main .c-btn:not(.c-heart){padding:0 16px}
 </style>
 </head>
 <body>
@@ -768,11 +787,28 @@ const FCATS=[["entrada","Entrada"],["bano","Baño"],["salon","Salón"],["plato",
 const fcat=k=>(FCATS.find(c=>c[0]===k)||[,""])[1];
 const fotoUrl=f=>"/api/foto/"+encodeURIComponent(f.id);
 function fotosDe(id){const o={entrada:0,bano:1,salon:2,plato:3};return fotos.filter(f=>f.lugar===id).sort((a,b)=>(o[a.cat]-o[b.cat])||(b.creado-a.creado))}
+const abiertas=new Set();
+function tgBtn(p,fila){const o=abiertas.has(p.id),id=esc(p.id);return`<button type="button" class="c-tg${fila?" c-tgf":""}" data-tg="${id}" aria-expanded="${o}" aria-controls="mas-${id}"${fila?` aria-label="${o?"Ver menos":"Ver más"} de ${esc(p.n)}"`:""}>${fila?"":`<span>${o?"Ver menos":"Ver más"}</span>`}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}
+function pie(p,w,id,r,com){const M=st.cat==="mias",W=st.cat==="wish",pickC=st.pick?comunidades.find(c=>c.id===st.pick):null,pick=!!pickC;return`<div class="c-foot">
+    <div class="c-links">
+     ${W?"":tgBtn(p,false)}
+     <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
+     <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
+     ${W&&p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
+     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi lista Por visitar" data-tip="Sacar de mi lista Por visitar">${IC.trash}</button>`:""}
+     ${W&&puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
+    </div>
+    ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
+    <div class="c-main">
+     <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi lista Por visitar" title="${w?"En tu lista Por visitar":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
+     ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
+    </div>
+   </div>`}
 function fotoTarjeta(p){if(!fotosOn)return"";const fs=fotosDe(p.id);if(!fs.length)return"";const f=fs[0];
  return`<button class="c-foto" data-vf="${esc(f.id)}" aria-label="Ver ${fs.length>1?"las "+fs.length+" fotos":"la foto"} de ${esc(p.n)}"><img src="${fotoUrl(f)}" alt="" loading="lazy" decoding="async"><span class="c-fn">${fs.length} ${fs.length>1?"fotos":"foto"}</span></button>`}
 function filaDest(id){const{ks,precio}=destacadosDe(id);if(!ks.length&&!precio)return"";
  return`<div class="c-dest" aria-label="Lo que más destacan">${ks.map(k=>`<span class="dpill" title="${labd(k)}">${icd(k)}<span class="dt">${labd(k)}</span><span class="sr">${labd(k)}</span></span>`).join("")}${precio?`<span class="dpill dprecio" title="Precio ${precio} de 3"><span aria-hidden="true">${PRECIO[precio-1]}</span><span class="sr">Precio ${precio} de 3</span></span>`:""}</div>`}
-function ajustarDest(){document.querySelectorAll(".c-dest").forEach(r=>{r.classList.remove("solo-ico");if(r.scrollWidth>r.clientWidth+1)r.classList.add("solo-ico")})}
+function ajustarDest(){document.querySelectorAll(".c-dest").forEach(r=>{if(!r.offsetParent)return;r.classList.remove("solo-ico");if(r.scrollWidth>r.clientWidth+1)r.classList.add("solo-ico")})}
 addEventListener("resize",()=>requestAnimationFrame(ajustarDest));
 const ACCS=[["si","Accesible"],["parcial","Accesible con ayuda"],["no","No accesible"],["sin","Sin opiniones"]];
 let fotos=[],fotosOn=false,fotoCat="entrada",fotoNueva=null,fotoQuitar=false,fotoActual=null,vzLista=[],vzI=0,pickAdd=new Set(),editFb=null,lugares=[],feedbacks=[],admin=false,actual=null,notas={acc:0,servicio:0,comida:0},editId=null,listo=false,recoSlug=null,shP=null;
@@ -912,33 +948,32 @@ function render(){
  const ev=items.filter(p=>p.res.n).length;
  $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu lista Por visitar · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
-  <article class="card">
-   ${fotoTarjeta(p)}
-   <div class="c-top">
-    <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
-     <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
-     <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
-    ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
+  <article class="card ${W?"fila":"cmp"}${abiertas.has(p.id)?" open":""}">
+   <div class="c-row">
+    ${fotoTarjeta(p)}
+    <div class="c-info">
+     <div class="c-top">
+      <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
+       <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
+       <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
+      ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
+     </div>
+     <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+    </div>
+    ${W?tgBtn(p,true):""}
    </div>
-   <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+   <div class="c-mas" id="mas-${id}"${abiertas.has(p.id)?"":" hidden"}>
    ${filaDest(id)}
    <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
    ${r.n?`<div class="c-notas" aria-label="Puntajes de 1 a 5"><span>Accesibilidad <b>${f1(r.acc)}</b>/5</span><span>Servicio <b>${f1(r.servicio)}</b>/5</span><span>Comida <b>${f1(r.comida)}</b>/5</span></div>`:""}
-   <div class="c-foot">
-    <div class="c-links">
-     <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
-     <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
+   ${!W&&(p.ig||(!com&&comunidades.length&&!pick)||puedeEditar(p))?`<div class="c-links c-extra">
      ${p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
      ${!com&&comunidades.length&&!pick?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
-     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi lista Por visitar" data-tip="Sacar de mi lista Por visitar">${IC.trash}</button>`:""}
      ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
-    </div>
-    ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
-    <div class="c-main">
-     <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi lista Por visitar" title="${w?"En tu lista Por visitar":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
-     ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}">${r.n?"Cargar feedback":"Opiná primero"}</button>`}
-    </div>
+   </div>`:""}
+   ${W?pie(p,w,id,r,com):""}
    </div>
+   ${W?"":pie(p,w,id,r,com)}
   </article>`}).join(""):`<div class="empty">${CA&&!M&&!W?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Todavía no hay lugares en ${esc(CA.nombre)}</p><p>¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar un lugar nuevo</span></button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":W&&!nW?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Tu lista Por visitar está vacía</p><p>Tocá ♡ en cualquier lugar para guardarlo acá.</p>`:`<img class="empty-i" src="img/sin-resultados.svg" alt=""><p class="empty-t">No hay lugares con estos filtros</p><p>Probá sacar algún filtro o buscar otra cosa. Y si conocés uno que falta, sumalo.</p><div class="empty-a">${(st.q.trim()||st.zonas.size||st.tipos.size||st.acc.size||st.dieta.size)?`<button class="btn ghost" data-limpiar>Limpiar filtros</button>`:""}<button class="btn primary add-b" data-nuevo2><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar un lugar</span></button></div>`}</div>`;
 }
 
@@ -1198,7 +1233,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!
 
 function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba, buscá o usá Filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
  if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
-document.addEventListener("click",e=>{if(e.target.closest("[data-limpiar]")){st.q="";$("#q").value="";st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}if(e.target.closest("[data-nuevo2]")){$("#nuevo").click();return}
+document.addEventListener("click",e=>{const tg=e.target.closest("[data-tg]");if(tg){const id=tg.dataset.tg,o=!abiertas.has(id);o?abiertas.add(id):abiertas.delete(id);const art=tg.closest("article");art.classList.toggle("open",o);art.querySelector(".c-mas").hidden=!o;art.querySelectorAll("[data-tg]").forEach(b=>{b.setAttribute("aria-expanded",o);const sp=b.querySelector("span");if(sp)sp.textContent=o?"Ver menos":"Ver más";if(b.hasAttribute("aria-label"))b.setAttribute("aria-label",(o?"Ver menos":"Ver más")+b.getAttribute("aria-label").replace(/^Ver (más|menos)/,""))});ajustarDest();return}if(e.target.closest("[data-limpiar]")){st.q="";$("#q").value="";st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}if(e.target.closest("[data-nuevo2]")){$("#nuevo").click();return}
  const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
  if(e.target.closest("#hdrInfo")){LS.set("ft_intro_exp",false);render();scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});const b=$("#secIntro .sec-intro");if(b){b.setAttribute("tabindex","-1");b.focus({preventScroll:true})}return}
  if(e.target.closest("#filB")){render();$("#dlgFil").showModal();return}
