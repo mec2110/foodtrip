@@ -183,6 +183,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .c-links{display:flex;flex-wrap:wrap;align-items:center}
 .c-ico{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;border-radius:8px;cursor:pointer;color:light-dark(var(--tomato),#ff9a85);padding:0}.c-ico:hover{background:rgba(201,54,31,.1)}.c-ico svg{width:24px;height:24px}
 .c-ico:first-child{margin-left:-8px}
+.c-vis{vertical-align:middle;margin:-10px 0 -8px -4px!important;color:var(--soft)}.c-vis svg{width:26px;height:26px}.c-name .c-vis{font:inherit}
+.c-ico.c-vis[data-tip]:hover::after,.c-ico.c-vis[data-tip]:focus-visible::after{left:50%;transform:translateX(-50%)}
 .c-ico{position:relative}.c-ico.on{color:light-dark(#3f6a27,#a9d98f)}
 .c-ico[data-tip]:hover::after,.c-ico[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;font:600 12px/1.2 Inter,sans-serif;padding:6px 8px;border-radius:6px;white-space:nowrap;z-index:6;pointer-events:none}
 .c-ico:first-child[data-tip]:hover::after,.c-ico:first-child[data-tip]:focus-visible::after{left:0;transform:none}
@@ -914,7 +916,7 @@ function render(){
    ${fotoTarjeta(p)}
    <div class="c-top">
     <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
-     <h2 class="c-name">${esc(p.n)}</h2>
+     <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
      <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
     ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
    </div>
@@ -929,7 +931,6 @@ function render(){
      ${p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
      ${!com&&comunidades.length&&!pick?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
      ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi lista Por visitar" data-tip="Sacar de mi lista Por visitar">${IC.trash}</button>`:""}
-     ${W?`<button class="c-ico${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}
      ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
     </div>
     ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
