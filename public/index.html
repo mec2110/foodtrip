@@ -408,6 +408,24 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .dup-av p{margin:0 0 8px}
 .dup-acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #dlgDups .fb span{display:block;margin:2px 0}
+/* Comunidades (pantallas 6 y 7 del Figma) */
+.com-c2{background:var(--card);border-radius:18px;padding:18px 20px 20px;box-shadow:0 4px 16px rgba(20,41,74,.08);margin-bottom:12px}
+.com-h{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.com-t{min-width:0;flex:1}
+.com-t h3{display:flex;align-items:center;gap:4px;margin:0;font-size:18px}
+.com-nom{background:none;border:0;padding:0;font:700 18px/1.3 Inter,system-ui,sans-serif;color:light-dark(#a82a17,#ff9a85);text-align:left;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.com-nom:hover{text-decoration:underline}
+.com-t p{margin:2px 0 0;font-size:12px;color:var(--soft)}
+.com-a2{display:flex;gap:8px;flex:0 0 auto}
+.com-ib{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;border:1px solid light-dark(#c9361f,#ff9a85);background:var(--card);color:light-dark(#a82a17,#ff9a85);cursor:pointer;padding:0}
+.com-ib::before{content:"";position:absolute;inset:-7px}
+.com-ib svg{width:20px;height:20px}
+.com-ib.ojo{border:0;background:none;color:var(--ink);width:28px;height:28px;flex:0 0 auto}
+.com-ib:hover{background:light-dark(#fff1e8,#2a2433)}
+.com-ib[data-tip]:hover::after,.com-ib[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;font:600 12px/1.2 Inter,sans-serif;padding:5px 8px;border-radius:6px;white-space:nowrap;z-index:5;pointer-events:none}
+.com-a2 .com-ib:last-child[data-tip]:hover::after,.com-a2 .com-ib:last-child[data-tip]:focus-visible::after{left:auto;right:0;transform:none}
+.com-crear{display:flex;justify-content:flex-end;margin:20px 0 8px}
+.com-new{text-align:right;align-items:flex-end!important}.com-new .t{font-weight:600!important;font-size:17px!important}
 </style>
 </head>
 <body>
@@ -572,6 +590,8 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 </div></dialog>
 
 <dialog id="dlgDups" aria-labelledby="dupsT"><div class="dlg info"><h2 id="dupsT">Posibles lugares duplicados</h2><p class="note">Al unir, las opiniones y fotos del lugar que se borra pasan al que queda.</p><div id="dupsL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
+
+<dialog id="dlgSalir" aria-labelledby="salT"><div class="dlg"><h2 id="salT">¿Salir de la comunidad?</h2><p id="salTx"></p><p class="err" id="salErr" role="alert"></p><div class="acts"><button class="btn ghost" type="button" data-close autofocus>Cancelar</button><button class="btn primary" type="button" id="salOk">Salir</button></div></div></dialog>
 
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
@@ -1067,18 +1087,21 @@ function irTab(k){
  st.elegido=true;try{history.replaceState(null,"",k==="com"?"#comunidades":"#"+st.cat)}catch(_){}
  render();window.scrollTo(0,0)}
 function vistaCom(){
- const tarjetas=comunidades.map(c=>`<article class="com-c${c.id===com?" on":""}"><div><h3>${esc(c.nombre)}</h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}${c.id===com?" · <b>Estás viendo esta</b>":""}</p></div>
-  <div class="com-a"><button class="btn" data-com="${esc(c.id)}">Ver lugares</button><button class="btn ghost" data-comadd="${esc(c.id)}">+ Sumar lugar</button><button class="btn ghost" data-invc="${esc(c.id)}">Invitar</button><button class="btn ghost" data-salirc="${esc(c.id)}">Salir</button></div></article>`).join("");
- return `<h2 class="sr">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>
- ${com?`<button class="btn ghost" data-com="">Volver a MorFan (todos los lugares)</button>`:""}
- <div class="com-l">${tarjetas}</div>
- <section class="com-new"><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala y compartí el link por WhatsApp.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`}
+ const intro=`<h2 class="sr">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>`;
+ if(!comunidades.length)return intro+`<section class="com-new"><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala y compartí el link por WhatsApp.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
+ const tarjetas=comunidades.map(c=>{const n=esc(c.nombre);return`<article class="com-c2"><div class="com-h"><div class="com-t"><h3><button type="button" class="com-nom" data-com="${esc(c.id)}">${n}</button><button type="button" class="com-ib ojo" data-com="${esc(c.id)}" aria-label="Ver lugares de ${n}" data-tip="Ver lugares"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12C4.6 7.8 8 5.5 12 5.5S19.4 7.8 21.5 12C19.4 16.2 16 18.5 12 18.5S4.6 16.2 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}</p></div>
+  <div class="com-a2"><button type="button" class="com-ib" data-comadd="${esc(c.id)}" aria-label="Sumar un lugar a ${n}" data-tip="Sumar lugar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg></button><button type="button" class="com-ib" data-invc="${esc(c.id)}" aria-label="Invitar a ${n}" data-tip="Invitar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19.5C3.6 15.9 6.2 13.8 9.5 13.8C12.8 13.8 15.4 15.9 16 19.5"/><path d="M19 8.5V14M16.25 11.25H21.75"/></svg></button><button type="button" class="com-ib" data-salirc="${esc(c.id)}" aria-label="Salir de ${n}" data-tip="Salir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4H6.5C5.4 4 4.5 4.9 4.5 6V18C4.5 19.1 5.4 20 6.5 20H9.5"/><path d="M14.5 8L19 12L14.5 16M19 12H9.5"/></svg></button></div></div></article>`}).join("");
+ return intro+`<div class="com-l">${tarjetas}</div><div class="com-crear"><button type="button" class="btn primary" data-comnueva>Crear comunidad</button></div>`}
 function abrirInv(c){if(!c)return;const l=linkInv(c);$("#invT").textContent="Invitar a "+c.nombre;$("#invLink").value=l;$("#invMsg").textContent="";
  $("#invWa").href="https://wa.me/?text="+encodeURIComponent(`Sumate a mi comunidad "${c.nombre}" en MorFan para compartir lugares accesibles: ${l}`);$("#dlgInv").showModal()}
 async function copiarInv(){try{await navigator.clipboard.writeText($("#invLink").value);$("#invMsg").textContent="Link copiado."}catch(e){const i=$("#invLink");i.focus();i.select();$("#invMsg").textContent="El link quedó seleccionado: copialo con el teclado o manteniendo apretado."}}
-async function salirCom(btn,id){const c=comunidades.find(x=>x.id===id);if(!c)return;
- if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent=c.n<=1?"Sos la única persona: se borra la comunidad. ¿Seguro?":"¿Seguro? Tocá de nuevo para salir";return}
- try{await api("DELETE","comunidades/"+encodeURIComponent(c.id));if(com===c.id)cambiarCom(null);else cargar()}catch(e){btn.textContent=e.message}}
+let salirId=null,salirBtn=null;
+async function salirCom(btn,id){const c=comunidades.find(x=>x.id===id);if(!c)return;salirId=id;salirBtn=btn;
+ $("#salT").textContent=`¿Salir de ${c.nombre}?`;
+ $("#salTx").textContent=c.n<=1?"Sos la única persona en esta comunidad: al salir se borra junto con sus lugares y opiniones. No se puede deshacer.":"Vas a dejar de ver sus lugares. Las demás personas siguen en la comunidad. Para volver, alguien te tiene que invitar de nuevo.";
+ $("#salOk").textContent=c.n<=1?"Salir y borrar":"Salir";$("#salErr").textContent="";$("#dlgSalir").showModal()}
+document.addEventListener("click",async e=>{if(!e.target.closest("#salOk"))return;const id=salirId;if(!id)return;
+ try{await api("DELETE","comunidades/"+encodeURIComponent(id));$("#dlgSalir").close();toast("Listo, saliste de la comunidad.");if(com===id)cambiarCom(null);else cargar()}catch(er){$("#salErr").textContent=er.message}});
 async function revisarInvitacion(){
  let tok=null;try{const u=new URL(location.href);tok=u.searchParams.get("unirse");if(tok){u.searchParams.delete("unirse");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
  if(!tok)return;unirTok=tok;$("#unirErr").textContent="";$("#unirOk").hidden=false;
