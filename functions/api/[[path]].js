@@ -12,6 +12,7 @@
 //   GET    /api/invitacion/TOKEN  -> nombre de la comunidad antes de unirse
 //   POST   /api/unirse            -> unirse con el token de invitación
 //   DELETE /api/comunidades/:id   -> salir de la comunidad
+//   POST   /api/lugares/:id/unir  -> (administradora) unir un lugar duplicado con otro: pasa opiniones y fotos
 //   PUT    /api/fotos?feedback=ID&cat=entrada -> subir la foto de una opinión (cuerpo: la imagen ya achicada)
 //   GET    /api/foto/:id          -> ver una foto (guardada en R2, binding FOTOS)
 //   DELETE /api/fotos/:id         -> borrar foto (quien la subió o la administradora)
@@ -56,6 +57,25 @@ function igValido(v) {
   const s = txt(v, 200);
   return /^https?:\/\/[^\s]+$/i.test(s) ? s : "";
 }
+
+// ---------- Duplicados ----------
+const VACIAS = new Set("av avda avenida calle pje pasaje bv blvd boulevard al nro n no numero gral general dr de del la el los las y".split(" "));
+const norm = s => String(s || "").replace(/(\d)[.,](?=\d{3}\b)/g, "$1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const tokens = s => norm(s).split(" ").filter(t => t && !VACIAS.has(t));
+function mismaDireccion(a, b) {
+  const ta = tokens(a), tb = tokens(b);
+  if (!ta.length || !tb.length) return false;
+  const na = ta.filter(t => /^\d+$/.test(t)), nb = tb.filter(t => /^\d+$/.test(t));
+  const pa = ta.filter(t => !/^\d+$/.test(t)), pb = tb.filter(t => !/^\d+$/.test(t));
+  if (!na.length || !nb.length) return false;
+  return na.some(n => nb.includes(n)) && pa.some(w => w.length > 2 && pb.includes(w));
+}
+function mismoNombre(a, b) {
+  const G = new Set("parrilla pizzeria pizza cafe cafeteria bar resto restaurante restaurant heladeria helados bodegon cerveceria panaderia confiteria rotiseria casa".split(" "));
+  const x = tokens(a).filter(t => !G.has(t)).join(" "), y = tokens(b).filter(t => !G.has(t)).join(" ");
+  return !!x && !!y && (x === y || (x.length >= 5 && y.length >= 5 && (x.includes(y) || y.includes(x))));
+}
+const esDuplicado = (n, l) => mismaDireccion(n.direccion, l.direccion) || (mismoNombre(n.nombre, l.nombre) && norm(n.zona) === norm(l.zona));
 
 function lugarDesdeBody(b) {
   const nombre = txt(b.nombre, 60);
@@ -188,15 +208,36 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     // ---------- Lugares ----------
     if (recurso === "lugares") {
-      if (metodo === "POST") {
+      if (metodo === "POST" && !id) {
         const v = lugarDesdeBody(body);
         if (v.err) return error(v.err);
         const com = body.comunidad ? txt(body.comunidad, 60) : null;
         if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
+        if (!body.forzar) {
+          const r = await db.prepare(`SELECT id,nombre,zona,direccion FROM lugares WHERE ${com ? "comunidad=?" : "comunidad IS NULL"}`).bind(...(com ? [com] : [])).all();
+          const dup = r.results.find(l => esDuplicado(v, l));
+          if (dup) return json({ error: `Parece que «${dup.nombre}» ya está cargado${dup.direccion ? " en " + dup.direccion : ""}.`, duplicado: dup }, 409);
+        }
         const nid = nuevoId("u");
         await db.prepare("INSERT INTO lugares (id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,comunidad) VALUES (?,?,?,?,?,?,?,?,0,?,?)")
           .bind(nid, v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, yo, Date.now(), com).run();
         return json({ ok: true, id: nid }, 201);
+      }
+      if (metodo === "POST" && id && path[2] === "unir") {
+        if (!admin) return error("Solo la administradora puede unir lugares.", 403);
+        const destino = txt(body.destino, 60);
+        if (!destino || destino === id) return error("Elegí con qué lugar unirlo.");
+        const a = await db.prepare("SELECT id,cats FROM lugares WHERE id=?").bind(id).first();
+        const b = await db.prepare("SELECT id,cats FROM lugares WHERE id=?").bind(destino).first();
+        if (!a || !b) return error("Alguno de los lugares ya no existe.", 404);
+        const cats = JSON.stringify([...new Set([...JSON.parse(a.cats || "[]"), ...JSON.parse(b.cats || "[]")])]);
+        await db.batch([
+          db.prepare("UPDATE feedback SET lugar=? WHERE lugar=?").bind(destino, id),
+          db.prepare("UPDATE fotos SET lugar=? WHERE lugar=?").bind(destino, id),
+          db.prepare("UPDATE lugares SET cats=? WHERE id=?").bind(cats, destino),
+          db.prepare("DELETE FROM lugares WHERE id=?").bind(id),
+        ]);
+        return json({ ok: true });
       }
       if ((metodo === "PUT" || metodo === "DELETE") && id) {
         const actual = await db.prepare("SELECT l.autor,l.base,l.comunidad,c.autor AS creador FROM lugares l LEFT JOIN comunidades c ON c.id=l.comunidad WHERE l.id=?").bind(id).first();
