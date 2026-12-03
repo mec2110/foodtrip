@@ -448,8 +448,7 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .card{padding:16px;gap:10px}
 .c-row{display:flex;gap:12px;align-items:flex-start}
 .c-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:8px}
-.c-row .c-foto{width:84px;height:84px;flex:none;margin:0;aspect-ratio:auto;border-radius:12px}
-.c-row .c-fn{right:4px;bottom:4px;font-size:11px;padding:2px 6px}
+.card>.c-foto{width:calc(100% + 32px);margin:-16px -16px 0}.card:not(.open)>.c-foto{display:none}
 .cmp .c-name,.fila .c-name{font-size:18px;margin:2px 0}
 .cmp .c-score:not(.c-new),.fila .c-score:not(.c-new){font-size:17px}
 .cmp .c-foot .c-links .c-ico{width:40px}.cmp .c-foot{gap:4px 6px}.cmp .c-main{gap:6px}
@@ -458,7 +457,6 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .c-tg{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 6px 0 0;border:0;background:none;color:light-dark(var(--tomato),#ff9a85);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;border-radius:8px}
 .c-tg svg{transition:transform .2s}.c-tg[aria-expanded=true] svg{transform:rotate(180deg)}
 .c-tgf{width:44px;height:44px;justify-content:center;padding:0;flex:none;margin:-4px -8px 0 0}
-.fila .c-row .c-foto{width:56px;height:56px;border-radius:10px}.fila .c-fn{display:none}
 .fila:not(.open) .c-sub,.fila:not(.open) .c-tag{display:none}
 .fila:not(.open){gap:0}
 .c-main .c-btn:not(.c-heart){padding:0 16px}
@@ -949,8 +947,8 @@ function render(){
  $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu lista Por visitar · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
   <article class="card ${W?"fila":"cmp"}${abiertas.has(p.id)?" open":""}">
+   ${fotoTarjeta(p)}
    <div class="c-row">
-    ${fotoTarjeta(p)}
     <div class="c-info">
      <div class="c-top">
       <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
