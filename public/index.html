@@ -45,7 +45,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .tab[aria-selected=true]{background:#fff;color:var(--deep)}
 [hidden]{display:none!important}
 .wel{text-align:center;padding:4px 0 10px}
-.hdr.full{min-height:100dvh;display:flex;flex-direction:column;border-radius:0;background:url(img/ondas-claras.svg) 0 0/240px 240px,linear-gradient(142deg,#1a2743 18%,#c12f1d 63%,#eac5ac 86%)}
+.hdr.full{min-height:100dvh;display:flex;flex-direction:column;border-radius:0;background:url(img/ondas-claras.svg) 0 0/240px 240px,linear-gradient(180deg,#1a2743 4%,#c12f1d 60%,#eac5ac 81%)}
 .hdr.full .hdr-top{display:none}
 .wel-logo{margin:0 0 6px;font:700 43px/1 Inter,system-ui,sans-serif;color:#fecf77}.wel-logo .trip{font:400 45px/1 Inter,sans-serif;color:#b9d2f2;margin-left:2px}.hdr.full .hdr-in{flex:1;display:flex;flex-direction:column;width:100%}.hdr.full .wel{flex:1;display:flex;flex-direction:column;justify-content:center;padding-bottom:8vh}
 .wel-q{font:600 31px/1.25 Inter,system-ui,sans-serif;margin:28px 0 52px;color:#fff}.wel-q span{color:#b9d2f2}
@@ -460,6 +460,16 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .fila:not(.open) .c-sub,.fila:not(.open) .c-tag{display:none}
 .fila:not(.open){gap:0}
 .c-main .c-btn:not(.c-heart){padding:0 16px}
+
+/* Inicio: ajustes del Figma (dic 2026) */
+.wel-info{font-size:12px!important;margin:0 auto 22px!important}
+.wel-tag{font-size:12px!important;max-width:230px!important;line-height:1.35!important;margin-top:6px!important}
+.wel-s .sbox input::placeholder{font-size:12px}
+.wel-q{font-size:20px!important}
+.wel-g{row-gap:30px!important}
+.wel-s{margin-top:32px!important}
+.hdr.full .wel-cafe{margin:64px auto 0!important}
+@media(min-width:900px){.wel-q{font-size:24px!important}.wel-info{font-size:13px!important}}
 </style>
 </head>
 <body>
@@ -473,9 +483,9 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
+   <button type="button" class="wel-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
    <p class="wel-logo"><img src="img/morfan.svg" alt="MorFan"></p>
    <p class="wel-tag">Lugares para comer, con opiniones reales sobre accesibilidad</p>
-   <button type="button" class="wel-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
    <p class="wel-com" id="welCom" hidden></p>
    <form class="wel-s" id="welS" role="search"><label class="sbox"><span class="sr">Buscar en todos los lugares</span><input id="wq" type="search" placeholder="Buscá un lugar: pizzería, bodegón…" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></form>
    <h2 class="wel-q">¿Qué lugar buscás para <span>comer hoy</span>?</h2>
