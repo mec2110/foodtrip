@@ -15,14 +15,14 @@
 :root{color-scheme:light dark;
 /* Paleta "Tomate y azul noche": tomate #c9361f (acciones) · azul #5b8fd1 / tinte #e3ecf8 / texto #1d3f6e · azul noche #14284a (contraste) · crema #fff6ec → #e8eef7. Base Figma: Black Coffee #1e181a · Capuccino #c17b40 · Pastas #fecf77 · Pistaccio #8dc56e · Strawberry #f82434 · Neutro #dbbfa7 · Fresh fruit #ff9a40 */
 --coffee:#1e181a;--deep:#14284a;--blue:#5b8fd1;--tomato:#c9361f;--tomatoD:#a82a17;--amber:#ffb800;--capu:#c17b40;--pastas:#fecf77;--pista:#8dc56e;--straw:#f82434;--neutro:#dbbfa7;--fruit:#ff9a40;
---bg:light-dark(#fff6ec,#0f1a30);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#1a2742);--ink:light-dark(#1e181a,#f6ece3);
+--bg:light-dark(#fffbf7,#0f1a30);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#1a2742);--ink:light-dark(#1e181a,#f6ece3);
 --soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#33456b);
 --clay:var(--tomato);--clayD:var(--tomatoD);--clayT:light-dark(#a12a17,#ff9a85);--focus:light-dark(#a3121d,#fecf77);--focusOnDark:#fecf77;--sage:var(--pista);
 --mus:var(--fruit);--ok:var(--pista);--mid:var(--fruit);--no:var(--straw);--noT:light-dark(#c4101f,#ff6b74);
 --cardF:light-dark(#ffffff,#1a2742);--capuBtn:var(--pri);--pri:#a82a17;--priH:#861f0f;--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,light-dark(#fde9d4,#14284a) 100%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,light-dark(#fff4ea,#14284a) 100%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -109,7 +109,7 @@ button,input,select,textarea{font:inherit;color:inherit}
  .tab[aria-current=true]{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));color:light-dark(#8c1f10,#ffc9c2);box-shadow:0 1px 4px light-dark(rgba(20,41,74,.1),transparent)}.tab[aria-current=true] svg{stroke-width:2.3}
  @media(prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
  .tab b{right:calc(50% - 22px)}
- body.con-tabs{padding-bottom:100px}
+ body.con-tabs{padding-bottom:0}body.con-tabs #pie{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 }
 
 
@@ -476,7 +476,7 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .wel-b.con-ilu .icm{display:none}
 .wel-b.con-ilu .ilu{position:absolute!important;transform:none!important;height:auto!important;object-fit:fill!important}
 .wel-b.con-ilu>span{position:absolute;left:0;right:0;top:67.2%;height:31.9%;display:flex;align-items:center;justify-content:center;white-space:nowrap!important;font:600 clamp(12.5px,11.35cqw,16px)/1.2 Inter,system-ui,sans-serif!important;color:#fff;text-shadow:none!important}.wel-b.con-ilu{text-shadow:none!important}
-.wel-b[data-cat=heladeria] .ilu{left:24.8%!important;top:-18.5%!important;width:54%!important;transform:rotate(-15.9deg)!important}
+.wel-b[data-cat=heladeria] .ilu{left:18.3%!important;top:-23%!important;width:67%!important;transform:rotate(-15.9deg)!important}
 .wel-b[data-cat=desayuno] .ilu{left:13.5%!important;top:-10%!important;width:73.1%!important}
 .wel-b[data-cat=brunch] .ilu{left:24.3%!important;top:-2%!important;width:52.1%!important}
 .wel-b[data-cat=almuerzo] .ilu{left:19.4%!important;top:-.6%!important;width:61.9%!important}
@@ -491,6 +491,15 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .fil-sep{margin:22px 0 -4px;padding-top:16px;border-top:1px solid var(--line);font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .fil select{appearance:none;-webkit-appearance:none;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b5547' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}
 #dlgFil.en-wish .fil-sep{display:none}
+
+/* Dic 2026: tamaños y ajustes */
+.btn,.c-btn,.c-pick,.fil-b,.add-b,.com-crear,.com-new{font-size:14px!important}
+.fil h3,.fil h3 label{font-size:12px!important}.fil .dd-hint,.fil .dd-hint .lnk{font-size:12px!important}.fil select{font-size:12px!important;min-height:40px!important}
+.meta{font-size:12px!important}
+.c-edit{width:44px;padding:0!important;display:inline-grid;place-items:center}.c-edit svg{width:20px;height:20px}
+.tab b{background:var(--tomatoD)!important;color:#fff!important}
+html{background:var(--deep)}
+body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:auto}
 </style>
 </head>
 <body>
@@ -652,7 +661,7 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
  <section class="fil-g"><h3>Accesibilidad</h3><div role="group" aria-label="Accesibilidad" id="accs" class="chips"></div></section>
  <section class="fil-g"><h3>Apto para</h3><div class="chips dieta" role="group" aria-label="Apto para"><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div></section>
  <section class="fil-g"><h3><label for="orden">Ordenar por</label></h3><select id="orden"><option value="acc">accesibilidad</option><option value="servicio">servicio</option><option value="comida">comida</option><option value="gral">puntaje general</option><option value="az">de la A a la Z</option></select></section>
- <div class="acts"><button type="button" class="btn ghost" id="filLimpiar">Limpiar filtros</button><button type="button" class="btn primary" data-close id="filVer">Ver lugares</button></div>
+ <div class="acts"><button type="button" class="btn ghost" id="filLimpiar">Limpiar filtros</button><button type="button" class="btn primary" data-close id="filVer">Aplicar</button></div>
 </div></dialog>
 
 <dialog id="dlgDups" aria-labelledby="dupsT"><div class="dlg info"><h2 id="dupsT">Posibles lugares duplicados</h2><p class="note">Al unir, las opiniones y fotos del lugar que se borra pasan al que queda.</p><div id="dupsL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
@@ -831,7 +840,7 @@ function pie(p,w,id,r,com){const M=st.cat==="mias",W=st.cat==="wish",pickC=st.pi
     ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
     <div class="c-main">
      <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi lista Por visitar" title="${w?"En tu lista Por visitar":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
-     ${M?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}">Editar mi opinión</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
+     ${M?`<button class="c-btn c-edit" data-edfb="${esc(mia(p.id).id)}" aria-label="Editar mi opinión sobre ${esc(p.n)}" data-tip="Editar mi opinión">${IC.edit}</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
     </div>
    </div>`}
 function fotoTarjeta(p){if(!fotosOn)return"";const fs=fotosDe(p.id);if(!fs.length)return"";const f=fs[0];
