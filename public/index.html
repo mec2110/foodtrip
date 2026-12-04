@@ -501,6 +501,15 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .tab b{background:var(--tomatoD)!important;color:#fff!important}
 html{background:var(--deep)}
 body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:auto}
+
+/* Sumar a una comunidad: chips + cerrar */
+.dlg-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dlg-h h2{margin:0}
+.dlg-x{flex:none;width:40px;height:40px;margin:-6px -8px 0 0;border:0;border-radius:999px;background:transparent;color:var(--ink);font:400 28px/1 Inter,system-ui,sans-serif;cursor:pointer}.dlg-x:hover{background:var(--line)}
+@media(max-width:760px){.dlg-x:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.cp-l{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:5px!important;margin:4px 0 2px}.cp-l .chip{font-size:12px;min-height:32px;padding:0 12px}
+.cp-l .chip[aria-pressed=true]{background:var(--tomatoD);border-color:var(--tomatoD);color:#fff}
+.cp-new{margin-top:6px;align-self:flex-start}
+#dlgCp .dlg{display:flex;flex-direction:column;gap:10px}#dlgCp .note{margin:0}#dlgCp #cpMsg:empty{display:none}
 </style>
 </head>
 <body>
@@ -740,13 +749,13 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:
  </div>
 </dialog>
 
-<dialog id="dlgCp">
+<dialog id="dlgCp" aria-labelledby="cpT">
  <div class="dlg f">
-  <h2>Sumar a una comunidad</h2>
+  <div class="dlg-h"><h2 id="cpT">Sumar a una comunidad</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div>
   <p class="note" id="cpN"></p>
-  <div class="cp-l" id="cpL"></div>
+  <div class="chips cp-l" id="cpL" role="group" aria-label="Tus comunidades"></div>
   <p class="note" id="cpMsg" role="status"></p>
-  <div class="acts"><button class="btn ghost" type="button" data-close>Listo</button></div>
+  <button type="button" class="btn ghost cp-new" id="cpNueva"><span aria-hidden="true">+</span> Crear una comunidad nueva</button>
  </div>
 </dialog>
 
@@ -1204,15 +1213,19 @@ async function revisarInvitacion(){
 async function unirme(){if(!unirTok)return;$("#unirErr").textContent="Uniéndote…";
  try{const d=await api("POST","unirse",{token:unirTok});unirTok=null;$("#dlgUnir").close();st.elegido=false;cambiarCom(d.id)}catch(e){$("#unirErr").textContent=e.message}}
 function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").textContent=`Copiá ${cpP.n} a una de tus comunidades. Las opiniones de MorFan no se copian: en la comunidad empieza sin opiniones.`;$("#cpMsg").textContent="";
- $("#cpL").innerHTML=comunidades.map(c=>`<button class="btn ghost" data-cpto="${esc(c.id)}">${esc(c.nombre)}</button>`).join("");$("#dlgCp").showModal()}
+ $("#cpL").innerHTML=comunidades.map(c=>`<button type="button" class="chip" data-cpto="${esc(c.id)}" aria-pressed="false">${esc(c.nombre)}</button>`).join("");$("#cpL").hidden=!comunidades.length;if(!$("#dlgCp").open)$("#dlgCp").showModal()}
+let cpVolver=false;
+$("#cpNueva").addEventListener("click",()=>{cpVolver=true;$("#dlgCp").close();$("#formCom").reset();$("#comErr").textContent="";$("#dlgCom").showModal()});
+$("#dlgCom").addEventListener("close",()=>{if(cpVolver&&!$("#dlgCp").open){setTimeout(()=>{if(cpVolver){cpVolver=false;if(cpP)abrirCp(cpP.id)}},0)}});
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d&&d.id==="dlgCp")d.close()}));
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
  try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id});pickAdd.add(p.id);render()}
  catch(e){btn.disabled=false;btn.textContent=e.message}}
 async function copiarA(btn){const c=comunidades.find(x=>x.id===btn.dataset.cpto);if(!c||!cpP)return;btn.disabled=true;$("#cpMsg").textContent="Sumando…";
- try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`}
+ try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`;btn.setAttribute("aria-pressed","true");btn.textContent="✓ "+c.nombre}
  catch(e){btn.disabled=false;$("#cpMsg").textContent=e.message}}
 $("#formCom").addEventListener("submit",async e=>{e.preventDefault();const n=e.target.nombre.value.trim();if(!n)return;$("#comErr").textContent="Creando…";
- try{const d=await api("POST","comunidades",{nombre:n});$("#dlgCom").close();com=d.id;LS.set("ft_com",d.id);listo=false;await cargar();abrirInv(comAct())}catch(err){$("#comErr").textContent=err.message}});
+ try{const d=await api("POST","comunidades",{nombre:n});if(cpVolver&&cpP){const pid=cpP.id;cpVolver=false;$("#dlgCom").close();listo=false;await cargar();abrirCp(pid);const b=document.querySelector(`#cpL [data-cpto="${d.id}"]`);if(b)copiarA(b);return}$("#dlgCom").close();com=d.id;LS.set("ft_com",d.id);listo=false;await cargar();abrirInv(comAct())}catch(err){$("#comErr").textContent=err.message}});
 
 function setWish(id,obj){if(obj)wish[id]=obj;else delete wish[id];LS.set("ft_wish",wish);render()}
 
