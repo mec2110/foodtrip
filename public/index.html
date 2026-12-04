@@ -513,6 +513,8 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:
 
 /* Buscadores en 12 px */
 .sbox input,input[type=search]{font-size:12px!important}
+
+.fb-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fb-top .c-acc{cursor:default}
 </style>
 </head>
 <body>
@@ -609,11 +611,11 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:
   <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
   <div class="sug-box"><label>¿Y la app? <span class="note">Opcional. Lo lee solo quien hace MorFan, no se publica.</span><textarea name="sugerencia" rows="2" maxlength="1000" placeholder="Algo que mejorarías o que te gustaría que tenga MorFan…"></textarea></label></div>
   <p class="note" id="fbErr" role="alert"></p>
-  <div class="acts"><button class="btn" value="ok">Guardar feedback</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
+  <div class="acts"><button class="btn" value="ok">Guardar opinión</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
  </form>
 </dialog>
 
-<dialog id="dlgVer"><div class="dlg"><h2 id="verT"></h2><div id="verL"></div><div class="acts"><button class="btn ghost" data-close>Cerrar</button></div></div></dialog>
+<dialog id="dlgVer" aria-labelledby="verT"><div class="dlg"><div class="dlg-h"><h2 id="verT"></h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="verL"></div></div></dialog>
 
 <dialog id="dlgInfo" aria-labelledby="infoT"><div class="dlg info">
  <img src="img/iso-app.svg" alt="" width="56" height="56">
@@ -856,6 +858,7 @@ function pie(p,w,id,r,com){const M=st.cat==="mias",W=st.cat==="wish",pickC=st.pi
      ${M?`<button class="c-btn c-edit" data-edfb="${esc(mia(p.id).id)}" aria-label="Editar mi opinión sobre ${esc(p.n)}" data-tip="Editar mi opinión">${IC.edit}</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
     </div>
    </div>`}
+function fechaL(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return esc(d||"");return `${+m[3]} de ${["ene.","feb.","mar.","abr.","may.","jun.","jul.","ago.","sept.","oct.","nov.","dic."][+m[2]-1]} de ${m[1]}`}
 function fotoTarjeta(p){if(!fotosOn)return"";const fs=fotosDe(p.id);if(!fs.length)return"";const f=fs[0];
  return`<button class="c-foto" data-vf="${esc(f.id)}" aria-label="Ver ${fs.length>1?"las "+fs.length+" fotos":"la foto"} de ${esc(p.n)}"><img src="${fotoUrl(f)}" alt="" loading="lazy" decoding="async"><span class="c-fn">${fs.length} ${fs.length>1?"fotos":"foto"}</span></button>`}
 function filaDest(id){const{ks,precio}=destacadosDe(id);if(!ks.length&&!precio)return"";
@@ -1065,9 +1068,9 @@ function verOps(id){
  const fs=feedbacks.filter(f=>f.lugar===id).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""));
  $("#verT").textContent=p.n;
  const gal=fotosOn?fotosDe(id):[];
- $("#verL").innerHTML=(gal.length?`<div class="gal" aria-label="Fotos de la comunidad">${gal.map(g=>`<button class="gal-i" data-vf="${esc(g.id)}" aria-label="Ver foto de ${fcat(g.cat).toLowerCase()}"><img src="${fotoUrl(g)}" alt="" loading="lazy"><span>${fcat(g.cat)}</span></button>`).join("")}</div>`:"")+fs.map(f=>{const ph=fotosOn&&fotos.find(x=>x.feedback===f.id);return`<div class="fb"><b>${{si:"Accesible",parcial:"Con ayuda",no:"No accesible"}[f.apto]||""}</b>
+ $("#verL").innerHTML=(gal.length?`<div class="gal" aria-label="Fotos de la comunidad">${gal.map(g=>`<button class="gal-i" data-vf="${esc(g.id)}" aria-label="Ver foto de ${fcat(g.cat).toLowerCase()}"><img src="${fotoUrl(g)}" alt="" loading="lazy"><span>${fcat(g.cat)}</span></button>`).join("")}</div>`:"")+fs.map(f=>{const ph=fotosOn&&fotos.find(x=>x.feedback===f.id);return`<div class="fb"><div class="fb-top">${f.apto?`<span class="c-acc ${{si:"si",parcial:"parcial",no:"no"}[f.apto]}">${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[f.apto]}</span>`:""}${f.fecha?`<span class="note">Visitó el ${fechaL(f.fecha)}</span>`:""}</div>
   <span>Accesibilidad ${f.acc?f.acc+"/5":"—"} · Servicio ${f.servicio?f.servicio+"/5":"—"} · Comida ${f.comida?f.comida+"/5":"—"}</span>
-  <span class="note">${esc(f.fecha||"")}${f.firma?" · "+esc(f.firma):""}</span>
+  ${f.firma?`<span class="note">Firmado por ${esc(f.firma)}</span>`:""}
   ${f.checks&&Object.keys(f.checks).length?`<span>${CHECKS.filter(c=>f.checks[c[0]]).map(c=>`${c[1]}: ${f.checks[c[0]]==="si"?"sí":"no"}`).map(esc).join(" · ")}</span>`:""}
   ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
   ${f.comentario?`<span>${esc(f.comentario)}</span>`:""}
@@ -1220,7 +1223,7 @@ function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").tex
 let cpVolver=false;
 $("#cpNueva").addEventListener("click",()=>{cpVolver=true;$("#dlgCp").close();$("#formCom").reset();$("#comErr").textContent="";$("#dlgCom").showModal()});
 $("#dlgCom").addEventListener("close",()=>{if(cpVolver&&!$("#dlgCp").open){setTimeout(()=>{if(cpVolver){cpVolver=false;if(cpP)abrirCp(cpP.id)}},0)}});
-document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d&&d.id==="dlgCp")d.close()}));
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d&&(d.id==="dlgCp"||d.id==="dlgVer"))d.close()}));
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
  try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id});pickAdd.add(p.id);render()}
  catch(e){btn.disabled=false;btn.textContent=e.message}}
