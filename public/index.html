@@ -484,6 +484,13 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .wel-b[data-cat=cena] .ilu{left:10.6%!important;top:-18.4%!important;width:79.4%!important}
 .hdr.full .wel-cafe{margin:77px auto 0!important}
 @media(min-width:900px){.wel-g{grid-template-columns:repeat(6,141px)!important;justify-content:center;max-width:none!important;column-gap:14px!important}.wel-b.con-ilu{border-radius:18px!important}}
+
+/* Filtros: chips en 12 px con 5 px entre sí; select con flecha con aire */
+.fil .chips,.activos{display:flex!important;flex-wrap:wrap;gap:5px!important}
+.fil .chip,.fil .dieta .chip,.activos .chip{font-size:12px!important;min-height:32px!important;padding:0 12px!important}
+.fil-sep{margin:22px 0 -4px;padding-top:16px;border-top:1px solid var(--line);font:600 12px/1.2 Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
+.fil select{appearance:none;-webkit-appearance:none;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b5547' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:16px 16px}
+#dlgFil.en-wish .fil-sep{display:none}
 </style>
 </head>
 <body>
@@ -639,10 +646,11 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 
 <dialog id="dlgFil" aria-labelledby="filT"><div class="dlg f fil">
  <h2 id="filT">Filtros</h2>
+ <section class="fil-g fil-zt"><h3>Tipo de lugar</h3><div role="group" aria-label="Tipo de lugar" id="tipos" class="chips"></div><p class="dd-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p></section>
+ <section class="fil-g fil-zt"><h3>Zona</h3><div role="group" aria-label="Zona" id="zonas" class="chips"></div><p class="dd-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p></section>
+ <p class="fil-sep">Otros filtros</p>
  <section class="fil-g"><h3>Accesibilidad</h3><div role="group" aria-label="Accesibilidad" id="accs" class="chips"></div></section>
  <section class="fil-g"><h3>Apto para</h3><div class="chips dieta" role="group" aria-label="Apto para"><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div></section>
- <section class="fil-g fil-zt"><h3>Zona</h3><div role="group" aria-label="Zona" id="zonas" class="chips"></div><p class="dd-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p></section>
- <section class="fil-g fil-zt"><h3>Tipo de lugar</h3><div role="group" aria-label="Tipo de lugar" id="tipos" class="chips"></div><p class="dd-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p></section>
  <section class="fil-g"><h3><label for="orden">Ordenar por</label></h3><select id="orden"><option value="acc">accesibilidad</option><option value="servicio">servicio</option><option value="comida">comida</option><option value="gral">puntaje general</option><option value="az">de la A a la Z</option></select></section>
  <div class="acts"><button type="button" class="btn ghost" id="filLimpiar">Limpiar filtros</button><button type="button" class="btn primary" data-close id="filVer">Ver lugares</button></div>
 </div></dialog>
