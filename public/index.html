@@ -461,15 +461,29 @@ input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,sele
 .fila:not(.open){gap:0}
 .c-main .c-btn:not(.c-heart){padding:0 16px}
 
-/* Inicio: ajustes del Figma (dic 2026) */
-.wel-info{font-size:12px!important;margin:0 auto 22px!important}
-.wel-tag{font-size:12px!important;max-width:230px!important;line-height:1.35!important;margin-top:6px!important}
-.wel-s .sbox input::placeholder{font-size:12px}
-.wel-q{font-size:20px!important}
-.wel-g{row-gap:30px!important}
-.wel-s{margin-top:32px!important}
-.hdr.full .wel-cafe{margin:64px auto 0!important}
-@media(min-width:900px){.wel-q{font-size:24px!important}.wel-info{font-size:13px!important}}
+/* Inicio: réplica del Figma "MorFan · Inicio (como en la app)" */
+.hdr.full .wel{justify-content:flex-start!important;padding:14px 0 40px!important}
+.wel-info{display:inline-block!important;margin:0 auto!important;padding:2px 4px!important;min-height:0!important;font:500 12px/1.25 Inter,system-ui,sans-serif!important;color:#fde6cf!important;text-decoration:underline!important;text-underline-offset:2px}
+.wel-logo{margin:71px 0 0!important}.wel-logo img{width:258px!important;max-width:70vw!important}
+.wel-tag{margin:6px auto 0!important;max-width:212px!important;font:400 12px/1.25 Inter,system-ui,sans-serif!important;color:#fecf77!important}
+.wel-s{margin:39px auto 0!important;max-width:451px!important}
+.wel-s .sbox{min-height:55px!important;border-radius:28px!important;border:1.6px solid rgba(255,255,255,.6)!important;background:rgba(255,255,255,.12)!important;padding:0 20px 0 22px!important}
+.wel-s .sbox input{font-size:16px}.wel-s .sbox input::placeholder{font-size:12px;color:#fff;opacity:1}
+.wel-s .sbox svg{width:25px;height:25px}
+.wel-q{margin:37px 0 0!important;font:600 20px/1.28 Inter,system-ui,sans-serif!important;color:#fff}.wel-q span{color:#b9d2f2}
+.wel-g{margin:37px auto 0!important;max-width:451px!important;column-gap:clamp(10px,3.1vw,14px)!important;row-gap:clamp(22px,6.4vw,29px)!important}
+.wel-b.con-ilu{container-type:inline-size;position:relative;aspect-ratio:141/116;min-height:0!important;padding:0!important;display:block!important;border-radius:16px!important;background:rgba(255,255,255,.12)!important;border:1.5px solid rgba(255,255,255,.42)!important;box-shadow:0 8px 24px rgba(10,14,30,.22),inset 0 1px 0 rgba(255,255,255,.35)!important;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.wel-b.con-ilu .icm{display:none}
+.wel-b.con-ilu .ilu{position:absolute!important;transform:none!important;height:auto!important;object-fit:fill!important}
+.wel-b.con-ilu>span{position:absolute;left:0;right:0;top:67.2%;height:31.9%;display:flex;align-items:center;justify-content:center;white-space:nowrap!important;font:600 clamp(12.5px,11.35cqw,16px)/1.2 Inter,system-ui,sans-serif!important;color:#fff;text-shadow:none!important}.wel-b.con-ilu{text-shadow:none!important}
+.wel-b[data-cat=heladeria] .ilu{left:15.2%!important;top:-16.2%!important;width:73%!important;transform:rotate(-15.9deg)!important}
+.wel-b[data-cat=desayuno] .ilu{left:9.2%!important;top:-8.6%!important;width:81.6%!important}
+.wel-b[data-cat=brunch] .ilu{left:21.3%!important;top:-.9%!important;width:58.2%!important}
+.wel-b[data-cat=almuerzo] .ilu{left:17.7%!important;top:.9%!important;width:65.2%!important}
+.wel-b[data-cat=merienda] .ilu{left:8.5%!important;top:3.5%!important;width:83.7%!important}
+.wel-b[data-cat=cena] .ilu{left:10.6%!important;top:-16.4%!important;width:79.4%!important}
+.hdr.full .wel-cafe{margin:77px auto 0!important}
+@media(min-width:900px){.wel-g{grid-template-columns:repeat(6,141px)!important;justify-content:center;max-width:none!important;column-gap:14px!important}.wel-b.con-ilu{border-radius:18px!important}}
 </style>
 </head>
 <body>
