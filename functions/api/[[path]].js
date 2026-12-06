@@ -17,6 +17,8 @@
 //   GET    /api/foto/:id          -> ver una foto (guardada en R2, binding FOTOS)
 //   DELETE /api/fotos/:id         -> borrar foto (quien la subió o la administradora)
 //   POST   /api/fotos/:id/denuncia -> denunciar una foto (con 3 denuncias se oculta)
+//   POST   /api/feedback/:id/denuncia -> denunciar una opinión (con 3 denuncias se oculta y te avisa por mail)
+//   POST   /api/feedback/:id/restaurar -> (administradora) volver a mostrar una opinión denunciada
 //   POST   /api/sugerencias       -> comentario sobre la app (solo lo lee la administradora)
 //   GET    /api/sugerencias       -> listar comentarios (solo administradora)
 //   DELETE /api/sugerencias/:id   -> borrar un comentario (solo administradora)
@@ -103,6 +105,9 @@ async function migrar(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS fotos (id TEXT PRIMARY KEY, lugar TEXT NOT NULL, feedback TEXT NOT NULL, cat TEXT NOT NULL, autor TEXT, creado INTEGER, denuncias INTEGER DEFAULT 0, oculta INTEGER DEFAULT 0)").run();
   await db.prepare("CREATE INDEX IF NOT EXISTS fotos_lugar ON fotos(lugar)").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_foto (foto TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (foto, autor))").run();
+  try { await db.prepare("ALTER TABLE feedback ADD COLUMN oculta INTEGER DEFAULT 0").run(); } catch (e) { /* ya existe */ }
+  try { await db.prepare("ALTER TABLE feedback ADD COLUMN denuncias INTEGER DEFAULT 0").run(); } catch (e) { /* ya existe */ }
+  await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_feedback (feedback TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (feedback, autor))").run();
   await db.prepare("CREATE TABLE IF NOT EXISTS sugerencias (id TEXT PRIMARY KEY, texto TEXT NOT NULL, autor TEXT, creado INTEGER)").run();
   // Una sola vez: antes "vegano" significaba "veganas o vegetarianas"; se pasa a "vegetariano" (lo seguro para ambos casos)
   await db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)").run();
@@ -140,7 +145,7 @@ const esMiembro = async (db, com, yo) =>
 
 // Aviso por mail a la administradora (opcional): necesita los secretos RESEND_API_KEY y MAIL_ADMIN.
 // Sin dominio propio, Resend solo deja enviar al mail de la cuenta, que es justo lo que necesitamos.
-async function avisarPorMail(env, texto) {
+async function avisarPorMail(env, texto, asunto = "Nuevo comentario sobre MorFan", pie = 'Los ves todos en la app, en modo administradora: "Ver comentarios sobre la app".') {
   if (!env.RESEND_API_KEY || !env.MAIL_ADMIN) return;
   const fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
   try {
@@ -150,8 +155,8 @@ async function avisarPorMail(env, texto) {
       body: JSON.stringify({
         from: "MorFan <onboarding@resend.dev>",
         to: [env.MAIL_ADMIN],
-        subject: "Nuevo comentario sobre MorFan",
-        text: `${texto}\n\n— Recibido el ${fecha}. Los ves todos en la app, en modo administradora: "Ver comentarios sobre la app".`,
+        subject: asunto,
+        text: `${texto}\n\n— Recibido el ${fecha}. ${pie}`,
       }),
     });
   } catch (e) { /* si falla el mail, el comentario igual queda guardado */ }
@@ -183,8 +188,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
       const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado FROM lugares WHERE ${filtro} ORDER BY nombre`);
-      const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
-      const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
+      const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado,oculta,denuncias FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro})${admin ? "" : " AND COALESCE(oculta,0)=0"} ORDER BY creado DESC`);
+      const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND feedback NOT IN (SELECT id FROM feedback WHERE COALESCE(oculta,0)=1) AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
       const [l, f, z, t, c, ph] = await db.batch([
         com ? lq.bind(com) : lq,
         com ? fq.bind(com) : fq,
@@ -198,7 +203,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         comunidad: com,
         comunidades: c.results.map(({ autor, ...r }) => ({ ...r, mia: !!yo && autor === yo })),
         lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo })),
-        feedback: f.results.map(({ autor, ...r }) => ({ ...r, checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
+        feedback: f.results.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
         fotosOn: !!env.FOTOS,
@@ -261,6 +266,27 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
 
     // ---------- Opiniones ----------
+    if (recurso === "feedback" && metodo === "POST" && id && path[2] === "denuncia") {
+      if (!yo) return error("Falta el identificador del dispositivo.", 401);
+      const fila = await db.prepare("SELECT autor,lugar,comentario FROM feedback WHERE id=?").bind(id).first();
+      if (!fila) return error("Esa opinión ya no existe.", 404);
+      if (fila.autor && fila.autor === yo) return error("No podés denunciar tu propia opinión.", 400);
+      const nueva = await db.prepare("INSERT OR IGNORE INTO denuncias_feedback (feedback,autor,creado) VALUES (?,?,?)").bind(id, yo, Date.now()).run();
+      const n = (await db.prepare("SELECT COUNT(*) AS n FROM denuncias_feedback WHERE feedback=?").bind(id).first()).n;
+      await db.prepare("UPDATE feedback SET denuncias=?, oculta=CASE WHEN ?>=3 THEN 1 ELSE COALESCE(oculta,0) END WHERE id=?").bind(n, n, id).run();
+      if (nueva.meta && nueva.meta.changes) {
+        const l = await db.prepare("SELECT nombre FROM lugares WHERE id=?").bind(fila.lugar).first();
+        const aviso = `Denunciaron una opinión sobre ${l ? l.nombre : "un lugar"} (${n} ${n === 1 ? "denuncia" : "denuncias"}${n >= 3 ? ", ya quedó oculta" : ""}).\n\nComentario: ${fila.comentario || "(sin comentario)"}`;
+        const p = avisarPorMail(env, aviso, n >= 3 ? "Se ocultó una opinión en MorFan" : "Denunciaron una opinión en MorFan", "En modo administradora la ves en el lugar con la marca «Oculta» y podés restaurarla o borrarla.");
+        if (waitUntil) waitUntil(p); else await p;
+      }
+      return json({ ok: true, oculta: n >= 3 });
+    }
+    if (recurso === "feedback" && metodo === "POST" && id && path[2] === "restaurar") {
+      if (!admin) return error("Solo la administradora puede restaurar opiniones.", 403);
+      await db.batch([db.prepare("DELETE FROM denuncias_feedback WHERE feedback=?").bind(id), db.prepare("UPDATE feedback SET oculta=0, denuncias=0 WHERE id=?").bind(id)]);
+      return json({ ok: true });
+    }
     if (recurso === "feedback") {
       if (metodo === "POST") {
         const lugar = txt(body.lugar, 80);

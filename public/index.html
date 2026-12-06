@@ -518,6 +518,9 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto}#pie{margin-top:
 
 .com-new{position:relative}@media(max-width:599px){.com-new{text-align:center!important;align-items:center!important}.com-new-i{align-self:center!important}}.com-new-i{align-self:flex-start;width:96px;height:auto;margin-bottom:-4px}
 @media(min-width:600px){.com-new{padding-left:150px!important;min-height:150px;justify-content:center}.com-new-i{position:absolute;left:24px;top:50%;transform:translateY(-50%);width:110px;margin:0}}
+
+.den-fb{border:0;background:none;padding:6px 0;min-height:32px;color:var(--soft);font:500 12px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:2px;cursor:pointer}.den-fb.conf{color:var(--tomatoD);font-weight:600}
+.fb-oculta{margin:4px 0 0;padding:6px 10px;border-radius:8px;background:light-dark(#fdecea,#3a1a1a);color:light-dark(#8a1c12,#ffb4a8);font:600 12px Inter,system-ui,sans-serif}
 </style>
 </head>
 <body>
@@ -1078,9 +1081,19 @@ function verOps(id){
   ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
   ${f.comentario?`<span>${esc(f.comentario)}</span>`:""}
   ${ph?`<button class="fb-foto" data-vf="${esc(ph.id)}" aria-label="Ver la foto de esta opinión"><img src="${fotoUrl(ph)}" alt="" loading="lazy"><span>${fcat(ph.cat)}</span></button>`:""}
-  ${f.mine||admin?`<div class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button></div>`:""}</div>`}).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
+  ${admin&&f.oculta?`<p class="fb-oculta">Oculta por denuncias (${f.denuncias}). Nadie más la ve.</p>`:""}
+  <div class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}${f.mine||admin?`<button class="del-fb" data-delfb="${esc(f.id)}">Borrar esta opinión</button>`:""}${admin&&f.oculta?`<button class="ed-fb" data-resfb="${esc(f.id)}">Volver a mostrar</button>`:""}${!f.mine&&!admin?(denFb.has(f.id)?`<span class="note">Gracias, la vamos a revisar.</span>`:`<button class="den-fb" data-denfb="${esc(f.id)}">Denunciar opinión</button>`):""}</div></div>`}).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
  if(!$("#dlgVer").open)$("#dlgVer").showModal();
 }
+const denFb=new Set((()=>{try{return JSON.parse(localStorage.getItem("ft_denfb")||"[]")}catch(e){return[]}})());
+document.addEventListener("click",async e=>{
+ const d=e.target.closest("[data-denfb]");
+ if(d){if(d.dataset.ok!=="1"){d.dataset.ok="1";d.textContent="¿Denunciarla? Tocá de nuevo para confirmar";d.classList.add("conf");return}
+  d.disabled=true;try{const r=await api("POST","feedback/"+d.dataset.denfb+"/denuncia",{});denFb.add(d.dataset.denfb);try{localStorage.setItem("ft_denfb",JSON.stringify([...denFb]))}catch(_){}
+   d.outerHTML=`<span class="note">Gracias, la vamos a revisar.</span>`;toast(r.oculta?"Gracias. La opinión quedó oculta mientras la revisamos.":"Gracias. La vamos a revisar.")}catch(err){d.disabled=false;toast(err.message||"No se pudo enviar la denuncia.")}return}
+ const rs=e.target.closest("[data-resfb]");
+ if(rs){rs.disabled=true;try{await api("POST","feedback/"+rs.dataset.resfb+"/restaurar",{});toast("La opinión vuelve a verse.");const lid=(feedbacks.find(x=>x.id===rs.dataset.resfb)||{}).lugar;await cargar();if(lid)verOps(lid)}catch(err){rs.disabled=false;toast(err.message)}}
+});
 async function borrarFb(btn){
  if(!btn.classList.contains("arm")){btn.classList.add("arm");btn.textContent="¿Seguro? Tocá de nuevo para borrar";return}
  const fb=feedbacks.find(f=>f.id===btn.dataset.delfb);
