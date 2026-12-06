@@ -554,19 +554,20 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
 .dlg .acts .btn,.dlg .acts button{flex:1 1 0!important;justify-content:center}
 .dlg .acts .del{flex:1 1 100%!important}
 
-/* Volver al inicio */
+/* Volver al inicio: casita sutil */
 .hdr-in{position:relative}
-.hdr-back{position:absolute;left:4px;top:14px;z-index:3;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 4px;border-radius:999px;color:#fff;font:600 12px Inter,system-ui,sans-serif;text-decoration:none}
-.hdr-back:hover{background:rgba(255,255,255,.12)}.hdr-back:focus-visible{outline:2px solid var(--focusOnDark);outline-offset:2px}
+.hdr-back{position:absolute;left:-6px;top:-10px;z-index:3;display:grid;place-items:center;width:44px;height:44px;border-radius:999px;color:rgba(255,255,255,.85)}
+.hdr-back svg{width:18px;height:18px}
+.hdr-back:hover{color:#fff;background:rgba(255,255,255,.12)}.hdr-back:focus-visible{outline:2px solid var(--focusOnDark);outline-offset:-2px}
 .hdr.full .hdr-back{display:none}
-@media(min-width:761px){.hdr-back{top:50%;transform:translateY(-50%);left:0}.hdr:not(.full) .logo-w{margin-left:80px}}
 .logo[data-home]{cursor:pointer}
+@media(min-width:761px){.hdr-back{top:50%;transform:translateY(-50%);left:-8px}.hdr:not(.full) .logo-w{margin-left:40px}}
 </style>
 </head>
 <body>
 <header class="hdr">
  <div class="hdr-in">
-  <a class="hdr-back" href="#inicio" data-home aria-label="Volver al inicio"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span>Inicio</span></a>
+  <a class="hdr-back" href="#inicio" data-home aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
   <div class="hdr-top">
    <div class="hdr-left"></div>
    <span class="logo-w"><a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio" title="Volver al inicio"><img src="img/morfan.svg" alt=""></a><button type="button" class="hdr-info" id="hdrInfo" hidden aria-label="Cómo funciona MorFan" data-tip="Cómo funciona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></span>
