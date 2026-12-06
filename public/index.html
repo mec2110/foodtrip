@@ -562,6 +562,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
 .hdr.full .hdr-back{display:none}
 .logo[data-home]{cursor:pointer}
 @media(min-width:761px){.hdr-back{top:50%;transform:translateY(-50%);left:-8px}.hdr:not(.full) .logo-w{margin-left:40px}}
+
+.meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 14px}.meta-row .meta{margin:0}
+.cerca-b{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
+.cerca-b[aria-pressed=true]{background:var(--tomatoD);border-color:var(--tomatoD);color:#fff}
 </style>
 </head>
 <body>
@@ -613,7 +617,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
  </div>
  <div class="activos" id="activos"></div>
  <div id="reco"></div>
- <p class="meta" id="meta"></p>
+ <div class="meta-row"><p class="meta" id="meta"></p><button type="button" class="cerca-b" id="cercaB" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Cerca mío</span></button></div>
  <div class="grid" id="lista"></div>
 </main>
 
@@ -678,6 +682,12 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
   <li>Armás <b>comunidades</b> con tus amigos para compartir sus propios lugares.</li>
  </ul>
  <p>Así, cada persona elige con información real, contada por gente como vos.</p>
+ <h3>Antes de usarla</h3>
+ <ul>
+  <li><b>Es una primera versión.</b> Puede faltar tu zona o tu lugar favorito: sumalo con «Agregar un lugar».</li>
+  <li><b>Lo que cuenta la gente puede cambiar</b> (una obra, una mudanza de mesas). Fijate la fecha de cada opinión y, si es importante, llamá antes.</li>
+  <li><b>No hace falta crear cuenta:</b> tus opiniones, tu lista Por visitar y tus comunidades quedan guardadas en este celular o navegador. Si cambiás de teléfono o borrás los datos del navegador, se pierden.</li>
+ </ul>
  <p class="note"><button type="button" class="lnk" data-priv>Privacidad</button> · <button type="button" class="lnk" data-escribime>Escribime</button></p>
  <p class="note">Soy Euge Couto, y este es un proyecto independiente inspirado en mi amigo Will y pensado para ayudar a toda una comunidad. Nadie debería sentir incomodidad cuando sale a comer. Si te sirve, <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">podés invitarme un cafecito ☕</a></p>
  <div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div>
@@ -723,7 +733,7 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
  <p class="fil-sep">Otros filtros</p>
  <section class="fil-g"><h3>Accesibilidad</h3><div role="group" aria-label="Accesibilidad" id="accs" class="chips"></div></section>
  <section class="fil-g"><h3>Apto para</h3><div class="chips dieta" role="group" aria-label="Apto para"><button class="chip dchip-f" data-di="vegano" aria-pressed="false">Veganos</button><button class="chip dchip-f" data-di="vegetariano" aria-pressed="false">Vegetarianos</button><button class="chip dchip-f" data-di="tacc" aria-pressed="false">Celíacos</button></div></section>
- <section class="fil-g"><h3><label for="orden">Ordenar por</label></h3><select id="orden"><option value="acc">accesibilidad</option><option value="servicio">servicio</option><option value="comida">comida</option><option value="gral">puntaje general</option><option value="az">de la A a la Z</option></select></section>
+ <section class="fil-g"><h3><label for="orden">Ordenar por</label></h3><select id="orden"><option value="cerca">más cerca mío</option><option value="acc">accesibilidad</option><option value="servicio">servicio</option><option value="comida">comida</option><option value="gral">puntaje general</option><option value="az">de la A a la Z</option></select></section>
  <div class="acts"><button type="button" class="btn ghost" id="filLimpiar">Limpiar filtros</button><button type="button" class="btn primary" data-close id="filVer">Aplicar</button></div>
 </div></dialog>
 
@@ -944,7 +954,7 @@ async function cargar(){
   try{d=await api("GET","data"+(com?"?c="+encodeURIComponent(com):""))}
   catch(e){if(e.status===403&&com){com=null;LS.set("ft_com",null);d=await api("GET","data")}else throw e}
   admin=!!d.admin;comunidades=d.comunidades||[];
-  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine}));
+  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
   $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
@@ -1045,7 +1055,9 @@ function render(){
  items.forEach(p=>p.res=resumen(p.id));
  if(st.acc.size)items=items.filter(p=>st.acc.has(p.res.cls||"sin"));
  const k=st.orden,val=p=>p.res[k]??-1;
- items.sort((a,b)=>k==="az"?a.n.localeCompare(b.n,"es"):(val(b)-val(a))||(b.res.n-a.res.n)||a.n.localeCompare(b.n,"es"));
+ {const cb=$("#cercaB");cb.setAttribute("aria-pressed",k==="cerca"&&!!yoPos);cb.hidden=!!M;}
+ if(k==="cerca"&&yoPos){items.forEach(p=>p.km=p.lat!=null?distKm(yoPos,p):null);items.sort((a,b)=>(a.km??1e9)-(b.km??1e9)||a.n.localeCompare(b.n,"es"))}
+ else items.sort((a,b)=>k==="az"?a.n.localeCompare(b.n,"es"):(val(b)-val(a))||(b.res.n-a.res.n)||a.n.localeCompare(b.n,"es"));
  if(W)items.sort((a,b)=>(!!wish[a.id].visitado)-(!!wish[b.id].visitado));
  if(M)items.sort((a,b)=>(mia(b.id).creado||0)-(mia(a.id).creado||0));
  const ev=items.filter(p=>p.res.n).length;
@@ -1056,7 +1068,7 @@ function render(){
    <div class="c-row">
     <div class="c-info">
      <div class="c-top">
-      <div><div class="c-zona">#${i+1} · ${esc(p.z)}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
+      <div><div class="c-zona">#${i+1} · ${esc(p.z)}${st.orden==="cerca"&&p.km!=null?` · <b>${kmTxt(p.km)}</b>`:""}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
        <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
        <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
       ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
@@ -1201,7 +1213,16 @@ $("#hq").addEventListener("input",e=>{st.q=e.target.value;$("#q").value=st.q;ren
 $("#hq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e.target.blur();const m=$("#meta");scrollTo({top:m.getBoundingClientRect().top+scrollY-$(".hdr").offsetHeight-8,behavior:"smooth"})}});
 $("#welS").addEventListener("submit",e=>{e.preventDefault();const v=$("#wq").value.trim();if(!v)return;st.q=v;$("#q").value=v;st.cat="todos";st.tipos.clear();st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();$("#meta").scrollIntoView({block:"start"})});
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#meta").scrollIntoView({behavior:"smooth",block:"start"})}});
-$("#orden").addEventListener("change",e=>{st.orden=e.target.value;render()});
+$("#orden").addEventListener("change",e=>{const v=e.target.value;if(v==="cerca"){pedirUbicacion(e.target)}else{st.orden=v;render()}});
+let yoPos=null;
+$("#cercaB").addEventListener("click",()=>{if(st.orden==="cerca"){st.orden="acc";$("#orden").value="acc";render();return}$("#orden").value="cerca";pedirUbicacion($("#orden"))});
+function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function kmTxt(km){return km==null?"":km<1?`a ${Math.round(km*10)*100} m`:`a ${km<10?km.toFixed(1).replace(".",","):Math.round(km)} km`}
+function pedirUbicacion(sel){
+ if(!("geolocation" in navigator)){toast("Tu navegador no permite usar tu ubicación.");sel.value=st.orden;return}
+ toast("Buscando tu ubicación…");
+ navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();toast("Ordenado por cercanía.")},
+  err=>{sel.value=st.orden==="cerca"?"acc":st.orden;if(st.orden==="cerca")st.orden="acc";toast(err.code===1?"Para ordenar por cercanía, permití el acceso a tu ubicación en el navegador.":"No pudimos obtener tu ubicación. Probá de nuevo.");render()},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
 
 function mensaje(){

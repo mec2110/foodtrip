@@ -108,6 +108,7 @@ async function migrar(db) {
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN oculta INTEGER DEFAULT 0").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN denuncias INTEGER DEFAULT 0").run(); } catch (e) { /* ya existe */ }
   await db.prepare("CREATE TABLE IF NOT EXISTS denuncias_feedback (feedback TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (feedback, autor))").run();
+  for (const c of ["lat REAL", "lng REAL", "geo INTEGER DEFAULT 0"]) { try { await db.prepare(`ALTER TABLE lugares ADD COLUMN ${c}`).run(); } catch (e) { /* ya existe */ } }
   await db.prepare("CREATE TABLE IF NOT EXISTS sugerencias (id TEXT PRIMARY KEY, texto TEXT NOT NULL, autor TEXT, creado INTEGER)").run();
   // Una sola vez: antes "vegano" significaba "veganas o vegetarianas"; se pasa a "vegetariano" (lo seguro para ambos casos)
   await db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)").run();
@@ -162,6 +163,36 @@ async function avisarPorMail(env, texto, asunto = "Nuevo comentario sobre MorFan
   } catch (e) { /* si falla el mail, el comentario igual queda guardado */ }
 }
 
+
+// Ubicación aproximada de cada lugar (para "Más cerca mío"). Usa Nominatim de OpenStreetMap
+// respetando su política: 1 consulta por vez, como mucho una cada 2 segundos, User-Agent propio
+// y resultado guardado en la base para no repetir. Se apaga con la variable GEO_OFF.
+async function geocodificar(env, db, l) {
+  const q = [l.direccion, l.zona, "Buenos Aires", "Argentina"].filter(Boolean).join(", ");
+  let lat = null, lng = null;
+  try {
+    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=" + encodeURIComponent(q), {
+      headers: { "User-Agent": "MorFan/1.0 (https://foodtrip-ace.pages.dev)", "Accept-Language": "es" },
+    });
+    if (r.ok) { const j = await r.json(); if (j[0]) { lat = +j[0].lat; lng = +j[0].lon; } }
+  } catch (e) { /* sin conexión: se reintenta más adelante */ return; }
+  await db.prepare("UPDATE lugares SET lat=?, lng=?, geo=1 WHERE id=?").bind(lat, lng, l.id).run();
+}
+async function geoPendiente(env, db, lote = 1) {
+  if (env.GEO_OFF) return;
+  if (lote > 1) {
+    const ls = (await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND direccion IS NOT NULL AND direccion<>'' LIMIT ?").bind(lote).all()).results;
+    for (const l of ls) { await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(Date.now())).run(); await geocodificar(env, db, l); await new Promise(r => setTimeout(r, 1200)); }
+    return;
+  }
+  const ahora = Date.now();
+  const m = await db.prepare("SELECT v FROM meta WHERE k='geo-ultimo'").first().catch(() => null);
+  if (m && ahora - Number(m.v) < 2000) return;
+  const l = await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND direccion IS NOT NULL AND direccion<>'' LIMIT 1").first();
+  if (!l) return;
+  await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(ahora)).run();
+  await geocodificar(env, db, l);
+}
 export async function onRequest({ request, env, params, waitUntil }) {
   if (!env.DB) return error("Falta conectar la base de datos (binding DB).", 500);
   const db = env.DB;
@@ -187,7 +218,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const com = new URL(request.url).searchParams.get("c") || null;
       if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
-      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado FROM lugares WHERE ${filtro} ORDER BY nombre`);
+      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,lat,lng FROM lugares WHERE ${filtro} ORDER BY nombre`);
       const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado,oculta,denuncias FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro})${admin ? "" : " AND COALESCE(oculta,0)=0"} ORDER BY creado DESC`);
       const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND feedback NOT IN (SELECT id FROM feedback WHERE COALESCE(oculta,0)=1) AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
       const [l, f, z, t, c, ph] = await db.batch([
@@ -198,6 +229,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-"),
         com ? pq.bind(com) : pq,
       ]);
+      if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 15 : 1).catch(() => {}));
       return json({
         admin,
         comunidad: com,
@@ -226,6 +258,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         const nid = nuevoId("u");
         await db.prepare("INSERT INTO lugares (id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,comunidad) VALUES (?,?,?,?,?,?,?,?,0,?,?)")
           .bind(nid, v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, yo, Date.now(), com).run();
+        if (waitUntil && v.direccion) waitUntil(geocodificar(env, db, { id: nid, direccion: v.direccion, zona: v.zona }).catch(() => {}));
         return json({ ok: true, id: nid }, 201);
       }
       if (metodo === "POST" && id && path[2] === "unir") {
@@ -259,7 +292,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         }
         const v = lugarDesdeBody(body);
         if (v.err) return error(v.err);
-        await db.prepare("UPDATE lugares SET nombre=?,zona=?,tipo=?,direccion=?,cats=?,ig=?,editado=? WHERE id=?")
+        await db.prepare("UPDATE lugares SET nombre=?,zona=?,tipo=?,direccion=?,cats=?,ig=?,editado=?,geo=0 WHERE id=?")
           .bind(v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, Date.now(), id).run();
         return json({ ok: true });
       }
