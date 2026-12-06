@@ -508,7 +508,7 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto;width:100%;box-s
 @media(max-width:760px){.dlg-x:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
 .cp-l{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:5px!important;margin:4px 0 2px}.cp-l .chip{font-size:12px;min-height:32px;padding:0 12px}
 .cp-l .chip[aria-pressed=true]{background:var(--tomatoD);border-color:var(--tomatoD);color:#fff}
-.cp-new{margin-top:6px;align-self:flex-start}
+.cp-new{margin-top:6px;align-self:stretch;width:100%;justify-content:center}
 #dlgCp .dlg{display:flex;flex-direction:column;gap:10px}#dlgCp .note{margin:0}#dlgCp #cpMsg:empty{display:none}
 
 /* Buscadores en 12 px */
@@ -546,6 +546,13 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto;width:100%;box-s
 .fb-dest .dpill{font-size:12px!important;min-height:30px!important;padding:0 10px!important}.fb-dest .dpill svg{width:16px;height:16px}
 /* Puntajes en la card: 10 px */
 .c-notas{font-size:10px!important;gap:4px 12px!important}
+
+/* Todos los desplegables: flecha propia con 8 px de aire */
+select{appearance:none;-webkit-appearance:none;padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b5547' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 8px center!important;background-size:16px 16px!important}
+.ddb.momb{padding-right:8px!important}.ddb.momb svg.momv{margin:0}
+/* Botones de las ventanas: ocupan todo el ancho */
+.dlg .acts .btn,.dlg .acts button{flex:1 1 0!important;justify-content:center}
+.dlg .acts .del{flex:1 1 100%!important}
 </style>
 </head>
 <body>
