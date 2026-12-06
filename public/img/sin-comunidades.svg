@@ -1,0 +1,18 @@
+<svg width="120" height="100" viewBox="0 0 120 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+<circle cx="60" cy="50" r="48" fill="#FFF6EC"/>
+<!-- persona izquierda -->
+<path d="M14 74c0-12 7.5-20 17-20s17 8 17 20" fill="#FDCF77" stroke="#70210F" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="31" cy="42" r="9.5" fill="#FEE6D0" stroke="#70210F" stroke-width="2.4"/>
+<!-- persona derecha -->
+<path d="M72 74c0-12 7.5-20 17-20s17 8 17 20" fill="#70210F" stroke="#70210F" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="89" cy="42" r="9.5" fill="#FEE6D0" stroke="#70210F" stroke-width="2.4"/>
+<!-- persona centro, adelante -->
+<path d="M40 76c0-14 8.9-23 20-23s20 9 20 23" fill="#C93620" stroke="#70210F" stroke-width="2.4" stroke-linejoin="round"/>
+<circle cx="60" cy="38" r="11" fill="#FEE6D0" stroke="#70210F" stroke-width="2.4"/>
+<!-- mesa / plato -->
+<ellipse cx="60" cy="80" rx="50" ry="11" fill="#70210F"/>
+<ellipse cx="60" cy="78" rx="50" ry="11" fill="#FEE6D0" stroke="#5D4012" stroke-width="1.6"/>
+<ellipse cx="60" cy="78" rx="28" ry="5.5" fill="#FFF6EC" stroke="#5D4012" stroke-width="1.2"/>
+<!-- corazón -->
+<path d="M60 16.5c-2.2-4.2-9.5-3.6-9.5 2.1 0 4.4 5.6 7.9 9.5 11 3.9-3.1 9.5-6.6 9.5-11 0-5.7-7.3-6.3-9.5-2.1Z" fill="#C93620" stroke="#70210F" stroke-width="1.6" stroke-linejoin="round" transform="translate(0 -6)"/>
+</svg>
