@@ -253,7 +253,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-"),
         com ? pq.bind(com) : pq,
       ]);
-      if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 5 : 1).catch(() => {}));
+      if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 8 : 3).catch(() => {}));
       return json({
         admin,
         comunidad: com,
@@ -441,6 +441,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
+    if (recurso === "geo" && metodo === "POST") {
+      if (!admin) return error("Solo la administradora puede hacer esto.", 403);
+      const ls = (await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND ((direccion IS NOT NULL AND direccion<>'') OR (zona IS NOT NULL AND zona<>'')) LIMIT 4").all()).results;
+      for (const l of ls) { await geocodificar(env, db, l); await esperar(1100); }
+      await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(Date.now())).run();
+      const q = await db.prepare("SELECT SUM(CASE WHEN COALESCE(geo,0)=0 THEN 1 ELSE 0 END) AS pend, SUM(CASE WHEN lat IS NOT NULL THEN 1 ELSE 0 END) AS ok, COUNT(*) AS tot FROM lugares").first();
+      return json({ pendientes: q.pend || 0, ubicados: q.ok || 0, total: q.tot || 0 });
+    }
     if (recurso === "sugerencias" && metodo === "POST") {
       if (!yo) return error("Falta el identificador del dispositivo.", 401);
       const texto = String(body.texto || "").trim().slice(0, 1000);

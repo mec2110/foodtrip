@@ -592,6 +592,14 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .c-extra{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;max-width:100%}
 .c-ext{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:light-dark(var(--tomatoD),#ff9a85);font:600 12px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;max-width:100%;box-sizing:border-box}
 .c-ext:hover{background:rgba(201,54,31,.08)}.c-ext svg{width:18px;height:18px;flex:none}
+/* Barra inferior: ícono activo relleno con una pequeña animación */
+#tabbar .tab svg *{transition:fill .3s ease,stroke .3s ease}
+#tabbar .tab[aria-current=true] svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tabPop{0%{transform:scale(.75)}100%{transform:scale(1)}}
+#tabbar .tab[data-tab=explorar][aria-current=true] circle,#tabbar .tab[data-tab=wish][aria-current=true] path,#tabbar .tab[data-tab=com][aria-current=true] :is(circle,path),#tabbar .tab[data-tab=mias][aria-current=true] path:first-child{fill:currentColor}
+#tabbar .tab[data-tab=explorar][aria-current=true] path{fill:light-dark(#fff,#14284a);stroke:light-dark(#fff,#14284a)}
+#tabbar .tab[data-tab=mias][aria-current=true] path:last-child{stroke:light-dark(#fff,#14284a)}
+@media(prefers-reduced-motion:reduce){#tabbar .tab[aria-current=true] svg{animation:none}#tabbar .tab svg *{transition:none}}
 </style>
 </head>
 <body>
@@ -990,7 +998,7 @@ async function cargar(){
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;render();
 }
@@ -1120,7 +1128,7 @@ function render(){
    <div class="c-row">
     <div class="c-info">
      <div class="c-top">
-      <div><div class="c-zona">#${i+1} · ${esc(p.z)}${st.orden==="cerca"&&p.km!=null?` · <b>${kmTxt(p.km)}</b>`:""}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
+      <div><div class="c-zona">#${i+1} · ${esc(p.z)}${st.orden==="cerca"&&yoPos?(p.km!=null?` · <b>${kmTxt(p.km)}</b>`:" · sin ubicar"):""}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
        <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
        <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
       ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
@@ -1274,7 +1282,7 @@ function kmTxt(km){return km==null?"":km<1?`a ${Math.round(km*10)*100} m`:`a ${k
 function pedirUbicacion(sel){
  if(!("geolocation" in navigator)){toast("Tu navegador no permite usar tu ubicación.");sel.value=st.orden;return}
  toast("Buscando tu ubicación…");
- navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();const ac=p.coords.accuracy||0;toast(ac>2000?`Ordenado por cercanía. Ojo: tu navegador da una ubicación aproximada (±${Math.round(ac/1000)} km); en el celu suele ser más precisa.`:"Ordenado por cercanía.")},
+ navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();const ac=p.coords.accuracy||0,sin=lugares.filter(l=>l.lat==null).length;toast((sin?`Ordenado por cercanía. ${sin} de ${lugares.length} lugares todavía no están ubicados en el mapa y van al final.`:"Ordenado por cercanía.")+(ac>2000?` Ojo: tu navegador da una ubicación aproximada (±${Math.round(ac/1000)} km); en el celu suele ser más precisa.`:""))},
   err=>{sel.value=st.orden==="cerca"?"acc":st.orden;if(st.orden==="cerca")st.orden="acc";toast(err.code===1?"Para ordenar por cercanía, permití el acceso a tu ubicación en el navegador.":"No pudimos obtener tu ubicación. Probá de nuevo.");render()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
 
@@ -1410,6 +1418,13 @@ $("#vzBorrar").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLi
  try{await api("DELETE","fotos/"+encodeURIComponent(f.id));$("#dlgFoto").close();await cargar();if($("#dlgVer").open)verOps(f.lugar)}catch(err){b.textContent=err.message}});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-vf]");if(v){e.preventDefault();abrirVisor(v.dataset.vf)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");if(!b)return;if($("#dlgFil").open)$("#dlgFil").close();const pn=b.closest(".ddp");if(pn){pn.hidden=true;const t=document.querySelector(`[aria-controls="${pn.id}"]`);if(t)t.setAttribute("aria-expanded","false")}$("#cfg").click()});
+async function ubicarTodo(btn){if(btn.disabled)return;btn.disabled=true;const t0=btn.textContent;let fallos=0,prev=-1,quieto=0;
+ for(;;){try{const r=await api("POST","geo",{});btn.textContent=`Ubicando… ${r.total-r.pendientes} de ${r.total}`;
+  if(r.pendientes===prev){if(++quieto>=3){toast("El servicio de mapas no está respondiendo. Probá de nuevo en un rato.");break}}else{quieto=0;prev=r.pendientes}
+  if(!r.pendientes){toast(`Listo: ${r.ubicados} de ${r.total} lugares quedaron ubicados en el mapa.${r.total-r.ubicados?" Los que faltan tienen una dirección que el mapa no encontró: revisalas.":""}`);break}}
+  catch(er){if(++fallos>2){toast("Se cortó la ubicación de lugares: "+er.message);break}}}
+ btn.disabled=false;btn.textContent=t0;cargar()}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-geo]");if(b)ubicarTodo(b)});
 function verDups(){const nOp=id=>feedbacks.filter(f=>f.lugar===id).length;const pares=[];
  for(let i=0;i<lugares.length;i++)for(let j=i+1;j<lugares.length;j++)if(esDup(lugares[i],lugares[j]))pares.push([lugares[i],lugares[j]]);
  const fila=l=>`<b>${esc(l.n)}</b> · ${esc(l.d||"sin dirección")} (${esc(l.z)}) · ${nOp(l.id)} ${nOp(l.id)===1?"opinión":"opiniones"}`;
