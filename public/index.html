@@ -602,7 +602,29 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 @media(prefers-reduced-motion:reduce){#tabbar .tab[aria-current=true] svg{animation:none}#tabbar .tab svg *{transition:none}}
 /* Modo oscuro: borde sutil en tarjetas para separarlas del fondo */
 .card{box-shadow:0 6px 20px light-dark(rgba(20,41,74,.08),rgba(0,0,0,.35)),inset 0 0 0 1px light-dark(transparent,#556c9a)}.com-c2{box-shadow:0 4px 16px light-dark(rgba(20,41,74,.08),rgba(0,0,0,.35)),inset 0 0 0 1px light-dark(transparent,#556c9a)}
+/* ---- Web (escritorio) ---- */
+.hdr-back{display:none!important}
+.tema-b{display:none}
+@media(min-width:761px){
+ .hdr:not(.full) .logo-w{margin-left:0!important}
+ .hdr-acts{display:flex;align-items:center;gap:6px}
+ .tema-b{display:grid;place-items:center;order:2;width:40px;height:40px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;flex:none}
+ .tema-b:hover{background:rgba(255,255,255,.24)}.tema-b:focus-visible{outline:2px solid var(--focusOnDark);outline-offset:2px}
+ .ddb.momb{width:auto!important;max-width:420px}
+ .ddb.momb .mom-ilu[src*=merienda]{top:50%;transform:translateY(-50%)}
+ .filters{display:flex;align-items:center;gap:10px}
+ .filters .fsearch{flex:0 1 420px;max-width:420px}
+ .filters .fil-b{margin-left:auto}
+ #lista.grid,.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:18px}
+ .card{padding:22px 24px!important;gap:12px!important}
+ .card>.c-foto{width:calc(100% + 48px)!important;margin:-22px -24px 0!important}
+ #tabbar .tab[data-tab=explorar][aria-current=true] path,#tabbar .tab[data-tab=mias][aria-current=true] path:last-child{fill:#14284a!important;stroke:#14284a!important}
+ #tabbar .tab[data-tab=mias][aria-current=true] path:last-child{fill:none!important}
+}
+.menu-tema .tema-ic svg{width:22px;height:22px}
+.menu-tema{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:6px}.menu-tema .tema-ic{display:grid}.dlg .menu-info,.menu-info{margin-top:0;border-top:0;padding-top:0}
 </style>
+<script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <header class="hdr">
@@ -613,6 +635,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
    <div class="hdr-left"></div>
    <span class="logo-w"><a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio" title="Volver al inicio"><img src="img/morfan.svg" alt=""></a><button type="button" class="hdr-info" id="hdrInfo" hidden aria-label="Cómo funciona MorFan" data-tip="Cómo funciona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></span>
    <div class="hdr-acts">
+    <button type="button" class="tema-b" data-tema aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><span class="tema-ic"></span></button>
     <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Por visitar</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
    </div>
   </div>
@@ -709,6 +732,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <a class="menu-i menu-home" href="#inicio" data-home><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Inicio</a>
  <p class="menu-sub">¿Qué buscás?</p>
  <nav aria-label="Momento del día" id="menuMom" class="menu-mom"></nav>
+ <button type="button" class="menu-i menu-tema" data-tema><span class="tema-ic"></span><span class="tema-tx">Modo oscuro</span></button>
  <button type="button" class="menu-i menu-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
 </div></dialog>
 <dialog id="dlgVer" aria-labelledby="verT"><div class="dlg"><div class="dlg-h"><h2 id="verT"></h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="verL"></div></div></dialog>
@@ -1420,6 +1444,12 @@ $("#vzBorrar").addEventListener("click",async e=>{const b=e.currentTarget,f=vzLi
  try{await api("DELETE","fotos/"+encodeURIComponent(f.id));$("#dlgFoto").close();await cargar();if($("#dlgVer").open)verOps(f.lugar)}catch(err){b.textContent=err.message}});
 document.addEventListener("click",e=>{const v=e.target.closest("[data-vf]");if(v){e.preventDefault();abrirVisor(v.dataset.vf)}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ircfg]");if(!b)return;if($("#dlgFil").open)$("#dlgFil").close();const pn=b.closest(".ddp");if(pn){pn.hidden=true;const t=document.querySelector(`[aria-controls="${pn.id}"]`);if(t)t.setAttribute("aria-expanded","false")}$("#cfg").click()});
+const ICS_TEMA={sol:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',luna:'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>'};
+function temaActual(){const t=document.documentElement.dataset.theme;return t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+function pintarTema(){const osc=temaActual()==="dark",lbl=osc?"Cambiar a modo claro":"Cambiar a modo oscuro";
+ document.querySelectorAll("[data-tema]").forEach(b=>{const ic=b.querySelector(".tema-ic");if(ic)ic.innerHTML=osc?ICS_TEMA.sol:ICS_TEMA.luna;const tx=b.querySelector(".tema-tx");if(tx){tx.textContent=osc?"Modo claro":"Modo oscuro";b.removeAttribute("aria-label")}else{b.setAttribute("aria-label",lbl);b.title=lbl}})}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-tema]");if(!b)return;const n=temaActual()==="dark"?"light":"dark";document.documentElement.dataset.theme=n;try{localStorage.setItem("ft_tema",n)}catch(er){}pintarTema()});
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",pintarTema);pintarTema();
 async function ubicarTodo(btn){if(btn.disabled)return;btn.disabled=true;const t0=btn.textContent;let fallos=0,prev=-1,quieto=0;
  for(;;){try{const r=await api("POST","geo",{});btn.textContent=`Ubicando… ${r.total-r.pendientes} de ${r.total}`;
   if(r.pendientes===prev){if(++quieto>=3){toast("El servicio de mapas no está respondiendo. Probá de nuevo en un rato.");break}}else{quieto=0;prev=r.pendientes}
