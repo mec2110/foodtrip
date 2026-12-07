@@ -588,7 +588,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .menu-sub{margin:12px 12px 2px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b5547)}
 .menu-mom{display:flex;flex-direction:column;gap:2px}
 .menu-info{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:6px;color:var(--pri)}
-.empty-ib{display:block;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
+.com-new .empty-ib,.empty-ib{display:block;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -1104,7 +1104,7 @@ function render(){
  items.forEach(p=>p.res=resumen(p.id));
  if(st.acc.size)items=items.filter(p=>st.acc.has(p.res.cls||"sin"));
  const k=st.orden,val=p=>p.res[k]??-1;
- {const cb=$("#cercaB");cb.setAttribute("aria-pressed",k==="cerca"&&!!yoPos);cb.hidden=!!M;}
+ {const cb=$("#cercaB");cb.setAttribute("aria-pressed",k==="cerca"&&!!yoPos);cb.hidden=!!M||st.vista==="com";}
  if(k==="cerca"&&yoPos){items.forEach(p=>p.km=p.lat!=null?distKm(yoPos,p):null);items.sort((a,b)=>(a.km??1e9)-(b.km??1e9)||a.n.localeCompare(b.n,"es"))}
  else items.sort((a,b)=>k==="az"?a.n.localeCompare(b.n,"es"):(val(b)-val(a))||(b.res.n-a.res.n)||a.n.localeCompare(b.n,"es"));
  if(W)items.sort((a,b)=>(!!wish[a.id].visitado)-(!!wish[b.id].visitado));
