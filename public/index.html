@@ -1010,7 +1010,8 @@ function resumen(id){
  const top=Object.entries(cuenta).sort((a,b)=>b[1]-a[1])[0][0];
  const acc=prom(fs,"acc"),servicio=prom(fs,"servicio"),comida=prom(fs,"comida");
  const ps=[acc,servicio,comida].filter(v=>v!=null);
- return{cls:top,txt:{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[top],n:fs.length,acc,servicio,comida,gral:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null};
+ let b={si:0,no:0};fs.forEach(f=>{const x=(f.checks||{}).bano;if(x==="si"||x==="no")b[x]++});const sinBano=b.no>b.si&&top!=="no";
+ return{cls:top,sinBano,txt:{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[top]+(sinBano?", sin baño adaptado":""),n:fs.length,acc,servicio,comida,gral:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null};
 }
 const f1=v=>v==null?"—":v.toFixed(1);
 const CK_CORTO={entrada:"rampa o sin escalones",puerta:"puerta ancha",circulacion:"espacio entre mesas",mesas:"mesas a buena altura",bano:"baño adaptado",vereda:"buena vereda"};
@@ -1120,7 +1121,7 @@ function render(){
        <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
       ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
      </div>
-     <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[r.cls]||"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[r.cls]||"¿Es accesible?"}</span></button></div>
+     <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${r.n?r.txt.toLowerCase():"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${r.n?r.txt:"¿Es accesible?"}</span></button></div>
     </div>
     ${W?tgBtn(p,true):""}
    </div>
@@ -1176,7 +1177,7 @@ function verOps(id){
  $("#verT").textContent=p.n;
  const gal=fotosOn?fotosDe(id):[];
  $("#verL").innerHTML=(gal.length?`<h3 class="ops-h">Fotos</h3><div class="gal" aria-label="Fotos de la comunidad">${gal.map(g=>`<button class="gal-i" data-vf="${esc(g.id)}" aria-label="Ver foto de ${fcat(g.cat).toLowerCase()}"><img src="${fotoUrl(g)}" alt="" loading="lazy"><span>${fcat(g.cat)}</span></button>`).join("")}</div>`:"")+(fs.length?`<h3 class="ops-h">${fs.length} ${fs.length>1?"opiniones":"opinión"}</h3>`:"")+fs.map(f=>{const ph=fotosOn&&fotos.find(x=>x.feedback===f.id);const ck=f.checks?CHECKS.filter(c=>f.checks[c[0]]):[];return`<article class="fb">
-  <div class="fb-top">${f.apto?`<span class="c-acc ${{si:"si",parcial:"parcial",no:"no"}[f.apto]}">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[f.apto]}</span></span>`:""}${f.fecha?`<span class="fb-fecha">Fue el ${fechaL(f.fecha)}</span>`:""}</div>
+  <div class="fb-top">${f.apto?`<span class="c-acc ${{si:"si",parcial:"parcial",no:"no"}[f.apto]}">${IC.acc}<span>${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[f.apto]}${f.apto!=="no"&&(f.checks||{}).bano==="no"?", sin baño adaptado":""}</span></span>`:""}${f.fecha?`<span class="fb-fecha">Fue el ${fechaL(f.fecha)}</span>`:""}</div>
   ${f.comentario?`<p class="fb-com">${esc(f.comentario)}</p>`:""}
   <ul class="fb-notas" aria-label="Puntajes de 1 a 5">${[["Accesibilidad",f.acc],["Servicio",f.servicio],["Comida",f.comida]].map(([l,v])=>`<li><span>${l}</span><b>${v?v+"/5":"—"}</b></li>`).join("")}</ul>
   ${ck.length?`<ul class="fb-checks" aria-label="Detalle de accesibilidad">${ck.map(c=>`<li class="${f.checks[c[0]]==="si"?"ok":"ko"}"><span aria-hidden="true">${f.checks[c[0]]==="si"?"✓":"✕"}</span>${esc(c[1])}<span class="sr">: ${f.checks[c[0]]==="si"?"sí":"no"}</span></li>`).join("")}</ul>`:""}
