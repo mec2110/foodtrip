@@ -997,7 +997,6 @@ function pie(p,w,id,r,com){const M=st.cat==="mias",W=st.cat==="wish",pickC=st.pi
      <button class="c-ico" data-sh="${id}" aria-label="Compartir ${esc(p.n)}" data-tip="Compartir">${IC.share}</button>
      <a class="c-ico" href="${esc(mapa(p))}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en el mapa" data-tip="Ver en el mapa">${IC.map}</a>
      ${W&&p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
-     ${W?`<button class="c-ico" data-w="${id}" aria-label="Sacar ${esc(p.n)} de mi lista Por visitar" data-tip="Sacar de mi lista Por visitar">${IC.trash}</button>`:""}
      ${W&&puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
     </div>
     ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}

@@ -7,6 +7,7 @@
 //   POST   /api/feedback          -> cargar opinión
 //   DELETE /api/feedback/:id      -> borrar opinión (quien la cargó o la administradora)
 //   POST   /api/zonas | /api/tipos -> sumar zona o tipo de lugar
+//   DELETE /api/zonas/:v | /api/tipos/:v -> borrar (quien lo creó o la administradora, si no se usa)
 //   GET    /api/data?c=ID         -> lo mismo, pero solo de esa comunidad (hay que ser miembro)
 //   POST   /api/comunidades       -> crear comunidad (devuelve el token de invitación)
 //   GET    /api/invitacion/TOKEN  -> nombre de la comunidad antes de unirse
@@ -524,6 +525,19 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (ya) return error(`"${v}" ya existe.`, 409);
       await db.prepare(`INSERT INTO ${recurso} (v,autor,creado) VALUES (?,?,?)`).bind(v, yo, Date.now()).run();
       return json({ ok: true }, 201);
+    }
+
+    // Borrar zona o tipo (quien lo creó o la administradora), solo si ningún lugar lo usa
+    if ((recurso === "zonas" || recurso === "tipos") && metodo === "DELETE" && id) {
+      const v = decodeURIComponent(id);
+      const fila = await db.prepare(`SELECT autor FROM ${recurso} WHERE v=?`).bind(v).first();
+      if (!fila) return error("No existe.", 404);
+      if (!admin && (!yo || fila.autor !== yo)) return error("Solo quien lo creó puede borrarlo.", 403);
+      const col = recurso === "zonas" ? "zona" : "tipo";
+      const usado = await db.prepare(`SELECT 1 FROM lugares WHERE ${col}=? LIMIT 1`).bind(v).first();
+      if (usado) return error("Hay lugares que lo usan.", 409);
+      await db.prepare(`DELETE FROM ${recurso} WHERE v=?`).bind(v).run();
+      return json({ ok: true });
     }
 
     return error("Ruta no encontrada.", 404);
