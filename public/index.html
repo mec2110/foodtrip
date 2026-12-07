@@ -521,7 +521,7 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto;width:100%;box-s
 /* Sumar a una comunidad: chips + cerrar */
 .dlg-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dlg-h h2{margin:0}
 .dlg-x{flex:none;width:40px;height:40px;margin:-6px -8px 0 0;border:0;border-radius:999px;background:transparent;color:var(--ink);font:400 28px/1 Inter,system-ui,sans-serif;cursor:pointer}.dlg-x:hover{background:var(--line)}
-@media(max-width:760px){.dlg-x:not(:focus-visible){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.dlg:has(>.dlg-xa){position:relative}.dlg-xa{position:absolute;top:12px;right:12px;margin:0;z-index:3}.dlg:has(>.dlg-xa)>h2:first-of-type{padding-right:44px}
 .cp-l{display:flex!important;flex-direction:row!important;flex-wrap:wrap;gap:5px!important;margin:4px 0 2px}.cp-l .chip{font-size:12px;min-height:32px;padding:0 12px}
 .cp-l .chip[aria-pressed=true]{background:var(--tomatoD);border-color:var(--tomatoD);color:var(--onAcc)}
 .cp-new{margin-top:6px;align-self:stretch;width:100%;justify-content:center}
@@ -1502,6 +1502,8 @@ document.addEventListener("click",e=>{const dl=e.target.closest(".dmini");if(dl)
  if(e.target.closest("#filB")){render();$("#dlgFil").showModal();return}
  if(e.target.closest("#filLimpiar")){st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}
  const r=e.target.closest("[data-rm]");if(r){const v=r.dataset.v;({ac:st.acc,di:st.dieta,z:st.zonas,ti:st.tipos})[r.dataset.rm].delete(v);render();const n=$("#activos .chip");(n||$("#filB")).focus()}});
+// X para cerrar en todas las ventanas que no la tienen (celu y web)
+document.querySelectorAll("dialog").forEach(d=>{if(d.querySelector(".dlg-x,.menu-x,.vz-b"))return;const c=d.querySelector(".dlg");if(!c)return;const b=document.createElement("button");b.type="button";b.className="dlg-x dlg-xa";b.setAttribute("data-close","");b.setAttribute("aria-label","Cerrar");b.textContent="×";c.prepend(b)});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
 document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
  if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
