@@ -1,6 +1,19 @@
 <!DOCTYPE html>
 <html lang="es-AR">
 <head>
+<script>/* Mudanza al dominio nuevo: lleva los datos guardados en este dispositivo (listas, comunidades, opiniones propias) */
+(function(){var NUEVO="morfanapp.com",VIEJO="foodtrip-ace.pages.dev",ACTIVO=false,h=location.hostname;
+try{
+ if(h==="www."+NUEVO){location.replace("https://"+NUEVO+location.pathname+location.search+location.hash);return}
+ if(h===NUEVO){var m=location.hash.match(/(?:^#|&)mudanza=([A-Za-z0-9_-]+)/);if(!m)return;
+  try{var d=JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g,"+").replace(/_/g,"/")))));
+   if(d&&typeof d==="object"&&!localStorage.getItem("ft_device")){for(var k in d){if(/^ft_[a-z_]+$/.test(k)&&k!=="ft_admin"&&typeof d[k]==="string"&&d[k].length<200000)localStorage.setItem(k,d[k])}}}catch(e){}
+  var r=location.hash.replace(/(^#|&)mudanza=[A-Za-z0-9_-]+/,"$1").replace(/^#&/,"#").replace(/&$/,"");
+  history.replaceState(null,"",location.pathname+location.search+(r==="#"?"":r));return}
+ if(ACTIVO&&h===VIEJO){var o={};for(var i=0;i<localStorage.length;i++){var k2=localStorage.key(i);if(/^ft_[a-z_]+$/.test(k2)&&k2!=="ft_admin")o[k2]=localStorage.getItem(k2)}
+  var enc=btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+  var hs=location.hash?location.hash.slice(1):"";location.replace("https://"+NUEVO+location.pathname+location.search+"#"+(hs?hs+"&":"")+"mudanza="+enc)}
+}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MorFan</title>

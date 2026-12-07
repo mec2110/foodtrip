@@ -176,7 +176,7 @@ const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, ""
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
 async function nominatim(params) {
   const u = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=ar&" + params;
-  const r = await fetch(u, { headers: { "User-Agent": "MorFan/1.0 (https://foodtrip-ace.pages.dev)", "Accept-Language": "es" } });
+  const r = await fetch(u, { headers: { "User-Agent": "MorFan/1.0 (https://morfanapp.com)", "Accept-Language": "es" } });
   if (!r.ok) throw new Error("nominatim " + r.status);
   return await r.json();
 }
