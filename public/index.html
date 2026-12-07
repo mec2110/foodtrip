@@ -589,6 +589,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .menu-mom{display:flex;flex-direction:column;gap:2px}
 .menu-info{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:6px;color:var(--pri)}
 .com-new .empty-ib,.empty-ib{display:block;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
+.c-extra{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;max-width:100%}
+.c-ext{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:light-dark(var(--tomatoD),#ff9a85);font:600 12px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;max-width:100%;box-sizing:border-box}
+.c-ext:hover{background:rgba(201,54,31,.08)}.c-ext svg{width:18px;height:18px;flex:none}
 </style>
 </head>
 <body>
@@ -790,7 +793,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
    <label>Zona<select name="z" id="selZ"></select></label><p class="dd-hint f-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p>
    <label>Tipo de lugar<select name="t" id="selT"></select></label><p class="dd-hint f-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p>
   </div>
-  <label>Dirección<input name="d" maxlength="80"></label>
+  <label>Dirección<input name="d" required maxlength="80" placeholder="Calle y número" autocomplete="off"></label>
   <div id="lugDup" aria-live="polite"></div>
   <fieldset><legend>Sirve para</legend><div class="chk" id="catsNuevo"></div></fieldset>
   <label><span class="lbl-ic"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>Link de Instagram</span><input name="ig" type="url" placeholder="https://instagram.com/…"></label>
@@ -1131,9 +1134,9 @@ function render(){
    <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
    ${r.n?`<div class="c-notas" aria-label="Puntajes de 1 a 5"><span>Accesibilidad <b>${f1(r.acc)}</b>/5</span><span>Servicio <b>${f1(r.servicio)}</b>/5</span><span>Comida <b>${f1(r.comida)}</b>/5</span></div>`:""}
    ${!W&&(p.ig||(!com&&comunidades.length&&!pick)||puedeEditar(p))?`<div class="c-links c-extra">
-     ${p.ig?`<a class="c-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram" data-tip="Ver en Instagram">${IC.ig}</a>`:""}
-     ${!com&&comunidades.length&&!pick?`<button class="c-ico" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad" data-tip="Sumar a una comunidad">${IC.group}</button>`:""}
-     ${puedeEditar(p)?`<button class="c-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}" data-tip="Editar lugar">${IC.edit}</button>`:""}
+     ${!com&&comunidades.length&&!pick?`<button class="c-ext" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad">${IC.group}<span>Sumar a una comunidad</span></button>`:""}
+     ${p.ig?`<a class="c-ext" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram">${IC.ig}<span>Instagram</span></a>`:""}
+     ${puedeEditar(p)?`<button class="c-ext" data-ed="${id}" aria-label="Editar ${esc(p.n)}">${IC.edit}<span>Editar lugar</span></button>`:""}
    </div>`:""}
    ${W?pie(p,w,id,r,com):""}
    </div>
@@ -1451,11 +1454,11 @@ $("#formFb").addEventListener("submit",async e=>{
 });
 // ---------- Duplicados (misma lógica que el servidor) ----------
 const D_VAC=new Set("av avda avenida calle pje pasaje bv blvd boulevard al nro n no numero gral general dr de del la el los las y".split(" "));
-const dNorm=s=>String(s||"").replace(/(\d)[.,](?=\d{3}\b)/g,"$1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const dNorm=s=>String(s||"").replace(/['’`´]/g,"").replace(/(\d)[.,](?=\d{3}\b)/g,"$1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 const dTok=s=>dNorm(s).split(" ").filter(t=>t&&!D_VAC.has(t));
 function dDir(a,b){const ta=dTok(a),tb=dTok(b);const na=ta.filter(t=>/^\d+$/.test(t)),nb=tb.filter(t=>/^\d+$/.test(t));if(!na.length||!nb.length)return false;const pa=ta.filter(t=>!/^\d+$/.test(t)),pb=tb.filter(t=>!/^\d+$/.test(t));return na.some(n=>nb.includes(n))&&pa.some(w=>w.length>2&&pb.includes(w))}
 function dNom(a,b){const G=new Set("parrilla pizzeria pizza cafe cafeteria bar resto restaurante restaurant heladeria helados bodegon cerveceria panaderia confiteria rotiseria casa".split(" "));const x=dTok(a).filter(t=>!G.has(t)).join(" "),y=dTok(b).filter(t=>!G.has(t)).join(" ");return!!x&&!!y&&(x===y||(x.length>=5&&y.length>=5&&(x.includes(y)||y.includes(x))))}
-const esDup=(n,l)=>dDir(n.d,l.d)||(dNom(n.n,l.n)&&dNorm(n.z)===dNorm(l.z));
+const esDup=(n,l)=>dDir(n.d,l.d)||(dNom(n.n,l.n)&&(dNorm(n.z)===dNorm(l.z)||!dNorm(n.d)||!dNorm(l.d)));
 let lugForzar=false,dupT;
 function avisoDup(l){return`<div class="dup-av" role="status"><p><b>Parece que ya está cargado:</b> «${esc(l.n)}»${l.d?`, ${esc(l.d)}`:""}${l.z?` (${esc(l.z)})`:""}.</p><div class="dup-acts"><button type="button" class="btn ghost" data-verdup="${esc(l.id)}">Ver ese lugar</button><button type="button" class="lnk" data-forzar>Es otro lugar</button></div></div>`}
 function chequearDup(){if(editId||lugForzar){$("#lugDup").innerHTML="";return}const f=$("#formLugar");const n={n:f.n.value,d:f.d.value,z:f.z.value};

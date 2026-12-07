@@ -62,7 +62,7 @@ function igValido(v) {
 
 // ---------- Duplicados ----------
 const VACIAS = new Set("av avda avenida calle pje pasaje bv blvd boulevard al nro n no numero gral general dr de del la el los las y".split(" "));
-const norm = s => String(s || "").replace(/(\d)[.,](?=\d{3}\b)/g, "$1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+const norm = s => String(s || "").replace(/['’`´]/g, "").replace(/(\d)[.,](?=\d{3}\b)/g, "$1").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const tokens = s => norm(s).split(" ").filter(t => t && !VACIAS.has(t));
 function mismaDireccion(a, b) {
   const ta = tokens(a), tb = tokens(b);
@@ -77,7 +77,7 @@ function mismoNombre(a, b) {
   const x = tokens(a).filter(t => !G.has(t)).join(" "), y = tokens(b).filter(t => !G.has(t)).join(" ");
   return !!x && !!y && (x === y || (x.length >= 5 && y.length >= 5 && (x.includes(y) || y.includes(x))));
 }
-const esDuplicado = (n, l) => mismaDireccion(n.direccion, l.direccion) || (mismoNombre(n.nombre, l.nombre) && norm(n.zona) === norm(l.zona));
+const esDuplicado = (n, l) => mismaDireccion(n.direccion, l.direccion) || (mismoNombre(n.nombre, l.nombre) && (norm(n.zona) === norm(l.zona) || !norm(n.direccion) || !norm(l.direccion)));
 
 function lugarDesdeBody(b) {
   const nombre = txt(b.nombre, 60);
@@ -87,6 +87,7 @@ function lugarDesdeBody(b) {
   const cats = Array.isArray(b.cats) ? [...new Set(b.cats.filter(c => CATS.includes(c)))] : [];
   if (!nombre) return { err: "Falta el nombre del lugar." };
   if (!zona) return { err: "Falta la zona." };
+  if (!direccion) return { err: "Falta la dirección (calle y número)." };
   if (!cats.length) return { err: "Marcá al menos un momento del día." };
   return { nombre, zona, tipo, direccion, cats: JSON.stringify(cats), ig: igValido(b.ig) };
 }
