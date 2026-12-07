@@ -414,6 +414,7 @@ html:has(.hdr.full){background:#1a2743}
 .hdr-info:hover{background:rgba(255,255,255,.26)}
 .sec-intro:focus{outline:3px solid var(--focus);outline-offset:2px}
 .f-hint{margin:-4px 0 4px!important;border:0!important;padding:0!important;max-width:none!important}
+.f-fld{min-width:0}.f-add{display:flex;gap:8px;margin:2px 0 6px}.f-add[hidden]{display:none}.f-add input{flex:1;min-width:0}.f-add .btn{flex:none;width:auto;min-width:0;padding:0 16px}
 /* Foco (design system): bordó sobre fondos claros, manteca sobre fondos oscuros */
 .sbox input:focus,.sbox input:focus-visible{outline:none!important;border-color:transparent!important}
 input:not([type=radio]):not([type=checkbox]):not([type=file]):focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--focus)}
@@ -846,8 +847,10 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
   <p class="note" id="lugN">Si todavía no está en MorFan, sumalo para que lo vea todo el mundo.</p>
   <label>Nombre<input name="n" required maxlength="60"></label>
   <div class="row2">
-   <label>Zona<select name="z" id="selZ"></select></label><p class="dd-hint f-hint">¿No está tu zona? <button type="button" class="lnk" data-ircfg>Agregala</button></p>
-   <label>Tipo de lugar<select name="t" id="selT"></select></label><p class="dd-hint f-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-ircfg>Agregalo</button></p>
+   <div class="f-fld"><label>Zona<select name="z" id="selZ"></select></label><p class="dd-hint f-hint">¿No está tu zona? <button type="button" class="lnk" data-addin="Z" aria-expanded="false" aria-controls="addZ">Agregala</button></p>
+    <div class="f-add" id="addZ" hidden><input maxlength="40" placeholder="Ej. Castelar" aria-label="Nueva zona" autocomplete="off"><button type="button" class="btn ghost" data-addok="Z">Agregar</button></div></div>
+   <div class="f-fld"><label>Tipo de lugar<select name="t" id="selT"></select></label><p class="dd-hint f-hint">¿No está el tipo de lugar? <button type="button" class="lnk" data-addin="T" aria-expanded="false" aria-controls="addT">Agregalo</button></p>
+    <div class="f-add" id="addT" hidden><input maxlength="40" placeholder="Ej. Parrilla" aria-label="Nuevo tipo de lugar" autocomplete="off"><button type="button" class="btn ghost" data-addok="T">Agregar</button></div></div>
   </div>
   <label>Dirección<input name="d" required maxlength="80" placeholder="Calle y número" autocomplete="off"></label>
   <div id="lugDup" aria-live="polite"></div>
@@ -1359,6 +1362,7 @@ function abrirLugar(id){
   f.n.value=p.n||"";f.d.value=p.d||"";f.ig.value=p.ig||"";
   f.querySelectorAll("[name=cat]").forEach(c=>c.checked=(p.cats||[]).includes(c.value));
  }
+ document.querySelectorAll("#formLugar .f-add").forEach(r=>{r.hidden=true;r.querySelector("input").value=""});document.querySelectorAll("#formLugar [data-addin]").forEach(b=>b.setAttribute("aria-expanded","false"));
  $("#dlgLugar").showModal();
 }
 async function borrarLugar(btn){
@@ -1548,6 +1552,16 @@ $("#formLugar").addEventListener("submit",async e=>{
   $("#dlgLugar").close();await cargar();
  }catch(err){if(err.status===409&&err.data&&err.data.duplicado){const x=err.data.duplicado;$("#lugErr").textContent="";$("#lugDup").innerHTML=avisoDup({id:x.id,n:x.nombre,d:x.direccion,z:x.zona});$("#lugDup").querySelector("button").focus()}else $("#lugErr").textContent=err.message}
 });
+// Agregar zona o tipo desde el formulario de lugar, sin salir
+document.addEventListener("click",e=>{const b=e.target.closest("[data-addin]");if(!b)return;const k=b.dataset.addin,row=$("#add"+k),o=row.hidden;row.hidden=!o;b.setAttribute("aria-expanded",o);if(o)row.querySelector("input").focus()});
+async function agregarEnForm(k){const row=$("#add"+k),inp=row.querySelector("input"),btn=row.querySelector("button"),v=inp.value.trim().replace(/\s+/g," ");if(!v){inp.focus();return}
+ const col=k==="Z"?"zonas":"tipos",lista=k==="Z"?ZONAS:TIPOS,sel=$("#sel"+k),ya=lista().find(x=>x.toLowerCase()===v.toLowerCase());
+ const guard={z:$("#selZ").value,t:$("#selT").value};$("#lugErr").textContent="";
+ if(!ya){btn.disabled=true;try{await api("POST",col,{v});await cargar()}catch(err){btn.disabled=false;$("#lugErr").textContent=err.message;return}btn.disabled=false}
+ const fin=ya||v;$("#selZ").value=guard.z;$("#selT").value=guard.t;if(![...sel.options].some(o=>o.value===fin))sel.add(new Option(fin,fin));sel.value=fin;
+ inp.value="";row.hidden=true;document.querySelector(`[data-addin="${k}"]`).setAttribute("aria-expanded","false");sel.focus();toast(ya?`"${fin}" ya estaba: quedó elegida.`:`Listo, se agregó "${fin}".`)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-addok]");if(b)agregarEnForm(b.dataset.addok)});
+document.addEventListener("keydown",e=>{const r=e.target.closest&&e.target.closest(".f-add");if(r&&e.key==="Enter"){e.preventDefault();agregarEnForm(r.id.slice(3))}});
 for(const [fid,col,lista] of [["#formZ","zonas",ZONAS],["#formT","tipos",TIPOS]]){
  $(fid).addEventListener("submit",async e=>{
   e.preventDefault();const inp=e.target.v,v=inp.value.trim().replace(/\s+/g," ");
