@@ -1005,7 +1005,7 @@ function pie(p,w,id,r,com){const M=st.cat==="mias",W=st.cat==="wish",pickC=st.pi
     ${pick&&!com?`<button class="c-pick" data-cpd="${id}" ${pickAdd.has(id)?"disabled":""}>${pickAdd.has(id)?"✓ Sumado a "+esc(pickC.nombre):"+ Sumar a "+esc(pickC.nombre)}</button>`:""}
     <div class="c-main">
      <button class="c-btn c-heart" data-w="${id}" aria-pressed="${!!w}" aria-label="${w?"Quitar de":"Agregar a"} mi lista Por visitar" title="${w?"En tu lista Por visitar":"Quiero ir"}">${w?IC.heartOn:IC.heart}</button>
-     ${M?`<button class="c-btn c-edit" data-edfb="${esc(mia(p.id).id)}" aria-label="Editar mi opinión sobre ${esc(p.n)}" data-tip="Editar mi opinión">${IC.edit}</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
+     ${M?`<button class="c-btn c-edit" data-edfb="${esc(mia(p.id).id)}" aria-label="Editar mi opinión sobre ${esc(p.n)}" data-tip="Editar mi opinión">${IC.edit}</button>`:mia(p.id)?`<button class="c-btn" data-edfb="${esc(mia(p.id).id)}" aria-label="Editar mi opinión sobre ${esc(p.n)}">Editar opinión</button>`:`<button class="c-btn" data-fb="${id}" aria-label="Opinar sobre ${esc(p.n)}">Opinar</button>`}
     </div>
    </div>`}
 function fechaL(d){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d||"");if(!m)return esc(d||"");return `${+m[3]} de ${["ene.","feb.","mar.","abr.","may.","jun.","jul.","ago.","sept.","oct.","nov.","dic."][+m[2]-1]} de ${m[1]}`}
@@ -1218,7 +1218,7 @@ const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 
 function mia(id){return feedbacks.filter(f=>f.lugar===id&&f.mine).sort((a,b)=>(b.creado||0)-(a.creado||0))[0]}
 function abrirFb(id,fb){
- actual=lugares.find(p=>p.id===id);if(!actual)return;editFb=fb||null;
+ actual=lugares.find(p=>p.id===id);if(!actual)return;if(!fb)fb=mia(id)||null;editFb=fb||null;
  const f=$("#formFb");f.reset();f.sugerencia.value="";notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
  {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
  fotoActual=fb?fotos.find(x=>x.feedback===fb.id)||null:null;fotoCat=fotoActual?fotoActual.cat:"entrada";if(fotoNueva)URL.revokeObjectURL(fotoNueva.url);fotoNueva=null;fotoQuitar=false;
@@ -1514,13 +1514,13 @@ $("#formFb").addEventListener("submit",async e=>{
  const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
  const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
- try{let fbId;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{fbId=(await api("POST","feedback",body)).id}
+ try{let fbId,eraEdit=!!editFb;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{const rr=await api("POST","feedback",body);fbId=rr.id;if(rr.actualizada)eraEdit=true}
   const sug=($("#formFb").sugerencia.value||"").trim();if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(_){}}
   let avisoFoto="";
   if(fotosOn&&fotoNueva){$("#fbErr").textContent="Subiendo la foto…";try{await subirFoto(fbId)}catch(er){avisoFoto=er.message}}
   else if(fotosOn&&fotoQuitar&&fotoActual){try{await api("DELETE","fotos/"+encodeURIComponent(fotoActual.id))}catch(er){avisoFoto=er.message}}
   if(avisoFoto){await cargar();editFb=feedbacks.find(x=>x.id===fbId)||null;$("#fbErr").textContent="Tu opinión se guardó, pero la foto no: "+avisoFoto;return}
-  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar()}
+  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar();toast(eraEdit?"Listo, actualizamos tu opinión.":"¡Gracias! Guardamos tu opinión.")}
  catch(err){$("#fbErr").textContent=err.message}
  finally{ok.disabled=false}
 });

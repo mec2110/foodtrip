@@ -4,7 +4,7 @@
 //   POST   /api/lugares           -> sumar lugar
 //   PUT    /api/lugares/:id       -> editar lugar (quien lo cargó o la administradora)
 //   DELETE /api/lugares/:id       -> borrar lugar y sus opiniones (ídem)
-//   POST   /api/feedback          -> cargar opinión
+//   POST   /api/feedback          -> cargar opinión (si el dispositivo ya opinó sobre ese lugar, la actualiza)
 //   DELETE /api/feedback/:id      -> borrar opinión (quien la cargó o la administradora)
 //   POST   /api/zonas | /api/tipos -> sumar zona o tipo de lugar
 //   DELETE /api/zonas/:v | /api/tipos/:v -> borrar (quien lo creó o la administradora, si no se usa)
@@ -127,6 +127,24 @@ async function migrar(db) {
     if (!v || v.v !== "3") {
       const donde = v ? " WHERE zona LIKE '%caba%'" : ""; // de v2 a v3: solo hay que rehacer CABA
       await db.batch([db.prepare("UPDATE lugares SET geo=0, lat=NULL, lng=NULL" + donde), db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-v','3')")]);
+    }
+  } catch (e) { /* sin cambios */ }
+  // Una opinión por dispositivo y lugar: se queda la más reciente; las fotos de las anteriores pasan a esa
+  try {
+    const u = await db.prepare("SELECT v FROM meta WHERE k='fb-unico'").first();
+    if (!u) {
+      const dup = await db.prepare("SELECT autor, lugar FROM feedback WHERE autor IS NOT NULL GROUP BY autor, lugar HAVING COUNT(*) > 1").all();
+      let borradas = 0;
+      for (const d of dup.results) {
+        const fs = (await db.prepare("SELECT id FROM feedback WHERE autor=? AND lugar=? ORDER BY creado DESC").bind(d.autor, d.lugar).all()).results;
+        const queda = fs[0].id, viejas = fs.slice(1).map(x => x.id);
+        for (const v of viejas) {
+          await db.batch([db.prepare("UPDATE fotos SET feedback=? WHERE feedback=?").bind(queda, v), db.prepare("DELETE FROM feedback WHERE id=?").bind(v)]);
+          borradas++;
+        }
+      }
+      await db.prepare("CREATE UNIQUE INDEX IF NOT EXISTS feedback_unica ON feedback(autor, lugar)").run();
+      await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('fb-unico',?)").bind(String(borradas)).run();
     }
   } catch (e) { /* sin cambios */ }
   migrado = true;
@@ -362,6 +380,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (body.checks && typeof body.checks === "object")
           for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
+        // Si este dispositivo ya opinó sobre el lugar, se actualiza esa opinión (una por persona)
+        const previa = await db.prepare("SELECT id FROM feedback WHERE autor=? AND lugar=? ORDER BY creado DESC").bind(yo, lugar).first();
+        if (previa) {
+          await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
+            .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
+                  fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), previa.id).run();
+          return json({ ok: true, id: previa.id, actualizada: true });
+        }
         const nid = nuevoId("f");
         await db.prepare("INSERT INTO feedback (id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(nid, lugar, body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
