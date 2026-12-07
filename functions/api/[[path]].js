@@ -120,6 +120,10 @@ async function migrar(db) {
     ]);
   }
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
+  try {
+    const v = await db.prepare("SELECT v FROM meta WHERE k='geo-v'").first();
+    if (!v || v.v !== "2") await db.batch([db.prepare("UPDATE lugares SET geo=0, lat=NULL, lng=NULL"), db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-v','2')")]);
+  } catch (e) { /* sin cambios */ }
   migrado = true;
 }
 const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","vegetariano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
@@ -167,31 +171,50 @@ async function avisarPorMail(env, texto, asunto = "Nuevo comentario sobre MorFan
 // Ubicación aproximada de cada lugar (para "Más cerca mío"). Usa Nominatim de OpenStreetMap
 // respetando su política: 1 consulta por vez, como mucho una cada 2 segundos, User-Agent propio
 // y resultado guardado en la base para no repetir. Se apaga con la variable GEO_OFF.
+const sinTildes = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const esperar = (ms) => new Promise((r) => setTimeout(r, ms));
+async function nominatim(params) {
+  const u = "https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=5&countrycodes=ar&" + params;
+  const r = await fetch(u, { headers: { "User-Agent": "MorFan/1.0 (https://foodtrip-ace.pages.dev)", "Accept-Language": "es" } });
+  if (!r.ok) throw new Error("nominatim " + r.status);
+  return await r.json();
+}
+// Un resultado sirve solo si su dirección menciona la zona del lugar (barrio, localidad o partido).
+function enZona(res, zona) {
+  const z = sinTildes(zona).trim();
+  if (!z) return true;
+  const a = res.address || {};
+  const partes = [a.suburb, a.neighbourhood, a.quarter, a.city_district, a.town, a.city, a.village, a.municipality, a.county, a.state_district, res.display_name].map(sinTildes);
+  return partes.some((t) => t && t.includes(z));
+}
 async function geocodificar(env, db, l) {
-  const q = [l.direccion, l.zona, "Buenos Aires", "Argentina"].filter(Boolean).join(", ");
-  let lat = null, lng = null;
+  const dir = String(l.direccion || "").trim(), zona = String(l.zona || "").trim();
+  let lat = null, lng = null, ok = false;
+  const intentos = [];
+  if (dir) intentos.push("q=" + encodeURIComponent([dir, zona, "Argentina"].filter(Boolean).join(", ")));
+  if (dir && zona) intentos.push("street=" + encodeURIComponent(dir) + "&city=" + encodeURIComponent(zona));
+  if (zona) intentos.push("q=" + encodeURIComponent(zona + ", Argentina"));
   try {
-    const r = await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=ar&q=" + encodeURIComponent(q), {
-      headers: { "User-Agent": "MorFan/1.0 (https://foodtrip-ace.pages.dev)", "Accept-Language": "es" },
-    });
-    if (r.ok) { const j = await r.json(); if (j[0]) { lat = +j[0].lat; lng = +j[0].lon; } }
-  } catch (e) { /* sin conexión: se reintenta más adelante */ return; }
+    for (let i = 0; i < intentos.length && !ok; i++) {
+      if (i) await esperar(1100); // máx. 1 consulta por segundo (política de Nominatim)
+      const rs = await nominatim(intentos[i]);
+      const r = rs.find((x) => enZona(x, zona));
+      if (r) { lat = +r.lat; lng = +r.lon; ok = true; }
+    }
+  } catch (e) { return; } // sin conexión o límite: se reintenta más adelante
   await db.prepare("UPDATE lugares SET lat=?, lng=?, geo=1 WHERE id=?").bind(lat, lng, l.id).run();
 }
 async function geoPendiente(env, db, lote = 1) {
   if (env.GEO_OFF) return;
-  if (lote > 1) {
-    const ls = (await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND direccion IS NOT NULL AND direccion<>'' LIMIT ?").bind(lote).all()).results;
-    for (const l of ls) { await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(Date.now())).run(); await geocodificar(env, db, l); await new Promise(r => setTimeout(r, 1200)); }
-    return;
-  }
   const ahora = Date.now();
   const m = await db.prepare("SELECT v FROM meta WHERE k='geo-ultimo'").first().catch(() => null);
-  if (m && ahora - Number(m.v) < 2000) return;
-  const l = await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND direccion IS NOT NULL AND direccion<>'' LIMIT 1").first();
-  if (!l) return;
-  await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(ahora)).run();
-  await geocodificar(env, db, l);
+  if (m && ahora - Number(m.v) < 4000) return;
+  const ls = (await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND ((direccion IS NOT NULL AND direccion<>'') OR (zona IS NOT NULL AND zona<>'')) LIMIT ?").bind(lote).all()).results;
+  for (const l of ls) {
+    await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-ultimo',?)").bind(String(Date.now())).run();
+    await geocodificar(env, db, l);
+    await esperar(1100);
+  }
 }
 export async function onRequest({ request, env, params, waitUntil }) {
   if (!env.DB) return error("Falta conectar la base de datos (binding DB).", 500);
@@ -229,7 +252,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-"),
         com ? pq.bind(com) : pq,
       ]);
-      if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 15 : 1).catch(() => {}));
+      if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 5 : 1).catch(() => {}));
       return json({
         admin,
         comunidad: com,

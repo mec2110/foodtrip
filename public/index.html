@@ -566,11 +566,35 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
 .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 14px}.meta-row .meta{margin:0}
 .cerca-b{display:inline-flex;align-items:center;gap:4px;min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 12px Inter,system-ui,sans-serif;cursor:pointer;flex:none}
 .cerca-b[aria-pressed=true]{background:var(--tomatoD);border-color:var(--tomatoD);color:#fff}
+
+/* Menú hamburguesa (solo mobile) */
+.hdr-menu{display:none;position:absolute;left:-6px;top:-10px;z-index:3;place-items:center;width:44px;height:44px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.9);cursor:pointer}
+.hdr-menu:hover{background:rgba(255,255,255,.12);color:#fff}.hdr-menu:focus-visible{outline:2px solid var(--focusOnDark);outline-offset:-2px}
+@media(max-width:760px){.hdr:not(.full) .hdr-menu{display:grid}.hdr-back{display:none!important}
+ .momb.solo-tit{pointer-events:none;border:0!important;background:transparent!important;justify-content:center!important;padding:0 8px!important;width:auto!important;max-width:100%;opacity:1;color:#fff;font-weight:600}
+ .momb.solo-tit .momv,.momb.solo-tit #momIc{display:none}.momb.solo-tit #lM{text-align:center}}
+dialog.menu-side{margin:0;inset:0 auto 0 0;height:100dvh;max-height:100dvh;width:min(300px,84vw);max-width:none;border:0;border-radius:0 20px 20px 0;padding:0;background:var(--card);color:var(--ink);animation:menuIn .2s ease-out}
+dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
+@keyframes menuIn{from{transform:translateX(-100%)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){dialog.menu-side{animation:none}}
+.menu-in{display:flex;flex-direction:column;gap:4px;padding:calc(14px + env(safe-area-inset-top)) 14px 20px}
+.menu-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px;background:var(--deep);border-radius:14px;padding:10px 6px 10px 14px}
+.menu-logo{height:30px}
+.menu-x{width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:#fff;font:400 28px/1 Inter,system-ui,sans-serif;cursor:pointer}
+.menu-i{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 12px;border:0;border-radius:12px;background:transparent;color:var(--ink);font:500 14px Inter,system-ui,sans-serif;text-align:left;text-decoration:none;cursor:pointer}
+.menu-i:hover{background:var(--line)}.menu-i[aria-current=true]{background:var(--amberBg);font-weight:700}
+.menu-i .icm,.menu-i svg{width:22px;height:22px;flex:none}
+.menu-home{font-weight:700}
+.menu-sub{margin:12px 12px 2px;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted,#6b5547)}
+.menu-mom{display:flex;flex-direction:column;gap:2px}
+.menu-info{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:6px;color:var(--pri)}
+.empty-ib{display:block;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
 </style>
 </head>
 <body>
 <header class="hdr">
  <div class="hdr-in">
+  <button type="button" class="hdr-menu" id="menuB" aria-haspopup="dialog" aria-controls="dlgMenu" aria-label="Abrir menú"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <a class="hdr-back" href="#inicio" data-home aria-label="Volver al inicio" title="Volver al inicio"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg></a>
   <div class="hdr-top">
    <div class="hdr-left"></div>
@@ -667,6 +691,13 @@ select{appearance:none;-webkit-appearance:none;padding-right:32px!important;back
  </form>
 </dialog>
 
+<dialog id="dlgMenu" class="menu-side" aria-labelledby="menuT"><div class="menu-in">
+ <div class="menu-h"><img src="img/morfan.svg" alt="" class="menu-logo"><h2 id="menuT" class="sr">Menú</h2><button type="button" class="menu-x" data-close aria-label="Cerrar menú">×</button></div>
+ <a class="menu-i menu-home" href="#inicio" data-home><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>Inicio</a>
+ <p class="menu-sub">¿Qué buscás?</p>
+ <nav aria-label="Momento del día" id="menuMom" class="menu-mom"></nav>
+ <button type="button" class="menu-i menu-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
+</div></dialog>
 <dialog id="dlgVer" aria-labelledby="verT"><div class="dlg"><div class="dlg-h"><h2 id="verT"></h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="verL"></div></div></dialog>
 
 <dialog id="dlgInfo" aria-labelledby="infoT"><div class="dlg info">
@@ -999,10 +1030,26 @@ function estado(res){return res.n?`${res.txt} · ${res.n} ${res.n>1?"visitas":"v
 /* Ilustraciones provisorias en el estilo del helado (se reemplazan por las definitivas) */
 // Ilustraciones temporales (las anteriores siguen en img/*.svg por si se vuelve atrás)
 const ILU={heladeria:"img/tmp/helado.svg",desayuno:"img/tmp/desayuno.webp",brunch:"img/tmp/brunch.webp",almuerzo:"img/tmp/almuerzo.webp",merienda:"img/tmp/merienda.webp",cena:"img/tmp/cena.webp"};
+// Filtros independientes por sección (Explorar, Por visitar, Mis opiniones y cada comunidad)
+const filtrosPor={};let secPrev=null,snapPrev=null,yoPos=null;
+function secKey(){return st.cat==="wish"?"wish":st.cat==="mias"?"mias":(typeof com!=="undefined"&&com)?"com:"+com:"explorar"}
+function snapF(){return{zonas:[...st.zonas],tipos:[...st.tipos],acc:[...st.acc],dieta:[...st.dieta],q:st.q,orden:st.orden}}
+function cambiarSeccionFiltros(){
+ const k=secKey();
+ if(secPrev!==null&&k!==secPrev){
+  const ahora=snapF(),intencional=JSON.stringify(ahora)!==JSON.stringify(snapPrev);
+  filtrosPor[secPrev]=snapPrev;
+  if(!intencional){const f=filtrosPor[k]||{zonas:[],tipos:[],acc:[],dieta:[],q:"",orden:"acc"};
+   st.zonas=new Set(f.zonas);st.tipos=new Set(f.tipos);st.acc=new Set(f.acc);st.dieta=new Set(f.dieta);st.q=f.q;st.orden=f.orden==="cerca"&&!yoPos?"acc":f.orden;
+   const q=$("#q");if(q)q.value=st.q;const hq=$("#hq");if(hq)hq.value=st.q;const o=$("#orden");if(o)o.value=st.orden}
+ }
+ secPrev=k;snapPrev=snapF();
+}
 function render(){
+ cambiarSeccionFiltros();
  document.querySelectorAll("[data-di]").forEach(b=>b.setAttribute("aria-pressed",st.dieta.has(b.dataset.di)));
  const VAMOS={heladeria:"¿Dónde tomamos un helado hoy?",desayuno:"¿Dónde desayunamos hoy?",brunch:"¿Dónde hacemos brunch hoy?",almuerzo:"¿Dónde almorzamos hoy?",merienda:"¿Dónde merendamos hoy?",cena:"¿Dónde cenamos hoy?",todos:"Todos los momentos",mias:"Mis opiniones"};
- $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");
+ $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");$("#menuMom").innerHTML=CATSM().map(([k,l])=>`<button class="menu-i" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");{const mob=matchMedia("(max-width:760px)").matches;const mp=$("#momPill");mp.disabled=mob;mp.classList.toggle("solo-tit",mob)}
  $("#momIc").innerHTML=ILU[st.cat]?`<img class="mom-ilu" src="${ILU[st.cat]}" alt="">`:icm(st.cat);$("#momPill").classList.toggle("con-ilu",!!ILU[st.cat]);
  
  const RESP={heladeria:"Heladerías",desayuno:"Para desayunar",brunch:"Para brunchear",almuerzo:"Para almorzar",merienda:"Para merendar",cena:"Para cenar"};
@@ -1089,7 +1136,7 @@ function render(){
    ${W?pie(p,w,id,r,com):""}
    </div>
    ${W?"":pie(p,w,id,r,com)}
-  </article>`}).join(""):`<div class="empty">${CA&&!M&&!W?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Todavía no hay lugares en ${esc(CA.nombre)}</p><p>¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?"Todavía no opinaste. Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.":W&&!nW?`<img class="empty-i" src="img/vacio.svg" alt=""><p class="empty-t">Tu lista Por visitar está vacía</p><p>Tocá ♡ en cualquier lugar para guardarlo acá.</p>`:`<img class="empty-i" src="img/sin-resultados.svg" alt=""><p class="empty-t">No hay lugares con estos filtros</p><p>Probá sacar algún filtro o buscar otra cosa. Y si conocés uno que falta, sumalo.</p><div class="empty-a">${(st.q.trim()||st.zonas.size||st.tipos.size||st.acc.size||st.dieta.size)?`<button class="btn ghost" data-limpiar>Limpiar filtros</button>`:""}<button class="btn primary add-b" data-nuevo2><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button></div>`}</div>`;
+  </article>`}).join(""):`<div class="empty">${CA&&!M&&!W?`<button type="button" class="empty-ib" data-comadd="${esc(CA.id)}" tabindex="-1" aria-hidden="true"><img class="empty-i" src="img/vacio.svg" alt=""></button><p class="empty-t">Todavía no hay lugares en ${esc(CA.nombre)}</p><p>¿Cómo querés sumarlos?</p><div class="empty-a"><button class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button><button class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button></div>`:M?`<button type="button" class="empty-ib" data-tab="explorar" tabindex="-1" aria-hidden="true"><img class="empty-i" src="img/vacio.svg" alt=""></button><p class="empty-t">Todavía no opinaste</p><p>Cuando vayas a un lugar, contá cómo te fue: ayuda mucho a quien va después.</p><div class="empty-a"><button class="btn primary" data-tab="explorar">Buscar un lugar para opinar</button></div>`:W&&!nW?`<button type="button" class="empty-ib" data-tab="explorar" tabindex="-1" aria-hidden="true"><img class="empty-i" src="img/vacio.svg" alt=""></button><p class="empty-t">Tu lista Por visitar está vacía</p><p>Tocá ♡ en cualquier lugar para guardarlo acá.</p><div class="empty-a"><button class="btn primary" data-tab="explorar">Explorar lugares</button></div>`:`<button type="button" class="empty-ib" data-nuevo2 tabindex="-1" aria-hidden="true"><img class="empty-i" src="img/sin-resultados.svg" alt=""></button><p class="empty-t">No hay lugares con estos filtros</p><p>Probá sacar algún filtro o buscar otra cosa. Y si conocés uno que falta, sumalo.</p><div class="empty-a">${(st.q.trim()||st.zonas.size||st.tipos.size||st.acc.size||st.dieta.size)?`<button class="btn ghost" data-limpiar>Limpiar filtros</button>`:""}<button class="btn primary add-b" data-nuevo2><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button></div>`}</div>`;
 }
 
 const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" fill="currentColor" stroke="none"/></svg>',
@@ -1163,6 +1210,8 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")cerrarDD()});
 document.addEventListener("click",e=>{
  if(!e.target.closest(".dd"))cerrarDD();
  const t=e.target.closest("button,a");if(!t)return;
+ if(t.id==="menuB"){$("#dlgMenu").showModal();return}
+ if(t.closest("#dlgMenu")&&!t.hasAttribute("data-close")){$("#dlgMenu").close()}
  if(t.classList.contains("ddb")){const ab=t.getAttribute("aria-expanded")==="true";cerrarDD(t);t.setAttribute("aria-expanded",String(!ab));$("#"+t.getAttribute("aria-controls")).hidden=ab;return}
  if(t.closest("#pA"))cerrarDD();
  if(t.hasAttribute("data-home")){e.preventDefault();cerrarDD();st.elegido=false;try{history.replaceState(null,"",location.pathname+location.search)}catch(_){}render();window.scrollTo(0,0);return}
@@ -1214,15 +1263,14 @@ $("#hq").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();e
 $("#welS").addEventListener("submit",e=>{e.preventDefault();const v=$("#wq").value.trim();if(!v)return;st.q=v;$("#q").value=v;st.cat="todos";st.tipos.clear();st.elegido=true;try{history.replaceState(null,"","#todos")}catch(_){}render();$("#meta").scrollIntoView({block:"start"})});
 $("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#meta").scrollIntoView({behavior:"smooth",block:"start"})}});
 $("#orden").addEventListener("change",e=>{const v=e.target.value;if(v==="cerca"){pedirUbicacion(e.target)}else{st.orden=v;render()}});
-let yoPos=null;
 $("#cercaB").addEventListener("click",()=>{if(st.orden==="cerca"){st.orden="acc";$("#orden").value="acc";render();return}$("#orden").value="cerca";pedirUbicacion($("#orden"))});
 function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dg=r(b.lng-a.lng),h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function kmTxt(km){return km==null?"":km<1?`a ${Math.round(km*10)*100} m`:`a ${km<10?km.toFixed(1).replace(".",","):Math.round(km)} km`}
 function pedirUbicacion(sel){
  if(!("geolocation" in navigator)){toast("Tu navegador no permite usar tu ubicación.");sel.value=st.orden;return}
  toast("Buscando tu ubicación…");
- navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();toast("Ordenado por cercanía.")},
-  err=>{sel.value=st.orden==="cerca"?"acc":st.orden;if(st.orden==="cerca")st.orden="acc";toast(err.code===1?"Para ordenar por cercanía, permití el acceso a tu ubicación en el navegador.":"No pudimos obtener tu ubicación. Probá de nuevo.");render()},{enableHighAccuracy:false,timeout:10000,maximumAge:300000})}
+ navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();const ac=p.coords.accuracy||0;toast(ac>2000?`Ordenado por cercanía. Ojo: tu navegador da una ubicación aproximada (±${Math.round(ac/1000)} km); en el celu suele ser más precisa.`:"Ordenado por cercanía.")},
+  err=>{sel.value=st.orden==="cerca"?"acc":st.orden;if(st.orden==="cerca")st.orden="acc";toast(err.code===1?"Para ordenar por cercanía, permití el acceso a tu ubicación en el navegador.":"No pudimos obtener tu ubicación. Probá de nuevo.");render()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
 
 function mensaje(){
@@ -1261,19 +1309,19 @@ async function borrarLugar(btn){
  catch(err){btn.classList.remove("arm");btn.textContent="Eliminar lugar";$("#lugErr").textContent=err.message}
 }
 /* ---------- Comunidades ---------- */
-function cambiarCom(id){com=id;LS.set("ft_com",id);st.zonas.clear();st.tipos.clear();listo=false;lugares=[];feedbacks=[];render();cargar()}
+function cambiarCom(id){com=id;LS.set("ft_com",id);listo=false;lugares=[];feedbacks=[];render();cargar()}
 function linkInv(c){return APP_URL+"?unirse="+encodeURIComponent(c.token)}
 const momentoBase=()=>{const c=[st.prev,(()=>{try{return localStorage.getItem("ft_cat")}catch(e){return null}})()].find(x=>x&&x!=="wish"&&x!=="mias"&&esCat(x));return c||H};
 function irTab(k){
  if(k==="com"){st.vista="com"}
- else{st.vista="lista";if(com){com=null;LS.set("ft_com",null);st.zonas.clear();st.tipos.clear();listo=false;lugares=[];feedbacks=[];cargar()}
+ else{st.vista="lista";if(com){com=null;LS.set("ft_com",null);listo=false;lugares=[];feedbacks=[];cargar()}
   if(k==="explorar"){if(st.cat==="wish"||st.cat==="mias")st.cat=momentoBase()}
   else{if(st.cat!=="wish"&&st.cat!=="mias")st.prev=st.cat;st.cat=k}}
  st.elegido=true;try{history.replaceState(null,"",k==="com"?"#comunidades":"#"+st.cat)}catch(_){}
  render();window.scrollTo(0,0)}
 function vistaCom(){
  const intro=`<h2 class="sr">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>`;
- if(!comunidades.length)return intro+`<section class="com-new"><img class="com-new-i" src="img/sin-comunidades.svg" alt="" width="120" height="100"><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala y compartí el link por WhatsApp.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
+ if(!comunidades.length)return intro+`<section class="com-new"><button type="button" class="empty-ib" data-comnueva tabindex="-1" aria-hidden="true"><img class="com-new-i" src="img/sin-comunidades.svg" alt="" width="120" height="100"></button><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala y compartí el link por WhatsApp.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
  const tarjetas=comunidades.map(c=>{const n=esc(c.nombre);return`<article class="com-c2"><div class="com-h"><div class="com-t"><h3><button type="button" class="com-nom" data-com="${esc(c.id)}">${n}</button></h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}</p></div>
   <div class="com-a2"><button type="button" class="com-ib" data-comadd="${esc(c.id)}" aria-label="Sumar un lugar a ${n}" data-tip="Sumar lugar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg></button><button type="button" class="com-ib" data-invc="${esc(c.id)}" aria-label="Invitar a ${n}" data-tip="Invitar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19.5C3.6 15.9 6.2 13.8 9.5 13.8C12.8 13.8 15.4 15.9 16 19.5"/><path d="M19 8.5V14M16.25 11.25H21.75"/></svg></button><button type="button" class="com-ib" data-salirc="${esc(c.id)}" aria-label="Salir de ${n}" data-tip="Salir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4H6.5C5.4 4 4.5 4.9 4.5 6V18C4.5 19.1 5.4 20 6.5 20H9.5"/><path d="M14.5 8L19 12L14.5 16M19 12H9.5"/></svg></button></div></div></article>`}).join("");
  return intro+`<div class="com-l">${tarjetas}</div><div class="com-crear"><button type="button" class="btn primary" data-comnueva>Crear comunidad</button></div>`}
@@ -1369,7 +1417,7 @@ async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
 
-function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba, buscá o usá Filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
+function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba (en el celu, desde el menú ☰), buscá o usá Filtros. Cada sección guarda sus propios filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
  if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
 document.addEventListener("click",e=>{const tg=e.target.closest("[data-tg]");if(tg){const id=tg.dataset.tg,o=!abiertas.has(id);o?abiertas.add(id):abiertas.delete(id);const art=tg.closest("article");art.classList.toggle("open",o);art.querySelector(".c-mas").hidden=!o;art.querySelectorAll("[data-tg]").forEach(b=>{b.setAttribute("aria-expanded",o);const sp=b.querySelector("span");if(sp)sp.textContent=o?"Ver menos":"Ver más";if(b.hasAttribute("aria-label"))b.setAttribute("aria-label",(o?"Ver menos":"Ver más")+b.getAttribute("aria-label").replace(/^Ver (más|menos)/,""))});ajustarDest();return}if(e.target.closest("[data-limpiar]")){st.q="";$("#q").value="";st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}if(e.target.closest("[data-nuevo2]")){$("#nuevo").click();return}
  const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
