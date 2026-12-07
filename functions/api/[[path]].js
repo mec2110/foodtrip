@@ -123,7 +123,10 @@ async function migrar(db) {
   await db.prepare("CREATE INDEX IF NOT EXISTS lugares_comunidad ON lugares(comunidad)").run();
   try {
     const v = await db.prepare("SELECT v FROM meta WHERE k='geo-v'").first();
-    if (!v || v.v !== "2") await db.batch([db.prepare("UPDATE lugares SET geo=0, lat=NULL, lng=NULL"), db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-v','2')")]);
+    if (!v || v.v !== "3") {
+      const donde = v ? " WHERE zona LIKE '%caba%'" : ""; // de v2 a v3: solo hay que rehacer CABA
+      await db.batch([db.prepare("UPDATE lugares SET geo=0, lat=NULL, lng=NULL" + donde), db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('geo-v','3')")]);
+    }
   } catch (e) { /* sin cambios */ }
   migrado = true;
 }
@@ -182,14 +185,17 @@ async function nominatim(params) {
 }
 // Un resultado sirve solo si su dirección menciona la zona del lugar (barrio, localidad o partido).
 function enZona(res, zona) {
-  const z = sinTildes(zona).trim();
-  if (!z) return true;
+  const base = sinTildes(zona).replace(/\(.*?\)/g, "").trim();
+  if (!base) return true;
+  const claves = [base];
+  if (/\bcaba\b|capital federal/.test(sinTildes(zona))) claves.push("ciudad autonoma de buenos aires");
   const a = res.address || {};
   const partes = [a.suburb, a.neighbourhood, a.quarter, a.city_district, a.town, a.city, a.village, a.municipality, a.county, a.state_district, res.display_name].map(sinTildes);
-  return partes.some((t) => t && t.includes(z));
+  return partes.some((t) => t && claves.some((z) => t.includes(z)));
 }
 async function geocodificar(env, db, l) {
-  const dir = String(l.direccion || "").trim(), zona = String(l.zona || "").trim();
+  const dir = String(l.direccion || "").trim(), zonaOrig = String(l.zona || "").trim();
+  const zona = /\bcaba\b/i.test(zonaOrig) ? (zonaOrig.replace(/\(.*?\)/g, "").trim().replace(/^caba$/i, "") || "Ciudad Autónoma de Buenos Aires") + (/^caba$/i.test(zonaOrig) ? "" : ", Ciudad Autónoma de Buenos Aires") : zonaOrig;
   let lat = null, lng = null, ok = false;
   const intentos = [];
   if (dir) intentos.push("q=" + encodeURIComponent([dir, zona, "Argentina"].filter(Boolean).join(", ")));
@@ -199,7 +205,7 @@ async function geocodificar(env, db, l) {
     for (let i = 0; i < intentos.length && !ok; i++) {
       if (i) await esperar(1100); // máx. 1 consulta por segundo (política de Nominatim)
       const rs = await nominatim(intentos[i]);
-      const r = rs.find((x) => enZona(x, zona));
+      const r = rs.find((x) => enZona(x, zonaOrig));
       if (r) { lat = +r.lat; lng = +r.lon; ok = true; }
     }
   } catch (e) { return; } // sin conexión o límite: se reintenta más adelante
