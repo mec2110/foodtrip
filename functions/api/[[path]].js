@@ -7,6 +7,7 @@
 //   POST   /api/feedback          -> cargar opinión (si el dispositivo ya opinó sobre ese lugar, la actualiza)
 //   DELETE /api/feedback/:id      -> borrar opinión (quien la cargó o la administradora)
 //   POST   /api/zonas | /api/tipos -> sumar zona o tipo de lugar
+//   POST   /api/lugares/:id/ig   -> sumar el Instagram si el lugar no lo tiene (cualquiera; avisa por mail)
 //   DELETE /api/zonas/:v | /api/tipos/:v -> borrar (quien lo creó o la administradora, si no se usa)
 //   GET    /api/data?c=ID         -> lo mismo, pero solo de esa comunidad (hay que ser miembro)
 //   POST   /api/comunidades       -> crear comunidad (devuelve el token de invitación)
@@ -551,6 +552,22 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (ya) return error(`"${v}" ya existe.`, 409);
       await db.prepare(`INSERT INTO ${recurso} (v,autor,creado) VALUES (?,?,?)`).bind(v, yo, Date.now()).run();
       return json({ ok: true }, 201);
+    }
+
+    // Sumar el Instagram de un lugar que no lo tiene (cualquier persona); avisa por mail a la administradora
+    if (recurso === "lugares" && id && path[2] === "ig" && metodo === "POST") {
+      if (!yo) return error("Falta el identificador del dispositivo.", 400);
+      const b = body || {};
+      const m = String(b.ig || "").trim().match(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/([A-Za-z0-9._]{1,30})\/?(?:[?#].*)?$/i) || String(b.ig || "").trim().match(/^@?([A-Za-z0-9._]{1,30})$/);
+      if (!m || /^(p|reel|reels|stories|explore)$/i.test(m[1])) return error("Pegá el link del perfil del lugar, por ejemplo instagram.com/nombredellugar.", 400);
+      const ig = `https://www.instagram.com/${m[1]}/`;
+      const l = await db.prepare("SELECT nombre, ig FROM lugares WHERE id=?").bind(id).first();
+      if (!l) return error("No encontramos el lugar.", 404);
+      if (l.ig) return error("Este lugar ya tiene Instagram.", 409);
+      await db.prepare("UPDATE lugares SET ig=? WHERE id=? AND (ig IS NULL OR ig='')").bind(ig, id).run();
+      const p = avisarPorMail(env, `Alguien sumó el Instagram de ${l.nombre}:\n${ig}`, "Instagram nuevo en MorFan", "Si no es el correcto, corregilo en la app con «Editar lugar» en modo administradora.");
+      if (waitUntil) waitUntil(p); else await p;
+      return json({ ok: true, ig });
     }
 
     // Borrar zona o tipo (quien lo creó o la administradora), solo si ningún lugar lo usa

@@ -607,7 +607,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .com-new .empty-ib,.empty-ib{display:block;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
 .c-extra{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;max-width:100%}
 .c-ext{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:light-dark(var(--tomatoD),#fecf77);font:600 12px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;max-width:100%;box-sizing:border-box}
-.c-ext:hover{background:rgba(201,54,31,.08)}@media(max-width:760px){.c-ext-ico{width:36px;padding:0;justify-content:center;border-radius:50%}.c-ext-ico span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}.c-ext svg{width:18px;height:18px;flex:none}
+.c-ext:hover{background:rgba(201,54,31,.08)}.c-ig-add{position:relative}.c-plus{position:absolute;top:-5px;right:-5px;width:16px;height:16px;border-radius:50%;background:var(--pri);color:var(--onAcc);font:700 12px/16px Inter,sans-serif;text-align:center}@media(min-width:761px){.c-plus{display:none}}@media(max-width:760px){.c-ext-ico{width:36px;padding:0;justify-content:center;border-radius:50%}.c-ext-ico span:not(.c-plus){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}.c-ext svg{width:18px;height:18px;flex:none}
 /* Barra inferior: ícono activo relleno con una pequeña animación */
 #tabbar .tab svg *{transition:fill .3s ease,stroke .3s ease}
 #tabbar .tab[aria-current=true] svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -905,6 +905,13 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  </div>
 </dialog>
 
+<dialog id="dlgIg" aria-labelledby="igT"><form class="dlg f" id="formIg" novalidate>
+  <h2 id="igT">Sumar Instagram</h2>
+  <p class="dd-hint" id="igSub">Pegá el link del perfil del lugar. Lo va a ver toda la comunidad.</p>
+  <label>Link de Instagram<input name="ig" type="url" inputmode="url" placeholder="https://instagram.com/…" autocomplete="off" required></label>
+  <p class="err" id="igErr" role="alert"></p>
+  <div class="acts"><button type="submit" class="btn primary">Guardar</button><button type="button" class="btn ghost" data-close>Cancelar</button></div>
+ </form></dialog>
 <dialog id="dlgCp" aria-labelledby="cpT">
  <div class="dlg f">
   <div class="dlg-h"><h2 id="cpT">Sumar a una comunidad</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div>
@@ -1191,9 +1198,9 @@ function render(){
    <div class="c-mas" id="mas-${id}"${abiertas.has(p.id)?"":" hidden"}>
    <div class="c-st ${r.cls}">${IC.award}${r.n?`<span class="c-sum">${esc(sintesis(id))}</span><button class="c-op" data-ver="${id}" aria-label="Ver ${r.n} ${r.n>1?"opiniones":"opinión"}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>${r.n>1?"Ver "+r.n:"Ver"}</span></button>`:`<span>${estado(r)}</span>`}</div>
    ${r.n?`<div class="c-notas" aria-label="Puntajes de 1 a 5"><span>Accesibilidad <b>${f1(r.acc)}</b>/5</span><span>Servicio <b>${f1(r.servicio)}</b>/5</span><span>Comida <b>${f1(r.comida)}</b>/5</span></div>`:""}
-   ${!W&&(p.ig||(!com&&comunidades.length&&!pick)||puedeEditar(p))?`<div class="c-links c-extra">
+   ${!W?`<div class="c-links c-extra">
      ${!com&&comunidades.length&&!pick?`<button class="c-ext" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad">${IC.group}<span>Sumar a una comunidad</span></button>`:""}
-     ${p.ig?`<a class="c-ext c-ext-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram">${IC.ig}<span>Instagram</span></a>`:""}
+     ${p.ig?`<a class="c-ext c-ext-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram">${IC.ig}<span>Instagram</span></a>`:`<button class="c-ext c-ext-ico c-ig-add" data-igadd="${id}" aria-label="Sumar el Instagram de ${esc(p.n)}">${IC.ig}<b class="c-plus" aria-hidden="true">+</b><span>Sumar Instagram</span></button>`}
      ${puedeEditar(p)?`<button class="c-ext c-ext-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}">${IC.edit}<span>Editar lugar</span></button>`:""}
    </div>`:""}
    ${W?pie(p,w,id,r,com):""}
@@ -1300,6 +1307,7 @@ document.addEventListener("click",e=>{
  else if(t.dataset.ti){st.tipos.has(t.dataset.ti)?st.tipos.delete(t.dataset.ti):st.tipos.add(t.dataset.ti);render()}
  else if(t.id==="cfg"){$("#cfgErr").textContent="";$("#dlgCfg").showModal()}
  else if(t.dataset.w){const id=t.dataset.w;if(wish[id]&&st.cat==="wish"){const p=lugares.find(x=>x.id===id);deshacer={id,obj:wish[id],n:p?p.n:"El lugar"}}setWish(id,wish[id]?null:{lugar:id,visitado:false,agregado:Date.now()})}
+ else if(t.dataset.igadd)abrirIg(t.dataset.igadd);
  else if(t.dataset.cp)abrirCp(t.dataset.cp);
  else if(t.dataset.cpto)copiarA(t);
  else if(t.id==="invCopy")copiarInv();
@@ -1504,6 +1512,10 @@ document.addEventListener("click",e=>{const dl=e.target.closest(".dmini");if(dl)
  const r=e.target.closest("[data-rm]");if(r){const v=r.dataset.v;({ac:st.acc,di:st.dieta,z:st.zonas,ti:st.tipos})[r.dataset.rm].delete(v);render();const n=$("#activos .chip");(n||$("#filB")).focus()}});
 // X para cerrar en todas las ventanas que no la tienen (celu y web)
 document.querySelectorAll("dialog").forEach(d=>{if(d.querySelector(".dlg-x,.menu-x,.vz-b"))return;const c=d.querySelector(".dlg");if(!c)return;const b=document.createElement("button");b.type="button";b.className="dlg-x dlg-xa";b.setAttribute("data-close","");b.setAttribute("aria-label","Cerrar");b.textContent="×";c.prepend(b)});
+let igId=null;function abrirIg(id){const p=lugares.find(x=>x.id===id);if(!p)return;igId=id;$("#igT").textContent="Sumar el Instagram de "+p.n;$("#formIg").reset();$("#igErr").textContent="";$("#dlgIg").showModal();$("#formIg [name=ig]").focus()}
+$("#formIg").addEventListener("submit",async e=>{e.preventDefault();const v=$("#formIg [name=ig]").value.trim(),err=$("#igErr");err.textContent="";
+ if(!/^(https?:\/\/)?(www\.|m\.)?instagram\.com\/[A-Za-z0-9._]+\/?([?#].*)?$/i.test(v)&&!/^@?[A-Za-z0-9._]+$/.test(v)){err.textContent="Pegá el link del perfil del lugar, por ejemplo instagram.com/nombredellugar.";return}
+ const b=e.submitter||$("#formIg [type=submit]");b.disabled=true;try{await api("POST","lugares/"+encodeURIComponent(igId)+"/ig",{ig:v});$("#dlgIg").close();await cargar();toast("¡Gracias! Sumamos el Instagram.")}catch(x){err.textContent=x.message}finally{b.disabled=false}});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
 document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
  if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
