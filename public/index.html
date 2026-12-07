@@ -636,6 +636,13 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 }
 .menu-tema .tema-ic svg{width:22px;height:22px}
 .menu-tema{margin-top:10px;border-top:1px solid var(--line);border-radius:0;padding-top:6px}.menu-tema .tema-ic{display:grid}.dlg .menu-info,.menu-info{margin-top:0;border-top:0;padding-top:0}
+/* Web: paneles y modales */
+@media(min-width:761px){
+ .dlg.info{max-width:none!important;width:100%}
+ .dlg .acts{justify-content:flex-end!important}
+ .dlg .acts .btn,.dlg .acts button{flex:0 0 auto!important;width:auto!important;min-width:120px;padding:0 20px}
+ .cp-new{align-self:flex-end!important;width:auto!important;padding:0 20px}
+}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
