@@ -15,14 +15,14 @@
 :root{color-scheme:light dark;
 /* Paleta "Tomate y azul noche": tomate #c9361f (acciones) · azul #5b8fd1 / tinte #e3ecf8 / texto #1d3f6e · azul noche #14284a (contraste) · crema #fff6ec → #e8eef7. Base Figma: Black Coffee #1e181a · Capuccino #c17b40 · Pastas #fecf77 · Pistaccio #8dc56e · Strawberry #f82434 · Neutro #dbbfa7 · Fresh fruit #ff9a40 */
 --coffee:#1e181a;--deep:#14284a;--blue:#5b8fd1;--tomato:#c9361f;--tomatoD:#a82a17;--amber:#ffb800;--capu:#c17b40;--pastas:#fecf77;--pista:#8dc56e;--straw:#f82434;--neutro:#dbbfa7;--fruit:#ff9a40;
---bg:light-dark(#fffbf7,#0f1a30);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#1a2742);--ink:light-dark(#1e181a,#f6ece3);
---soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#33456b);
+--bg:light-dark(#fffbf7,#0a1222);--bgEnd:light-dark(#e8eef7,#14284a);--card:light-dark(#ffffff,#22345a);--ink:light-dark(#1e181a,#f6ece3);
+--soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#4a5f8c);
 --clay:var(--tomato);--clayD:var(--tomatoD);--clayT:light-dark(#a12a17,#ff9a85);--focus:light-dark(#a3121d,#fecf77);--focusOnDark:#fecf77;--sage:var(--pista);
---mus:var(--fruit);--ok:var(--pista);--mid:var(--fruit);--no:var(--straw);--noT:light-dark(#c4101f,#ff6b74);
---cardF:light-dark(#ffffff,#1a2742);--capuBtn:var(--pri);--pri:#a82a17;--priH:#861f0f;--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
+--mus:var(--fruit);--ok:var(--pista);--mid:var(--fruit);--no:var(--straw);--noT:light-dark(#c4101f,#ff7d85);
+--cardF:light-dark(#ffffff,#22345a);--capuBtn:var(--pri);--pri:#a82a17;--priH:#861f0f;--amberT:light-dark(#1d3f6e,#b9d2f2);--amberBg:light-dark(#e3ecf8,rgba(91,143,209,.16));--greenT:light-dark(#3f6a27,#a9d98f);--orangeT:light-dark(#8a4a0e,#ffb878);--redT:light-dark(#a3121d,#ff8a92)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,light-dark(#fff4ea,#14284a) 100%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,var(--bg) 0%,light-dark(#fff4ea,#0d182d) 100%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
@@ -600,6 +600,8 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 #tabbar .tab[data-tab=explorar][aria-current=true] path{fill:light-dark(#fff,#14284a);stroke:light-dark(#fff,#14284a)}
 #tabbar .tab[data-tab=mias][aria-current=true] path:last-child{stroke:light-dark(#fff,#14284a)}
 @media(prefers-reduced-motion:reduce){#tabbar .tab[aria-current=true] svg{animation:none}#tabbar .tab svg *{transition:none}}
+/* Modo oscuro: borde sutil en tarjetas para separarlas del fondo */
+.card{box-shadow:0 6px 20px light-dark(rgba(20,41,74,.08),rgba(0,0,0,.35)),inset 0 0 0 1px light-dark(transparent,#556c9a)}.com-c2{box-shadow:0 4px 16px light-dark(rgba(20,41,74,.08),rgba(0,0,0,.35)),inset 0 0 0 1px light-dark(transparent,#556c9a)}
 </style>
 </head>
 <body>
