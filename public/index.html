@@ -607,7 +607,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .com-new .empty-ib,.empty-ib{display:block;border:0!important;background:transparent!important;min-height:0!important;box-shadow:none!important;margin:0 auto;padding:0;border:0;background:transparent;cursor:pointer;border-radius:16px;transition:transform .15s}.empty-ib:hover{transform:scale(1.04)}.empty-ib:active{transform:scale(.97)}
 .c-extra{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px;max-width:100%}
 .c-ext{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:light-dark(var(--tomatoD),#fecf77);font:600 12px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer;max-width:100%;box-sizing:border-box}
-.c-ext:hover{background:rgba(201,54,31,.08)}.c-ext svg{width:18px;height:18px;flex:none}
+.c-ext:hover{background:rgba(201,54,31,.08)}@media(max-width:760px){.c-ext-ico{width:36px;padding:0;justify-content:center;border-radius:50%}.c-ext-ico span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}.c-ext svg{width:18px;height:18px;flex:none}
 /* Barra inferior: ícono activo relleno con una pequeña animación */
 #tabbar .tab svg *{transition:fill .3s ease,stroke .3s ease}
 #tabbar .tab[aria-current=true] svg{animation:tabPop .4s cubic-bezier(.3,1.6,.5,1)}
@@ -1193,8 +1193,8 @@ function render(){
    ${r.n?`<div class="c-notas" aria-label="Puntajes de 1 a 5"><span>Accesibilidad <b>${f1(r.acc)}</b>/5</span><span>Servicio <b>${f1(r.servicio)}</b>/5</span><span>Comida <b>${f1(r.comida)}</b>/5</span></div>`:""}
    ${!W&&(p.ig||(!com&&comunidades.length&&!pick)||puedeEditar(p))?`<div class="c-links c-extra">
      ${!com&&comunidades.length&&!pick?`<button class="c-ext" data-cp="${id}" aria-label="Sumar ${esc(p.n)} a una comunidad">${IC.group}<span>Sumar a una comunidad</span></button>`:""}
-     ${p.ig?`<a class="c-ext" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram">${IC.ig}<span>Instagram</span></a>`:""}
-     ${puedeEditar(p)?`<button class="c-ext" data-ed="${id}" aria-label="Editar ${esc(p.n)}">${IC.edit}<span>Editar lugar</span></button>`:""}
+     ${p.ig?`<a class="c-ext c-ext-ico" href="${esc(p.ig)}" target="_blank" rel="noopener" aria-label="Ver ${esc(p.n)} en Instagram">${IC.ig}<span>Instagram</span></a>`:""}
+     ${puedeEditar(p)?`<button class="c-ext c-ext-ico" data-ed="${id}" aria-label="Editar ${esc(p.n)}">${IC.edit}<span>Editar lugar</span></button>`:""}
    </div>`:""}
    ${W?pie(p,w,id,r,com):""}
    </div>
