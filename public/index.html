@@ -1048,6 +1048,7 @@ function cambiarSeccionFiltros(){
 }
 function render(){
  cambiarSeccionFiltros();
+ {const o=$("#orden");if(o&&o.value!==st.orden)o.value=st.orden}
  document.querySelectorAll("[data-di]").forEach(b=>b.setAttribute("aria-pressed",st.dieta.has(b.dataset.di)));
  const VAMOS={heladeria:"¿Dónde tomamos un helado hoy?",desayuno:"¿Dónde desayunamos hoy?",brunch:"¿Dónde hacemos brunch hoy?",almuerzo:"¿Dónde almorzamos hoy?",merienda:"¿Dónde merendamos hoy?",cena:"¿Dónde cenamos hoy?",todos:"Todos los momentos",mias:"Mis opiniones"};
  $("#tabs").innerHTML=CATSM().map(([k,l])=>`<button class="mi" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");$("#menuMom").innerHTML=CATSM().map(([k,l])=>`<button class="menu-i" data-cat="${k}" aria-current="${k===st.cat}">${icm(k)}${l}</button>`).join("");{const mob=matchMedia("(max-width:760px)").matches;const mp=$("#momPill");mp.disabled=mob;mp.classList.toggle("solo-tit",mob)}
