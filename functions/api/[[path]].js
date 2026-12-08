@@ -156,6 +156,21 @@ async function migrar(db) {
       await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('fb-unico',?)").bind(String(borradas)).run();
     }
   } catch (e) { /* sin cambios */ }
+  // Lugares sumados a una comunidad desde la lista pública: recuerdan su lugar de origen para compartir opiniones
+  try { await db.prepare("ALTER TABLE lugares ADD COLUMN origen TEXT").run(); } catch (e) { /* ya existe */ }
+  try {
+    const o = await db.prepare("SELECT v FROM meta WHERE k='origen-v'").first();
+    if (!o) {
+      const pubs = (await db.prepare("SELECT id,nombre,zona,direccion FROM lugares WHERE comunidad IS NULL").all()).results;
+      const coms = (await db.prepare("SELECT id,nombre,zona,direccion FROM lugares WHERE comunidad IS NOT NULL AND origen IS NULL").all()).results;
+      let n = 0;
+      for (const c of coms) {
+        const m = pubs.find(p => norm(p.nombre) === norm(c.nombre) && (norm(p.direccion) === norm(c.direccion) || norm(p.zona) === norm(c.zona)));
+        if (m) { await db.prepare("UPDATE lugares SET origen=? WHERE id=?").bind(m.id, c.id).run(); n++; }
+      }
+      await db.prepare("INSERT OR REPLACE INTO meta (k,v) VALUES ('origen-v',?)").bind(String(n)).run();
+    }
+  } catch (e) { /* sin cambios */ }
   migrado = true;
 }
 const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","vegetariano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
@@ -276,7 +291,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const com = new URL(request.url).searchParams.get("c") || null;
       if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
-      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,lat,lng FROM lugares WHERE ${filtro} ORDER BY nombre`);
+      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,lat,lng,origen FROM lugares WHERE ${filtro} ORDER BY nombre`);
       const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado,oculta,denuncias FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro})${admin ? "" : " AND COALESCE(oculta,0)=0"} ORDER BY creado DESC`);
       const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND feedback NOT IN (SELECT id FROM feedback WHERE COALESCE(oculta,0)=1) AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
       const [l, f, z, t, c, ph] = await db.batch([
@@ -288,16 +303,31 @@ export async function onRequest({ request, env, params, waitUntil }) {
         com ? pq.bind(com) : pq,
       ]);
       if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 8 : 3).catch(() => {}));
+      let fbRes = f.results, fotoRes = ph.results;
+      if (com) {
+        const mapa = {};
+        for (const r of l.results) if (r.origen) mapa[r.origen] = r.id;
+        const ors = Object.keys(mapa);
+        if (ors.length) {
+          const qs = ors.map(() => "?").join(",");
+          const [fo, po] = await db.batch([
+            db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado,oculta,denuncias FROM feedback WHERE lugar IN (${qs})${admin ? "" : " AND COALESCE(oculta,0)=0"} ORDER BY creado DESC`).bind(...ors),
+            db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND feedback NOT IN (SELECT id FROM feedback WHERE COALESCE(oculta,0)=1) AND lugar IN (${qs}) ORDER BY creado DESC`).bind(...ors),
+          ]);
+          fbRes = fbRes.concat(fo.results.map(r => ({ ...r, lugar: mapa[r.lugar] })));
+          fotoRes = fotoRes.concat(po.results.map(r => ({ ...r, lugar: mapa[r.lugar] })));
+        }
+      }
       return json({
         admin,
         comunidad: com,
         comunidades: c.results.map(({ autor, ...r }) => ({ ...r, mia: !!yo && autor === yo })),
         lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo, ...(admin && !r.base ? { quien: codigoPersona(autor) } : {}) })),
-        feedback: f.results.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
+        feedback: fbRes.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
         fotosOn: !!env.FOTOS,
-        fotos: ph.results.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
+        fotos: fotoRes.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
       });
     }
 
@@ -314,8 +344,13 @@ export async function onRequest({ request, env, params, waitUntil }) {
           if (dup) return json({ error: `Parece que «${dup.nombre}» ya está cargado${dup.direccion ? " en " + dup.direccion : ""}.`, duplicado: dup }, 409);
         }
         const nid = nuevoId("u");
-        await db.prepare("INSERT INTO lugares (id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,comunidad) VALUES (?,?,?,?,?,?,?,?,0,?,?)")
-          .bind(nid, v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, yo, Date.now(), com).run();
+        let origen = null;
+        if (com && body.origen) {
+          const o = await db.prepare("SELECT id FROM lugares WHERE id=? AND comunidad IS NULL").bind(txt(body.origen, 60)).first();
+          if (o) origen = o.id;
+        }
+        await db.prepare("INSERT INTO lugares (id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,comunidad,origen) VALUES (?,?,?,?,?,?,?,?,0,?,?,?)")
+          .bind(nid, v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, yo, Date.now(), com, origen).run();
         if (waitUntil && v.direccion) waitUntil(geocodificar(env, db, { id: nid, direccion: v.direccion, zona: v.zona }).catch(() => {}));
         if (!com) {
           const n = await db.prepare("SELECT COUNT(*) AS n FROM lugares WHERE autor=? AND comunidad IS NULL").bind(yo).first();

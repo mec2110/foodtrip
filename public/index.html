@@ -1062,7 +1062,7 @@ async function cargar(){
   try{d=await api("GET","data"+(com?"?c="+encodeURIComponent(com):""))}
   catch(e){if(e.status===403&&com){com=null;LS.set("ft_com",null);d=await api("GET","data")}else throw e}
   admin=!!d.admin;comunidades=d.comunidades||[];
-  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||""}));
+  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||"",origen:x.origen||null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
   $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
@@ -1432,10 +1432,10 @@ $("#cpNueva").addEventListener("click",()=>{cpVolver=true;$("#dlgCp").close();$(
 $("#dlgCom").addEventListener("close",()=>{if(cpVolver&&!$("#dlgCp").open){setTimeout(()=>{if(cpVolver){cpVolver=false;if(cpP)abrirCp(cpP.id)}},0)}});
 document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d&&(d.id==="dlgCp"||d.id==="dlgVer"))d.close()}));
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
- try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id});pickAdd.add(p.id);render()}
+ try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id,origen:p.origen||p.id});pickAdd.add(p.id);render()}
  catch(e){btn.disabled=false;btn.textContent=e.message}}
 async function copiarA(btn){const c=comunidades.find(x=>x.id===btn.dataset.cpto);if(!c||!cpP)return;btn.disabled=true;$("#cpMsg").textContent="Sumando…";
- try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`;btn.setAttribute("aria-pressed","true");btn.textContent="✓ "+c.nombre}
+ try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id,origen:cpP.origen||cpP.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`;btn.setAttribute("aria-pressed","true");btn.textContent="✓ "+c.nombre}
  catch(e){btn.disabled=false;$("#cpMsg").textContent=e.message}}
 $("#formCom").addEventListener("submit",async e=>{e.preventDefault();const n=e.target.nombre.value.trim();if(!n)return;$("#comErr").textContent="Creando…";
  try{const d=await api("POST","comunidades",{nombre:n});if(cpVolver&&cpP){const pid=cpP.id;cpVolver=false;$("#dlgCom").close();listo=false;await cargar();abrirCp(pid);const b=document.querySelector(`#cpL [data-cpto="${d.id}"]`);if(b)copiarA(b);return}$("#dlgCom").close();com=d.id;LS.set("ft_com",d.id);listo=false;await cargar();abrirInv(comAct())}catch(err){$("#comErr").textContent=err.message}});
@@ -1545,7 +1545,7 @@ $("#formFb").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.target;
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
  const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
- const body={lugar:actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
+ const body={lugar:actual.origen||actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
  try{let fbId,eraEdit=!!editFb;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{const rr=await api("POST","feedback",body);fbId=rr.id;if(rr.actualizada)eraEdit=true}
   const sug=($("#formFb").sugerencia.value||"").trim();if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(_){}}
