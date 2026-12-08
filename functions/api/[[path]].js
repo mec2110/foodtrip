@@ -394,6 +394,11 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (v.err) return error(v.err);
         await db.prepare("UPDATE lugares SET nombre=?,zona=?,tipo=?,direccion=?,cats=?,ig=?,editado=?,geo=0 WHERE id=?")
           .bind(v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, Date.now(), id).run();
+        // La administradora puede fijar la ubicación a mano (por ejemplo, locales en una esquina)
+        const la = Number(body.lat), ln = Number(body.lng);
+        if (admin && isFinite(la) && isFinite(ln) && la < -21 && la > -56 && ln < -53 && ln > -74) {
+          await db.prepare("UPDATE lugares SET lat=?,lng=?,geo=1 WHERE id=?").bind(la, ln, id).run();
+        }
         return json({ ok: true });
       }
     }
