@@ -119,11 +119,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 .com-new button{min-height:44px;padding:0 20px;border-radius:8px;border:1.5px solid rgba(255,255,255,.58);background:transparent;color:#fff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
 @media(max-width:760px){
  .hdr-top{grid-template-columns:1fr}.hdr-left{display:none}.logo{margin-top:4px}
- .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:6px;border-radius:26px;
+ .tabs{position:fixed;left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:40;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px;border-radius:22px;transition:transform .25s ease;
   background:light-dark(rgba(255,250,244,.8),rgba(20,39,67,.78));border:1px solid light-dark(rgba(255,255,255,.75),rgba(255,255,255,.16));
   box-shadow:0 10px 30px light-dark(rgba(20,41,74,.18),rgba(0,0,0,.45)),inset 0 1px 0 light-dark(rgba(255,255,255,.85),rgba(255,255,255,.1));
   -webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7)}
- .tab{min-width:0;min-height:54px;padding:4px 2px;white-space:nowrap;letter-spacing:-.01em;color:light-dark(#4f3d33,#e6d6c8);font-size:11.5px;border-radius:20px}.tab:hover{background:transparent}
+ body.nav-oculta .tabs:not(:focus-within){transform:translateY(calc(100% + 20px))}
+ .tab svg{width:22px;height:22px}
+ .tab{min-width:0;min-height:46px;gap:1px;padding:3px 2px;white-space:nowrap;letter-spacing:-.01em;color:light-dark(#4f3d33,#e6d6c8);font-size:11.5px;border-radius:20px}.tab:hover{background:transparent}
  .tab[aria-current=true]{background:light-dark(rgba(255,255,255,.85),rgba(255,255,255,.14));color:light-dark(#8c1f10,#fecf77);box-shadow:0 1px 4px light-dark(rgba(20,41,74,.1),transparent)}.tab[aria-current=true] svg{stroke-width:2.3}
  @media(prefers-reduced-transparency:reduce){.tabs{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
  .tab b{right:calc(50% - 22px)}
@@ -274,7 +276,7 @@ footer .cafe a{color:#b9d2f2;text-underline-offset:3px}.cafe-n{margin-top:-4px}.
  dialog{width:100vw;max-width:100vw;margin:auto 0 0;border-radius:20px 20px 0 0;max-height:92dvh}
  .dlg{padding:20px 16px calc(16px + env(safe-area-inset-bottom))}
  .dlg h2{font-size:22px}
- .dlg .acts{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--card);padding:10px 0 4px;margin-top:-4px;display:flex;flex-wrap:wrap}
+ .dlg .acts{position:sticky;bottom:0;z-index:4;background:var(--card);padding:12px 16px calc(14px + env(safe-area-inset-bottom));margin:-4px -16px calc(-16px - env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line),0 -10px 16px -12px rgba(20,41,74,.25);display:flex;flex-wrap:wrap}
  .dlg .acts{flex-wrap:wrap}.dlg .acts .btn{flex:1 1 0;white-space:nowrap}
  .dlg .acts .del{flex:1 1 100%;order:3;margin-left:0}
  .reco{margin-inline:-4px}
@@ -386,6 +388,7 @@ html:has(.hdr.full){background:#1a2743}
 .filters .fsearch{flex:1 1 260px;order:0!important;margin:0!important}
 .fil-b,.add-b{display:inline-flex;align-items:center;gap:8px;min-height:46px;white-space:nowrap}
 .fil-b{order:1}.add-b{order:2}
+.hdr-s{flex-wrap:wrap;gap:8px}.f-flota{flex:1 1 100%;max-width:520px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 4px 14px;border-radius:999px;background:rgba(20,40,74,.55);color:#fff;font:600 13px/1.2 Inter,sans-serif}.f-flota[hidden]{display:none}.f-flota span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.f-flota button{flex:none;border:0;border-radius:999px;background:#fecf77;color:#14284a;font:700 13px Inter,sans-serif;padding:7px 12px;cursor:pointer}
 .fil-n:not(:empty){display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--clayT,#a12a17);color:#fff;font-size:12px}
 .activos{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
 .activos:empty{display:none}
@@ -682,7 +685,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
    <div class="ddp" id="pM" hidden><nav aria-label="Momento del día" id="tabs" class="momlist"></nav></div>
   </div>
   <p class="hdr-tit" id="hdrTit" hidden></p>
-  <div class="hdr-s" id="hdrS" hidden><label class="sbox"><span class="sr">Buscar lugares</span><input id="hq" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label></div>
+  <div class="hdr-s" id="hdrS" hidden><label class="sbox"><span class="sr">Buscar lugares</span><input id="hq" type="search" placeholder="Buscar: nombre, tipo, zona o calle" autocomplete="off"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></label><div class="f-flota" id="fFlota" hidden role="status"><span id="fFlotaT"></span><button type="button" data-limpiar>Limpiar</button></div></div>
  </div>
 </header>
 
@@ -1511,7 +1514,7 @@ async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-di]");if(!b)return;const k=b.dataset.di;st.dieta.has(k)?st.dieta.delete(k):st.dieta.add(k);render()});
 
-function introHTML(k){const INTRO={exp:"Así funciona: elegí el momento arriba (en el celu, desde el menú ☰), buscá o usá Filtros. Cada sección guarda sus propios filtros. Cada lugar muestra si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>MorFan lo armamos entre quienes lo usamos, así que puede faltar algún lugar o zona. Si no lo encontrás, sumalo con «Agregar un lugar» y queda para que lo vea todo el mundo.",wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
+function introHTML(k){const INTRO={exp:`${({heladeria:"Estás viendo lugares para tomar un helado.",desayuno:"Estás viendo lugares para desayunar.",brunch:"Estás viendo lugares para brunchear.",almuerzo:"Estás viendo lugares para almorzar.",merienda:"Estás viendo lugares para merendar.",cena:"Estás viendo lugares para cenar."})[st.cat]||"Estás viendo lugares para todos los momentos del día."} Para cambiar de momento, usá el menú ☰ (en la compu, la pregunta de arriba).<br><br>En cada lugar ves si es accesible según quienes ya fueron. Tocá ♡ para guardarlo en Por visitar y, cuando vayas, contá cómo te fue.<br><br>¿Falta un lugar o una zona? Sumalo con «Agregar un lugar». MorFan la hacemos en comunidad.`,wish:"Guardá acá los lugares que querés conocer. Tocá ♡ en cualquier lugar para sumarlo y marcalo como visitado cuando vayas.",mias:"Acá están todas las opiniones que dejaste. Podés editarlas o borrarlas cuando quieras.",com:"Armá grupos privados con tus amigos para compartir lugares que solo ven ustedes. Invitalos con un link."};
  if(!k||!INTRO[k]||LS.get("ft_intro_"+k,false))return"";return`<div class="sec-intro" role="note"><p>${INTRO[k]}</p><button type="button" class="sec-x" data-introx="${k}" aria-label="Cerrar esta explicación"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>`}
 document.addEventListener("click",e=>{const dl=e.target.closest(".dmini");if(dl){toast(dl.dataset.dl);return}const tg=e.target.closest("[data-tg]");if(tg){const id=tg.dataset.tg,o=!abiertas.has(id);o?abiertas.add(id):abiertas.delete(id);const art=tg.closest("article");art.classList.toggle("open",o);art.querySelector(".c-mas").hidden=!o;art.querySelectorAll("[data-tg]").forEach(b=>{b.setAttribute("aria-expanded",o);const sp=b.querySelector("span");if(sp)sp.textContent=o?"Ver menos":"Ver más";if(b.hasAttribute("aria-label"))b.setAttribute("aria-label",(o?"Ver menos":"Ver más")+b.getAttribute("aria-label").replace(/^Ver (más|menos)/,""))});ajustarDest();return}if(e.target.closest("[data-limpiar]")){st.q="";$("#q").value="";st.zonas.clear();st.tipos.clear();st.acc.clear();st.dieta.clear();render();return}if(e.target.closest("[data-nuevo2]")){$("#nuevo").click();return}
  const x=e.target.closest("[data-introx]");if(x){LS.set("ft_intro_"+x.dataset.introx,true);render();if(x.dataset.introx==="exp")$("#hdrInfo").focus();return}
@@ -1525,6 +1528,13 @@ let igId=null;function abrirIg(id){const p=lugares.find(x=>x.id===id);if(!p)retu
 $("#formIg").addEventListener("submit",async e=>{e.preventDefault();const v=$("#formIg [name=ig]").value.trim(),err=$("#igErr");err.textContent="";
  if(!/^(https?:\/\/)?(www\.|m\.)?instagram\.com\/[A-Za-z0-9._]+\/?([?#].*)?$/i.test(v)&&!/^@?[A-Za-z0-9._]+$/.test(v)){err.textContent="Pegá el link del perfil del lugar, por ejemplo instagram.com/nombredellugar.";return}
  const b=e.submitter||$("#formIg [type=submit]");b.disabled=true;try{await api("POST","lugares/"+encodeURIComponent(igId)+"/ig",{ig:v});$("#dlgIg").close();await cargar();toast("¡Gracias! Sumamos el Instagram.")}catch(x){err.textContent=x.message}finally{b.disabled=false}});
+// Si hay búsqueda o filtros y el buscador quedó fuera de pantalla, se muestra un recordatorio arriba
+let buscVis=true,ultY=0;
+function pintarFlota(){const f=$("#fFlota");if(!f)return;const n=st.zonas.size+st.tipos.size+st.acc.size+st.dieta.size,q=(st.q||"").trim(),act=!!(q||n)&&st.elegido&&st.cat!=="mias";
+ if(!act){f.hidden=true;return}$("#fFlotaT").textContent=(q?`Buscando «${q}»`:"")+(q&&n?" · ":"")+(n?`${n} ${n===1?"filtro":"filtros"}`:"");f.hidden=false}
+try{const fb=document.querySelector(".filters");if(fb&&"IntersectionObserver" in window)new IntersectionObserver(es=>{buscVis=es[0].isIntersecting;pintarFlota()}).observe(fb)}catch(e){}
+{const r0=render;render=function(){const x=r0.apply(this,arguments);pintarFlota();return x}}
+window.addEventListener("scroll",()=>{const y=scrollY;if(Math.abs(y-ultY)<8)return;document.body.classList.toggle("nav-oculta",y>ultY&&y>160);ultY=y},{passive:true});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
 document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
  if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
