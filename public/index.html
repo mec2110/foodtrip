@@ -334,6 +334,7 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .dd-hint{margin:10px 2px 2px;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--soft);max-width:280px;line-height:1.4}
 .dd-hint .lnk{background:none;border:0;padding:3px 0;min-height:24px;font:inherit;font-weight:600;color:light-dark(#a3121d,#fecf77);text-decoration:underline;cursor:pointer}
 #tabbar:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.nv{display:grid;gap:4px;justify-items:start}.nv .fb-h{width:100%;justify-content:space-between}.nv-q{font-weight:600;color:var(--pri)}
 .sug-box{margin-top:6px;padding:12px 14px;border-radius:12px;background:light-dark(#fff4e0,#2a2433);border:1px dashed light-dark(#e9c98a,#5a4a6a)}
 .sug-box label{margin:0}.sug-box .note{display:block;font-weight:400;margin:2px 0 6px}
 .lbl-ic{display:inline-flex;align-items:center;gap:6px}
@@ -835,6 +836,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 
 <dialog id="dlgSalir" aria-labelledby="salT"><div class="dlg"><h2 id="salT">¿Salir de la comunidad?</h2><p id="salTx"></p><p class="err" id="salErr" role="alert"></p><div class="acts"><button class="btn ghost" type="button" data-close autofocus>Cancelar</button><button class="btn primary" type="button" id="salOk">Salir</button></div></div></dialog>
 
+<dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
 <dialog id="dlgFoto" class="visor"><div class="vz">
@@ -1057,9 +1059,9 @@ async function cargar(){
   try{d=await api("GET","data"+(com?"?c="+encodeURIComponent(com):""))}
   catch(e){if(e.status===403&&com){com=null;LS.set("ft_com",null);d=await api("GET","data")}else throw e}
   admin=!!d.admin;comunidades=d.comunidades||[];
-  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null}));
+  lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||""}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;render();
 }
@@ -1500,6 +1502,10 @@ function verDups(){const nOp=id=>feedbacks.filter(f=>f.lugar===id).length;const 
  if(!$("#dlgDups").open)$("#dlgDups").showModal()}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-verdups]")){verDups();return}const u=e.target.closest("[data-unir]");if(!u)return;u.disabled=true;
  try{await api("POST","lugares/"+encodeURIComponent(u.dataset.unir)+"/unir",{destino:u.dataset.en});await cargar();verDups();toast("Listo, los lugares quedaron unidos.")}catch(er){u.disabled=false;u.textContent=er.message}});
+function verNuevos(){const L=$("#nuevosL"),ns=lugares.filter(p=>!p.base&&p.creado).sort((a,b)=>b.creado-a.creado),cuenta={};ns.forEach(p=>{if(p.quien)cuenta[p.quien]=(cuenta[p.quien]||0)+1});
+ L.innerHTML=ns.length?ns.map(p=>`<div class="fb nv"><div class="fb-h"><span>${new Date(p.creado).toLocaleString("es-AR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</span><span class="nv-q">${p.mine?"Vos":p.quien?"Persona "+esc(p.quien)+(cuenta[p.quien]>1?" · cargó "+cuenta[p.quien]:""):""}</span></div><b>${esc(p.n)}</b><span class="note">${esc(p.t||"")} · ${esc(p.z)}${p.d?" · "+esc(p.d):""}${p.ig?"":" · sin Instagram"}${p.lat==null?" · sin ubicar":""}</span><button class="lnk" type="button" data-irlugar="${esc(p.id)}">Ver en la app</button></div>`).join(""):'<p class="note">Todavía no hay lugares cargados por la comunidad.</p>';
+ if(!$("#dlgNuevos").open)$("#dlgNuevos").showModal()}
+document.addEventListener("click",e=>{if(e.target.closest("[data-vernuevos]")){verNuevos();return}const b=e.target.closest("[data-irlugar]");if(b){$("#dlgNuevos").close();const p=lugares.find(x=>x.id===b.dataset.irlugar);if(p){if(location.hash!=="#todos")location.hash="todos";setTimeout(()=>{st.q=p.n;const q=$("#q");if(q)q.value=p.n;render();window.scrollTo({top:0})},80)}}});
 async function verSug(){const L=$("#sugL");L.innerHTML='<p class="note">Cargando…</p>';if(!$("#dlgSug").open)$("#dlgSug").showModal();
  try{const d=await api("GET","sugerencias");L.innerHTML=d.sugerencias.length?d.sugerencias.map(x=>`<div class="fb"><div class="fb-h"><span>${new Date(x.creado).toLocaleDateString("es-AR",{day:"numeric",month:"short",year:"numeric"})}</span></div><span>${esc(x.texto)}</span><button class="del-fb" data-delsug="${esc(x.id)}">Borrar</button></div>`).join(""):'<p class="note">Todavía no llegó ningún comentario.</p>'}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`}}
 document.addEventListener("click",async e=>{if(e.target.closest("[data-versug]")){verSug();return}const d=e.target.closest("[data-delsug]");if(d){try{await api("DELETE","sugerencias/"+encodeURIComponent(d.dataset.delsug));verSug()}catch(er){d.textContent=er.message}}});

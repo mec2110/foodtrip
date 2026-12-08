@@ -57,6 +57,14 @@ async function huella(device, sal) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
 
+// Código anónimo y estable por dispositivo, solo para la administradora (no identifica a la persona)
+function codigoPersona(autor) {
+  if (!autor) return "";
+  let h = 0;
+  for (const ch of String(autor)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h.toString(36).toUpperCase().padStart(5, "0").slice(-5);
+}
+
 function igValido(v) {
   const s = txt(v, 200);
   return /^https?:\/\/[^\s]+$/i.test(s) ? s : "";
@@ -284,7 +292,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         admin,
         comunidad: com,
         comunidades: c.results.map(({ autor, ...r }) => ({ ...r, mia: !!yo && autor === yo })),
-        lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo })),
+        lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo, ...(admin && !r.base ? { quien: codigoPersona(autor) } : {}) })),
         feedback: f.results.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
@@ -309,6 +317,13 @@ export async function onRequest({ request, env, params, waitUntil }) {
         await db.prepare("INSERT INTO lugares (id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,comunidad) VALUES (?,?,?,?,?,?,?,?,0,?,?)")
           .bind(nid, v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, yo, Date.now(), com).run();
         if (waitUntil && v.direccion) waitUntil(geocodificar(env, db, { id: nid, direccion: v.direccion, zona: v.zona }).catch(() => {}));
+        if (!com) {
+          const n = await db.prepare("SELECT COUNT(*) AS n FROM lugares WHERE autor=? AND comunidad IS NULL").bind(yo).first();
+          const momentos = JSON.parse(v.cats || "[]").join(", ");
+          const aviso = `Se sumó un lugar nuevo a MorFan:\n\n${v.nombre}\n${v.tipo} · ${v.zona}\n${v.direccion || "(sin dirección)"}${momentos ? "\nMomentos: " + momentos : ""}${v.ig ? "\nInstagram: " + v.ig : "\nSin Instagram"}\n\nLo cargó la persona ${codigoPersona(yo)} (${n ? n.n : 1} ${n && n.n === 1 ? "lugar cargado" : "lugares cargados"} en total).`;
+          const p = avisarPorMail(env, aviso, `Lugar nuevo en MorFan: ${v.nombre}`, "En la app, en modo administradora, lo ves en «Lugares nuevos». Si hay algo mal, corregilo con «Editar lugar».");
+          if (waitUntil) waitUntil(p); else await p;
+        }
         return json({ ok: true, id: nid }, 201);
       }
       if (metodo === "POST" && id && path[2] === "unir") {
