@@ -694,6 +694,11 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 /* Estado vacío: relleno según la escala y texto en una línea en web */
 .empty{padding:var(--s6) var(--s5)!important}
 @media(min-width:761px){.empty p{max-width:none!important}}
+/* Pie: links con ícono */
+.pie-links{display:flex;flex-wrap:wrap;gap:var(--s2) var(--s5)}
+.pie-l{display:inline-flex!important;align-items:center;gap:var(--s2);min-height:44px;text-decoration:none!important}
+.pie-l span{text-decoration:underline;text-underline-offset:3px}
+.pie-l svg{flex:none;color:#fecf77}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -754,7 +759,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
- <p><button type="button" class="lnk" data-info aria-haspopup="dialog">¿Qué es MorFan y por qué existe?</button> · <button type="button" class="lnk" data-priv aria-haspopup="dialog">Privacidad</button> · <button type="button" class="lnk" data-escribime aria-haspopup="dialog">Escribime</button></p>
+ <p class="pie-links"><button type="button" class="lnk pie-l" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>¿Qué es MorFan y por qué existe?</span></button><button type="button" class="lnk pie-l" data-priv aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacidad</span></button><button type="button" class="lnk pie-l" data-escribime aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Escribime</span></button></p>
  <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
  <p id="modo"></p>
 </footer>
