@@ -662,6 +662,26 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  #tabbar .tab[aria-current=true]{background:transparent!important}
  #tabbar .tab b{background:light-dark(#fff,#f5bd57)!important;color:light-dark(#a82a17,#14284a)!important;box-shadow:0 1px 3px rgba(20,41,74,.25)}
 }
+/* ==== Espaciado (design system): escala de 4 en 4 ====
+   --s1 4 · --s2 8 · --s3 12 · --s4 16 · --s5 24 · --s6 32 · --s7 48
+   Encabezado → contenido 24 · bloques de la página 16 · tarjetas entre sí 16 (web 24)
+   Tarjeta: relleno 16 (web 24), filas 12 · botones y chips 8 · ventanas: relleno 24 (celu 16), bloques 16, formularios 24 */
+:root{--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px}
+#main{display:flex;flex-direction:column;gap:var(--s4);padding-top:var(--s5)!important}
+#main>*{margin-top:0!important;margin-bottom:0!important}#main .sec-intro{margin:0!important}#comview>.com-new,#comview>.note{margin-top:0!important}#comview{display:flex;flex-direction:column;gap:var(--s4)}
+#main>:empty,#main>[hidden]{display:none!important}#main>:not(:has(:not(.sr))):not(.sr):not(:empty){display:contents!important}
+#lista.grid,.grid{gap:var(--s4)!important}
+.card{padding:var(--s4)!important;gap:var(--s3)!important}
+.card>.c-foto{width:calc(100% + 32px)!important;margin:-16px -16px 0!important}
+.filters{gap:var(--s2)!important;padding:0!important}
+.dlg{gap:var(--s4)!important}
+#formLugar{gap:var(--s5)!important}#formLugar>*:not(.acts){margin-top:0!important;margin-bottom:0!important}.dlg>:empty:not(input):not(textarea):not(select):not(button){position:absolute!important;margin:0!important}
+@media(min-width:761px){
+ #lista.grid,.grid{gap:var(--s5)!important}
+ .card{padding:var(--s5)!important}
+ .card>.c-foto{width:calc(100% + 48px)!important;margin:-24px -24px 0!important}
+ .dlg{padding:var(--s5)!important}
+}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -1410,7 +1430,7 @@ function irTab(k){
  render();window.scrollTo(0,0)}
 function vistaCom(){
  const intro=`<h2 class="sr">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>`;
- if(!comunidades.length)return intro+`<section class="com-new"><button type="button" class="empty-ib" data-comnueva tabindex="-1" aria-hidden="true"><img class="com-new-i" src="img/sin-comunidades.svg" alt="" width="120" height="100"></button><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala acá y compartí el link por WhatsApp para que se sumen.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
+ if(!comunidades.length)return `<h2 class="sr">Comunidades</h2><section class="com-new"><button type="button" class="empty-ib" data-comnueva tabindex="-1" aria-hidden="true"><img class="com-new-i" src="img/sin-comunidades.svg" alt="" width="120" height="100"></button><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala acá y compartí el link por WhatsApp para que se sumen. Es privada: lo que carguen ahí lo ven solo quienes invites.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
  const tarjetas=comunidades.map(c=>{const n=esc(c.nombre);return`<article class="com-c2"><div class="com-h"><div class="com-t"><h3><button type="button" class="com-nom" data-com="${esc(c.id)}">${n}</button></h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}</p></div>
   <div class="com-a2"><button type="button" class="com-ib" data-comadd="${esc(c.id)}" aria-label="Sumar un lugar a ${n}" data-tip="Sumar lugar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg></button><button type="button" class="com-ib" data-invc="${esc(c.id)}" aria-label="Invitar a ${n}" data-tip="Invitar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19.5C3.6 15.9 6.2 13.8 9.5 13.8C12.8 13.8 15.4 15.9 16 19.5"/><path d="M19 8.5V14M16.25 11.25H21.75"/></svg></button><button type="button" class="com-ib" data-salirc="${esc(c.id)}" aria-label="Salir de ${n}" data-tip="Salir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4H6.5C5.4 4 4.5 4.9 4.5 6V18C4.5 19.1 5.4 20 6.5 20H9.5"/><path d="M14.5 8L19 12L14.5 16M19 12H9.5"/></svg></button></div></div></article>`}).join("");
  return intro+`<div class="com-l">${tarjetas}</div><div class="com-crear"><button type="button" class="btn primary" data-comnueva>Crear comunidad</button></div>`}
