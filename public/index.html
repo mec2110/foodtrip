@@ -1090,7 +1090,7 @@ function resumen(id){
  let b={si:0,no:0};fs.forEach(f=>{const x=(f.checks||{}).bano;if(x==="si"||x==="no")b[x]++});const sinBano=b.no>b.si&&top!=="no";
  return{cls:top,sinBano,txt:{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[top]+(sinBano?", sin baño adaptado":""),n:fs.length,acc,servicio,comida,gral:ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null};
 }
-const f1=v=>v==null?"—":v.toFixed(1);
+const f1=v=>v==null?"—":String(Math.round(v*10)/10);
 const CK_CORTO={entrada:"rampa o sin escalones",puerta:"puerta ancha",circulacion:"espacio entre mesas",mesas:"mesas a buena altura",bano:"baño adaptado",vereda:"buena vereda"};
 function sintesis(id){
  const fs=feedbacks.filter(f=>f.lugar===id);const v={};
@@ -1197,7 +1197,7 @@ function render(){
       <div><div class="c-zona">#${i+1} · ${esc(p.z)}${st.orden==="cerca"&&yoPos?(p.km!=null?` · <b>${kmTxt(p.km)}</b>`:" · sin ubicar"):""}${W&&w.visitado?` · <b>Visitado</b>`:""}</div>
        <h2 class="c-name">${esc(p.n)}${W?`<button class="c-ico c-vis${w.visitado?" on":""}" data-v="${id}" aria-pressed="${!!w.visitado}" aria-label="${w.visitado?"Visitado. Tocá para desmarcar":"Marcar como visitado"}" data-tip="${w.visitado?"Visitado (tocá para desmarcar)":"Marcar como visitado"}">${w.visitado?IC.visitOn:IC.visit}</button>`:""}</h2>
        <div class="c-sub">${esc(p.d||"Sin dirección")}${r.n?` · ${r.n} ${r.n>1?"opiniones":"opinión"}`:""}</div></div>
-      ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${r.gral.toFixed(1)} de 5">${r.gral.toFixed(1)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
+      ${r.gral!=null?`<div class="c-score" aria-label="Puntaje de la comunidad: ${f1(r.gral)} de 5">${f1(r.gral)}<small>/5</small> <span aria-hidden="true">★</span></div>`:`<div class="c-score c-new">Sin puntaje<br>todavía</div>`}
      </div>
      <div class="c-tags">${p.t?`<span class="c-tag">${esc(p.t)}</span>`:""}<button class="c-acc ${r.cls}" data-fb="${id}" aria-label="Accesibilidad: ${r.n?r.txt.toLowerCase():"sin evaluar"}. Tocá para cargar tu opinión">${IC.acc}<span>${r.n?r.txt:"¿Es accesible?"}</span></button>${chipsDest(id)}</div>
     </div>
