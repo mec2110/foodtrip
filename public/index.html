@@ -699,6 +699,15 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .pie-l{display:inline-flex!important;align-items:center;gap:var(--s2);min-height:44px;text-decoration:none!important}
 .pie-l span{text-decoration:underline;text-underline-offset:3px}
 .pie-l svg{flex:none;color:#fecf77}
+/* Web: botón flotante para volver arriba */
+.subir-b{display:none}
+@media(min-width:761px){
+ .subir-b{position:fixed;right:max(24px,calc((100vw - 1240px)/2 - 72px));bottom:32px;z-index:40;display:grid;place-items:center;width:48px;height:48px;border-radius:999px;border:0;background:var(--tomatoD);color:var(--onAcc);box-shadow:0 8px 20px rgba(20,40,74,.28);cursor:pointer;transition:opacity .2s,transform .2s}
+ .subir-b[hidden]{display:grid;opacity:0;pointer-events:none;transform:translateY(12px)}
+ .subir-b:hover{transform:translateY(-2px)}
+ .subir-b:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+}
+@media(prefers-reduced-motion:reduce){.subir-b{transition:none}}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -757,6 +766,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <div class="grid" id="lista"></div>
 </main>
 
+<button type="button" class="subir-b" id="subirB" aria-label="Volver arriba" title="Volver arriba" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
  <p class="pie-links"><button type="button" class="lnk pie-l" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>¿Qué es MorFan y por qué existe?</span></button><button type="button" class="lnk pie-l" data-priv aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacidad</span></button><button type="button" class="lnk pie-l" data-escribime aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Escribime</span></button></p>
@@ -1655,6 +1665,11 @@ render();
 cargar();
 revisarInvitacion();
 }
+</script>
+<script>
+(()=>{const b=document.getElementById("subirB");if(!b)return;let r=0;
+ const ver=()=>{r=0;b.hidden=scrollY<600};addEventListener("scroll",()=>{if(!r)r=requestAnimationFrame(ver)},{passive:true});ver();
+ b.addEventListener("click",()=>{const red=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:red?"auto":"smooth"});const m=document.getElementById("main");if(m){m.setAttribute("tabindex","-1");setTimeout(()=>m.focus({preventScroll:true}),red?0:400)}})})();
 </script>
 </body>
 </html>
