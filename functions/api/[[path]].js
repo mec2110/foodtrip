@@ -114,6 +114,7 @@ async function migrar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, h TEXT NOT NULL, ciudad TEXT, region TEXT, PRIMARY KEY (dia, h))"),
     db.prepare("CREATE TABLE IF NOT EXISTS ubic (h TEXT PRIMARY KEY, area TEXT, lugar TEXT, dia TEXT)"),
     // Novedades para el resumen diario por mail (en vez de un mail por cada cosa)
+    db.prepare("CREATE TABLE IF NOT EXISTS dup_ok (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b))"),
     db.prepare("CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, tipo TEXT NOT NULL, texto TEXT NOT NULL)"),
   ]);
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN desde TEXT").run(); } catch (e) { /* ya existe */ }
@@ -611,6 +612,17 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
+    // ---------- Pares marcados como «no son duplicados» (administradora) ----------
+    if (recurso === "dupok") {
+      if (!admin) return error("Solo la administradora.", 403);
+      if (metodo === "GET") return json({ pares: (await db.prepare("SELECT a, b FROM dup_ok").all()).results });
+      if (metodo === "POST") {
+        const [a, b] = [txt(body.a, 60), txt(body.b, 60)].sort();
+        if (!a || !b || a === b) return error("Faltan los lugares.");
+        await db.prepare("INSERT OR IGNORE INTO dup_ok (a, b) VALUES (?, ?)").bind(a, b).run();
+        return json({ ok: true });
+      }
+    }
     // ---------- Resumen diario (lo dispara un cron de GitHub a las 23:30; también cualquier visita después de las 23) ----------
     if (recurso === "resumen") {
       return json(await resumenSiToca(env, db, true));

@@ -1572,11 +1572,16 @@ async function ubicarTodo(btn){if(btn.disabled)return;btn.disabled=true;const t0
   catch(er){if(++fallos>2){toast("Se cortó la ubicación de lugares: "+er.message);break}}}
  btn.disabled=false;btn.textContent=t0;cargar()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-geo]");if(b)ubicarTodo(b)});
-function verDups(){const nOp=id=>feedbacks.filter(f=>f.lugar===id).length;const pares=[];
- for(let i=0;i<lugares.length;i++)for(let j=i+1;j<lugares.length;j++)if(esDup(lugares[i],lugares[j]))pares.push([lugares[i],lugares[j]]);
+let dupOk=null;
+async function verDups(){const nOp=id=>feedbacks.filter(f=>f.lugar===id).length;const pares=[];
+ if(!dupOk){try{dupOk=new Set((await api("GET","dupok")).pares.map(p=>p.a+"|"+p.b))}catch(e){dupOk=new Set()}}
+ const clave=(x,y)=>[x,y].sort().join("|");
+ for(let i=0;i<lugares.length;i++)for(let j=i+1;j<lugares.length;j++)if(esDup(lugares[i],lugares[j])&&!dupOk.has(clave(lugares[i].id,lugares[j].id)))pares.push([lugares[i],lugares[j]]);
  const fila=l=>`<b>${esc(l.n)}</b> · ${esc(l.d||"sin dirección")} (${esc(l.z)}) · ${nOp(l.id)} ${nOp(l.id)===1?"opinión":"opiniones"}`;
- $("#dupsL").innerHTML=pares.length?pares.map(([a,b])=>`<div class="fb"><span>${fila(a)}</span><span>${fila(b)}</span><div class="dup-acts adm-acts"><button class="btn ghost" data-unir="${esc(b.id)}" data-en="${esc(a.id)}">Dejar el primero</button><button class="btn ghost" data-unir="${esc(a.id)}" data-en="${esc(b.id)}">Dejar el segundo</button></div></div>`).join(""):'<p class="note">No encontré lugares duplicados.</p>';
+ $("#dupsL").innerHTML=pares.length?pares.map(([a,b])=>`<div class="fb"><span>${fila(a)}</span><span>${fila(b)}</span><div class="dup-acts adm-acts"><button class="btn ghost" data-unir="${esc(b.id)}" data-en="${esc(a.id)}">Dejar el primero</button><button class="btn ghost" data-unir="${esc(a.id)}" data-en="${esc(b.id)}">Dejar el segundo</button><button class="btn" data-dupok="${esc(a.id)}" data-con="${esc(b.id)}">No son duplicados</button></div></div>`).join(""):'<p class="note">No encontré lugares duplicados.</p>';
  if(!$("#dlgDups").open)$("#dlgDups").showModal()}
+document.addEventListener("click",async e=>{const k=e.target.closest("[data-dupok]");if(!k)return;k.disabled=true;
+ try{await api("POST","dupok",{a:k.dataset.dupok,b:k.dataset.con});dupOk&&dupOk.add([k.dataset.dupok,k.dataset.con].sort().join("|"));toast("Listo, quedan los dos y no te los vuelvo a mostrar.");verDups()}catch(er){k.disabled=false;toast(er.message)}});
 document.addEventListener("click",async e=>{if(e.target.closest("[data-verdups]")){verDups();return}const u=e.target.closest("[data-unir]");if(!u)return;u.disabled=true;
  try{await api("POST","lugares/"+encodeURIComponent(u.dataset.unir)+"/unir",{destino:u.dataset.en});await cargar();verDups();toast("Listo, los lugares quedaron unidos.")}catch(er){u.disabled=false;u.textContent=er.message}});
 function verNuevos(){const L=$("#nuevosL"),ns=lugares.filter(p=>!p.base&&p.creado).sort((a,b)=>b.creado-a.creado),cuenta={};ns.forEach(p=>{if(p.quien)cuenta[p.quien]=(cuenta[p.quien]||0)+1});
