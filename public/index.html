@@ -1684,7 +1684,9 @@ cargar();
 revisarInvitacion();
 /* Visitas anónimas: un aviso por día y por dispositivo; la zona solo si usa «Cerca mío» */
 (()=>{const hoy=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);let v=null;try{v=localStorage.getItem("ft_vis")}catch(e){}
- if(v!==hoy){setTimeout(()=>{api("POST","visita",{}).then(()=>{try{localStorage.setItem("ft_vis",hoy)}catch(e){}}).catch(()=>{})},1500)}})();
+ /* Solo cuenta si hay una persona: robots y vistas previas de links no tocan, no escriben ni hacen scroll */
+ const robot=navigator.webdriver||/bot|crawl|spider|slurp|headless|preview|facebookexternalhit|meta-external|whatsapp|lighthouse|pingdom|uptime/i.test(navigator.userAgent);
+ if(v!==hoy&&!robot){const ev=["pointerdown","keydown","touchstart","wheel"];let ya=false;const contar=()=>{if(ya)return;ya=true;ev.forEach(t=>removeEventListener(t,contar,true));api("POST","visita",{}).then(()=>{try{localStorage.setItem("ft_vis",hoy)}catch(e){}}).catch(()=>{})};ev.forEach(t=>addEventListener(t,contar,{capture:true,passive:true}))}})();
 let geoCarga=null;
 function registrarZona(pos){if(!pos)return;if(!geoCarga)geoCarga=new Promise((ok,no)=>{if(window.GEO_AMBA)return ok();const s=document.createElement("script");s.src="/geo-amba.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  geoCarga.then(()=>{const z=window.GEO_AMBA(pos.lat,pos.lng);api("POST","visita",z).catch(()=>{})}).catch(()=>{})}
