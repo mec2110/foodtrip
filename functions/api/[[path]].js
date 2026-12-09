@@ -257,14 +257,17 @@ async function resumenSiToca(env, db, forzar = false) {
     db.prepare("SELECT area, COALESCE(lugar,'') AS lugar, COUNT(*) AS n FROM ubic WHERE dia >= ? AND dia <= ? GROUP BY area, lugar ORDER BY n DESC").bind(diaDesde, objetivo),
     db.prepare("SELECT COALESCE(ciudad,'Sin dato') AS ciudad, COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? AND dia <= ? GROUP BY ciudad ORDER BY n DESC LIMIT 15").bind(diaDesde, objetivo),
   ]);
+  const comN = (await db.prepare("SELECT COUNT(*) AS n FROM comunidades WHERE creado > ? AND creado <= ?").bind(desde, hasta).first())?.n || 0;
+  const unidos = (await db.prepare("SELECT COUNT(*) AS n FROM miembros m JOIN comunidades c ON c.id = m.comunidad WHERE m.creado > ? AND m.creado <= ? AND m.autor <> c.autor").bind(desde, hasta).first())?.n || 0;
   const personas = vis.results[0]?.n || 0, nuevasN = nuevas.results[0]?.n || 0, items = nov.results;
-  if (!personas && !items.length) return { ok: true, motivo: "sin novedades", dia: objetivo };
+  if (!personas && !items.length && !comN && !unidos) return { ok: true, motivo: "sin novedades", dia: objetivo };
   const TIT = { lugar: "Lugares nuevos", opinion: "Opiniones", ig: "Instagram sumados", comentario: "Comentarios sobre la app", denuncia: "Denuncias" };
   const grupos = {};
   for (const it of items) (grupos[it.tipo] = grupos[it.tipo] || []).push(it);
   const hora = ts => new Date(ts).toLocaleTimeString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hour12: false });
   let t = `Visitas: ${personas} ${personas === 1 ? "persona" : "personas"} (${nuevasN} ${nuevasN === 1 ? "nueva" : "nuevas"}).\n`;
   if (zonas.results.length) t += "Zonas (por «Cerca mío»): " + zonas.results.map(z => `${z.lugar || z.area}${z.area !== "CABA" && z.lugar ? " (" + z.area.toLowerCase() + ")" : ""} ${z.n}`).join(" · ") + "\n";
+  if (comN || unidos) t += `Comunidades: ${comN} ${comN === 1 ? "creada" : "creadas"} y ${unidos} ${unidos === 1 ? "persona se sumó" : "personas se sumaron"} por invitación.\n`;
   if (ciudades.results.length) t += "Ciudad según la conexión: " + ciudades.results.map(c => `${c.ciudad} ${c.n}`).join(" · ") + "\n";
   for (const k of Object.keys(TIT)) if (grupos[k]) t += `\n${TIT[k]} (${grupos[k].length})\n` + grupos[k].map(it => `— ${hora(it.ts)} h · ${it.texto}`).join("\n\n") + "\n";
   if (!items.length) t += "\nNo hubo lugares, opiniones ni comentarios nuevos.\n";
@@ -640,7 +643,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
         db.prepare("SELECT area, COALESCE(lugar, '') AS lugar, COUNT(*) AS n FROM ubic WHERE dia >= ? GROUP BY area, lugar ORDER BY n DESC").bind(desde),
         db.prepare("SELECT COALESCE(ciudad, 'Sin dato') AS ciudad, COALESCE(region, '') AS region, COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? GROUP BY ciudad, region ORDER BY n DESC LIMIT 40").bind(desde),
       ]);
-      return json({ desde, dias: dias.results, personas: tot.results[0]?.n || 0, nuevas: nuevos.results[0]?.n || 0, zonas: zonas.results, ciudades: ciudades.results });
+      const hace30 = Date.now() - 30 * 86400e3;
+      const com = await db.prepare(`SELECT
+          (SELECT COUNT(*) FROM comunidades) AS total,
+          (SELECT COUNT(*) FROM comunidades WHERE creado >= ?) AS nuevas,
+          (SELECT COUNT(*) FROM (SELECT comunidad FROM miembros GROUP BY comunidad HAVING COUNT(*) >= 2)) AS compartidas,
+          (SELECT COUNT(*) FROM miembros) AS miembros,
+          (SELECT COUNT(*) FROM lugares WHERE comunidad IS NOT NULL) AS lugares`).bind(hace30).first();
+      return json({ desde, dias: dias.results, personas: tot.results[0]?.n || 0, nuevas: nuevos.results[0]?.n || 0, zonas: zonas.results, ciudades: ciudades.results, comunidades: com });
     }
     if (recurso === "geo" && metodo === "POST") {
       if (!admin) return error("Solo la administradora puede hacer esto.", 403);
