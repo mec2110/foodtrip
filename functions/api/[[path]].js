@@ -109,6 +109,10 @@ async function migrar(db) {
   await db.batch([
     db.prepare("CREATE TABLE IF NOT EXISTS comunidades (id TEXT PRIMARY KEY, nombre TEXT NOT NULL, token TEXT NOT NULL UNIQUE, autor TEXT, creado INTEGER)"),
     db.prepare("CREATE TABLE IF NOT EXISTS miembros (comunidad TEXT NOT NULL, autor TEXT NOT NULL, creado INTEGER, PRIMARY KEY (comunidad, autor))"),
+    // Visitas anónimas: un código por dispositivo (ya es un hash), el día y la ciudad aproximada que da Cloudflare.
+    db.prepare("CREATE TABLE IF NOT EXISTS disp (h TEXT PRIMARY KEY, primero TEXT NOT NULL)"),
+    db.prepare("CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, h TEXT NOT NULL, ciudad TEXT, region TEXT, PRIMARY KEY (dia, h))"),
+    db.prepare("CREATE TABLE IF NOT EXISTS ubic (h TEXT PRIMARY KEY, area TEXT, lugar TEXT, dia TEXT)"),
   ]);
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN destacados TEXT").run(); } catch (e) { /* ya existe */ }
@@ -530,6 +534,31 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
+    // ---------- Visitas (anónimas) ----------
+    if (recurso === "visita" && metodo === "POST") {
+      const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+      const cf = request.cf || {};
+      const ops = [
+        db.prepare("INSERT OR IGNORE INTO disp (h, primero) VALUES (?, ?)").bind(yo, dia),
+        db.prepare("INSERT OR IGNORE INTO visitas (dia, h, ciudad, region) VALUES (?, ?, ?, ?)").bind(dia, yo, txt(cf.city || "", 60) || null, txt(cf.region || "", 60) || null),
+      ];
+      const area = ["CABA", "Oeste", "Sur", "Norte", "Otra"].includes(body.area) ? body.area : null;
+      if (area) ops.push(db.prepare("INSERT OR REPLACE INTO ubic (h, area, lugar, dia) VALUES (?, ?, ?, ?)").bind(yo, area, txt(body.lugar || "", 40) || null, dia));
+      await db.batch(ops);
+      return json({ ok: true });
+    }
+    if (recurso === "visitas" && metodo === "GET") {
+      if (!admin) return error("Solo la administradora puede ver las visitas.", 403);
+      const desde = new Date(Date.now() - 3 * 3600e3 - 29 * 86400e3).toISOString().slice(0, 10);
+      const [dias, tot, nuevos, zonas, ciudades] = await db.batch([
+        db.prepare("SELECT v.dia, COUNT(*) AS n, SUM(CASE WHEN d.primero = v.dia THEN 1 ELSE 0 END) AS nuevos FROM visitas v JOIN disp d ON d.h = v.h WHERE v.dia >= ? GROUP BY v.dia ORDER BY v.dia DESC").bind(desde),
+        db.prepare("SELECT COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ?").bind(desde),
+        db.prepare("SELECT COUNT(*) AS n FROM disp WHERE primero >= ?").bind(desde),
+        db.prepare("SELECT area, COALESCE(lugar, '') AS lugar, COUNT(*) AS n FROM ubic WHERE dia >= ? GROUP BY area, lugar ORDER BY n DESC").bind(desde),
+        db.prepare("SELECT COALESCE(ciudad, 'Sin dato') AS ciudad, COALESCE(region, '') AS region, COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? GROUP BY ciudad, region ORDER BY n DESC LIMIT 40").bind(desde),
+      ]);
+      return json({ desde, dias: dias.results, personas: tot.results[0]?.n || 0, nuevas: nuevos.results[0]?.n || 0, zonas: zonas.results, ciudades: ciudades.results });
+    }
     if (recurso === "geo" && metodo === "POST") {
       if (!admin) return error("Solo la administradora puede hacer esto.", 403);
       const ls = (await db.prepare("SELECT id,direccion,zona FROM lugares WHERE COALESCE(geo,0)=0 AND ((direccion IS NOT NULL AND direccion<>'') OR (zona IS NOT NULL AND zona<>'')) LIMIT 4").all()).results;

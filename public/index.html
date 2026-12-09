@@ -708,6 +708,15 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  .subir-b:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
 }
 @media(prefers-reduced-motion:reduce){.subir-b{transition:none}}
+/* Visitas (administradora) */
+.vis-res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.vis-res div{padding:var(--s3) var(--s4);border-radius:12px;background:var(--amberBg,#fff4e0)}
+.vis-res b{display:block;font-size:26px;line-height:1.1}
+.vis-t{width:100%;border-collapse:collapse;font-size:14px}
+.vis-t th,.vis-t td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.vis-t td:last-child,.vis-t th:last-child{text-align:right}
+.vis-h{margin:var(--s5) 0 var(--s2);font-size:15px}
+.vis-bar{display:inline-block;height:8px;border-radius:4px;background:var(--tomatoD);vertical-align:middle;margin-right:8px}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -863,6 +872,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
   <li>Las comunidades a las que te sumás.</li>
   <li>Los comentarios y mensajes sobre la app: solo los leo yo, no se publican y pueden llegarme por mail a través de un servicio de envío de correos (Resend).</li>
   <li>Tu código de dispositivo no se guarda tal cual: se transforma para que no se pueda volver atrás.</li>
+  <li>Para contar visitas: el día que entrás y la ciudad aproximada que surge de tu conexión a internet. Si usás «Cerca mío», tu ubicación se usa solo en tu dispositivo y a MorFan llega únicamente el barrio o partido (por ejemplo, «Villa Urquiza» o «Morón»), nunca tus coordenadas.</li>
  </ul>
  <h3>Dónde se guarda</h3>
  <p>En los servidores de Cloudflare, que pueden estar fuera de Argentina. La tipografía se carga desde Google Fonts, así que Google recibe la dirección de conexión de quien abre la app, como en la mayoría de los sitios.</p>
@@ -895,6 +905,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 
 <dialog id="dlgSalir" aria-labelledby="salT"><div class="dlg"><h2 id="salT">¿Salir de la comunidad?</h2><p id="salTx"></p><p class="err" id="salErr" role="alert"></p><div class="acts"><button class="btn ghost" type="button" data-close autofocus>Cancelar</button><button class="btn primary" type="button" id="salOk">Salir</button></div></div></dialog>
 
+<dialog id="dlgVis" aria-labelledby="visT"><div class="dlg"><h2 id="visT">Visitas de los últimos 30 días</h2><p class="note">Anónimas: cada celu o compu tiene un código que no dice quién es. La zona sale de quienes usaron «Cerca mío» (se calcula en su dispositivo y solo llega el barrio o partido); la ciudad, de la conexión a internet, y es aproximada.</p><div id="visL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
@@ -1120,7 +1131,7 @@ async function cargar(){
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||"",origen:x.origen||null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vervis>Visitas</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;render();
 }
@@ -1404,7 +1415,7 @@ function kmTxt(km){return km==null?"":km<1?`a ${Math.round(km*10)*100} m`:`a ${k
 function pedirUbicacion(sel){
  if(!("geolocation" in navigator)){toast("Tu navegador no permite usar tu ubicación.");sel.value=st.orden;return}
  toast("Buscando tu ubicación…");
- navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};st.orden="cerca";render();const ac=p.coords.accuracy||0,sin=lugares.filter(l=>l.lat==null).length;const cer=lugares.filter(l=>l.lat!=null).map(l=>[distKm(yoPos,l),l]).sort((x,y)=>x[0]-y[0])[0],dnd=cer?(cer[0]<15?` Te ubicamos cerca de ${cer[1].z}.`:" Tu ubicación está lejos de los lugares cargados."):"";toast((sin?`Ordenado por cercanía.${dnd} ${sin} de ${lugares.length} lugares todavía no están ubicados en el mapa y van al final.`:`Ordenado por cercanía.${dnd}`)+(ac>2000?` Ojo: tu navegador da una ubicación aproximada (±${Math.round(ac/1000)} km); en el celu suele ser más precisa.`:""))},
+ navigator.geolocation.getCurrentPosition(p=>{yoPos={lat:p.coords.latitude,lng:p.coords.longitude};registrarZona(yoPos);st.orden="cerca";render();const ac=p.coords.accuracy||0,sin=lugares.filter(l=>l.lat==null).length;const cer=lugares.filter(l=>l.lat!=null).map(l=>[distKm(yoPos,l),l]).sort((x,y)=>x[0]-y[0])[0],dnd=cer?(cer[0]<15?` Te ubicamos cerca de ${cer[1].z}.`:" Tu ubicación está lejos de los lugares cargados."):"";toast((sin?`Ordenado por cercanía.${dnd} ${sin} de ${lugares.length} lugares todavía no están ubicados en el mapa y van al final.`:`Ordenado por cercanía.${dnd}`)+(ac>2000?` Ojo: tu navegador da una ubicación aproximada (±${Math.round(ac/1000)} km); en el celu suele ser más precisa.`:""))},
   err=>{sel.value=st.orden==="cerca"?"acc":st.orden;if(st.orden==="cerca")st.orden="acc";toast(err.code===1?"Para ordenar por cercanía, permití el acceso a tu ubicación en el navegador.":"No pudimos obtener tu ubicación. Probá de nuevo.");render()},{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}
 addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(esCat(h)){st.cat=h;st.elegido=true;render()}else if(h.startsWith("l-")){recoSlug=h;st.elegido=true;render()}});
 
@@ -1664,12 +1675,32 @@ for(const [fid,col,lista] of [["#formZ","zonas",ZONAS],["#formT","tipos",TIPOS]]
 render();
 cargar();
 revisarInvitacion();
+/* Visitas anónimas: un aviso por día y por dispositivo; la zona solo si usa «Cerca mío» */
+(()=>{const hoy=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);let v=null;try{v=localStorage.getItem("ft_vis")}catch(e){}
+ if(v!==hoy){setTimeout(()=>{api("POST","visita",{}).then(()=>{try{localStorage.setItem("ft_vis",hoy)}catch(e){}}).catch(()=>{})},1500)}})();
+let geoCarga=null;
+function registrarZona(pos){if(!pos)return;if(!geoCarga)geoCarga=new Promise((ok,no)=>{if(window.GEO_AMBA)return ok();const s=document.createElement("script");s.src="/geo-amba.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+ geoCarga.then(()=>{const z=window.GEO_AMBA(pos.lat,pos.lng);api("POST","visita",z).catch(()=>{})}).catch(()=>{})}
+async function verVisitas(){const L=$("#visL");L.innerHTML='<p class="note">Cargando…</p>';if(!$("#dlgVis").open)$("#dlgVis").showModal();
+ let d;try{d=await api("GET","visitas")}catch(e){L.innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+ const fd=s=>{const [y,m,dd]=s.split("-");return `${dd}/${m}`};
+ const tabla=(cab,filas)=>filas.length?`<table class="vis-t"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table>`:'<p class="note">Todavía no hay datos.</p>';
+ const AREAS=["CABA","Oeste","Sur","Norte","Otra"],porA={};d.zonas.forEach(z=>{(porA[z.area]=porA[z.area]||[]).push(z)});
+ const totZ=d.zonas.reduce((a,z)=>a+z.n,0),maxA=Math.max(1,...AREAS.map(a=>(porA[a]||[]).reduce((s,z)=>s+z.n,0)));
+ const zonasH=AREAS.filter(a=>porA[a]).map(a=>{const t=porA[a].reduce((s,z)=>s+z.n,0);return `<tr><td><b>${a==="Otra"?"Fuera del AMBA":a==="CABA"?"CABA":"Zona "+a.toLowerCase()}</b></td><td><span class="vis-bar" style="width:${Math.round(t/maxA*80)}px"></span>${t}</td></tr>`+porA[a].filter(z=>z.lugar).map(z=>`<tr><td>&nbsp;&nbsp;${esc(z.lugar)}</td><td>${z.n}</td></tr>`).join("")});
+ L.innerHTML=`<div class="vis-res"><div><b>${d.personas}</b>personas (dispositivos)</div><div><b>${d.nuevas}</b>nuevas en estos 30 días</div></div>
+ <h3 class="vis-h">¿De dónde son? (${totZ} usaron «Cerca mío»)</h3>${tabla(["Zona","Personas"],zonasH)}
+ <h3 class="vis-h">Por día</h3>${tabla(["Día","Personas","Nuevas"],d.dias.map(x=>`<tr><td>${fd(x.dia)}</td><td>${x.n}</td><td>${x.nuevos}</td></tr>`).map(r=>r.replace(/<\/td><td>(\d+)<\/td><\/tr>$/,'</td><td>$1</td></tr>')))}
+ <h3 class="vis-h">Ciudad según la conexión (aproximada)</h3>${tabla(["Ciudad","Personas"],d.ciudades.map(c=>`<tr><td>${esc(c.ciudad)}${c.region&&c.region!==c.ciudad?` <span class="note">· ${esc(c.region)}</span>`:""}</td><td>${c.n}</td></tr>`))}`}
+document.addEventListener("click",e=>{if(e.target.closest("[data-vervis]"))verVisitas()});
 }
+
 </script>
 <script>
 (()=>{const b=document.getElementById("subirB");if(!b)return;let r=0;
  const ver=()=>{r=0;b.hidden=scrollY<600};addEventListener("scroll",()=>{if(!r)r=requestAnimationFrame(ver)},{passive:true});ver();
  b.addEventListener("click",()=>{const red=matchMedia("(prefers-reduced-motion: reduce)").matches;scrollTo({top:0,behavior:red?"auto":"smooth"});const m=document.getElementById("main");if(m){m.setAttribute("tabindex","-1");setTimeout(()=>m.focus({preventScroll:true}),red?0:400)}})})();
 </script>
+
 </body>
 </html>
