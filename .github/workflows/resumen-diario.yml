@@ -1,0 +1,12 @@
+# Dispara el resumen diario de MorFan por mail a las 23:30 de Argentina (02:30 UTC).
+# Es idempotente: si ese día ya se mandó, no hace nada.
+name: Resumen diario
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+jobs:
+  resumen:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS https://morfanapp.com/api/resumen

@@ -113,7 +113,10 @@ async function migrar(db) {
     db.prepare("CREATE TABLE IF NOT EXISTS disp (h TEXT PRIMARY KEY, primero TEXT NOT NULL)"),
     db.prepare("CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, h TEXT NOT NULL, ciudad TEXT, region TEXT, PRIMARY KEY (dia, h))"),
     db.prepare("CREATE TABLE IF NOT EXISTS ubic (h TEXT PRIMARY KEY, area TEXT, lugar TEXT, dia TEXT)"),
+    // Novedades para el resumen diario por mail (en vez de un mail por cada cosa)
+    db.prepare("CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, tipo TEXT NOT NULL, texto TEXT NOT NULL)"),
   ]);
+  try { await db.prepare("ALTER TABLE lugares ADD COLUMN desde TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN destacados TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE feedback ADD COLUMN precio INTEGER").run(); } catch (e) { /* ya existe */ }
@@ -127,6 +130,12 @@ async function migrar(db) {
   await db.prepare("CREATE TABLE IF NOT EXISTS sugerencias (id TEXT PRIMARY KEY, texto TEXT NOT NULL, autor TEXT, creado INTEGER)").run();
   // Una sola vez: antes "vegano" significaba "veganas o vegetarianas"; se pasa a "vegetariano" (lo seguro para ambos casos)
   await db.prepare("CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)").run();
+  try { // el resumen diario arranca desde ahora (no manda nada viejo)
+    await db.batch([
+      db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('resumen-dia', ?)").bind(new Date(Date.now() - 3 * 3600e3 - 86400e3).toISOString().slice(0, 10)),
+      db.prepare("INSERT OR IGNORE INTO meta (k, v) VALUES ('resumen-ts', ?)").bind(String(Date.now())),
+    ]);
+  } catch (e) { /* nada */ }
   const hecho = await db.prepare("SELECT v FROM meta WHERE k='dieta-v2'").first();
   if (!hecho) {
     await db.batch([
@@ -201,6 +210,69 @@ const esMiembro = async (db, com, yo) =>
 
 // Aviso por mail a la administradora (opcional): necesita los secretos RESEND_API_KEY y MAIL_ADMIN.
 // Sin dominio propio, Resend solo deja enviar al mail de la cuenta, que es justo lo que necesitamos.
+
+// ---------- Zona de quien participa (anónima) y resumen diario ----------
+async function desdeDonde(db, yo, request) {
+  try {
+    const u = yo ? await db.prepare("SELECT area, lugar FROM ubic WHERE h=?").bind(yo).first() : null;
+    if (u && u.area && u.area !== "Otra") return `${u.lugar ? u.lugar + " · " : ""}${u.area === "CABA" ? "CABA" : "zona " + u.area.toLowerCase()} (por «Cerca mío»)`;
+    if (u && u.area === "Otra") return "fuera del AMBA (por «Cerca mío»)";
+  } catch (e) { /* sin dato */ }
+  const c = (request && request.cf) || {};
+  return c.city ? `${c.city} (según la conexión, aproximado)` : "sin dato";
+}
+async function anotarOpinion(db, yo, request, lugar, b, editada) {
+  try {
+    const l = await db.prepare("SELECT nombre, comunidad FROM lugares WHERE id=?").bind(lugar).first();
+    if (!l || l.comunidad) return; // las de comunidades son privadas
+    const APT = { si: "accesible", ayuda: "accesible con ayuda", no: "no accesible" };
+    const notas = [["Acc.", b.acc], ["Servicio", b.servicio], ["Comida", b.comida]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(" · ");
+    await anotar(db, "opinion", `${l.nombre}${editada ? " (editó su opinión)" : ""}: ${APT[b.apto] || b.apto || ""}${notas ? " · " + notas : ""}${b.comentario ? "\n  «" + String(b.comentario).slice(0, 300) + "»" : ""}\n  Persona ${codigoPersona(yo)} · Desde: ${await desdeDonde(db, yo, request)}`);
+  } catch (e) { /* no frena la opinión */ }
+}
+async function anotar(db, tipo, texto) {
+  try { await db.prepare("INSERT INTO novedades (ts, tipo, texto) VALUES (?, ?, ?)").bind(Date.now(), tipo, texto).run(); } catch (e) { /* no frena la acción */ }
+}
+const diaAR = (ms = Date.now()) => new Date(ms - 3 * 3600e3).toISOString().slice(0, 10);
+const horaAR = (ms = Date.now()) => new Date(ms - 3 * 3600e3).getUTCHours();
+let ultimoChequeoResumen = 0;
+// Manda el resumen del día a partir de las 23 h (o el del día anterior si quedó pendiente). Una sola vez por día.
+async function resumenSiToca(env, db, forzar = false) {
+  if (!forzar && Date.now() - ultimoChequeoResumen < 10 * 60e3) return { ok: true, motivo: "chequeado hace poco" };
+  ultimoChequeoResumen = Date.now();
+  const hoy = diaAR(), objetivo = horaAR() >= 23 ? hoy : diaAR(Date.now() - 86400e3);
+  const m = await db.prepare("SELECT k, v FROM meta WHERE k IN ('resumen-dia','resumen-ts')").all();
+  const meta = Object.fromEntries(m.results.map(r => [r.k, r.v]));
+  if (meta["resumen-dia"] && meta["resumen-dia"] >= objetivo) return { ok: true, motivo: "ya enviado", dia: meta["resumen-dia"] };
+  const desde = Number(meta["resumen-ts"]) || Date.now() - 86400e3, hasta = Date.now();
+  // Reservar el día antes de mandar, para que dos pedidos a la vez no manden dos mails
+  const res = await db.prepare("INSERT INTO meta (k, v) VALUES ('resumen-dia', ?) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE meta.v IS NULL OR meta.v < excluded.v").bind(objetivo).run();
+  if (!res.meta || !res.meta.changes) return { ok: true, motivo: "ya enviado" };
+  await db.prepare("INSERT OR REPLACE INTO meta (k, v) VALUES ('resumen-ts', ?)").bind(String(hasta)).run();
+  const diaDesde = diaAR(desde);
+  const [nov, vis, nuevas, zonas, ciudades] = await db.batch([
+    db.prepare("SELECT tipo, texto, ts FROM novedades WHERE ts > ? AND ts <= ? ORDER BY ts").bind(desde, hasta),
+    db.prepare("SELECT COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? AND dia <= ?").bind(diaDesde, objetivo),
+    db.prepare("SELECT COUNT(*) AS n FROM disp WHERE primero >= ? AND primero <= ?").bind(diaDesde, objetivo),
+    db.prepare("SELECT area, COALESCE(lugar,'') AS lugar, COUNT(*) AS n FROM ubic WHERE dia >= ? AND dia <= ? GROUP BY area, lugar ORDER BY n DESC").bind(diaDesde, objetivo),
+    db.prepare("SELECT COALESCE(ciudad,'Sin dato') AS ciudad, COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? AND dia <= ? GROUP BY ciudad ORDER BY n DESC LIMIT 15").bind(diaDesde, objetivo),
+  ]);
+  const personas = vis.results[0]?.n || 0, nuevasN = nuevas.results[0]?.n || 0, items = nov.results;
+  if (!personas && !items.length) return { ok: true, motivo: "sin novedades", dia: objetivo };
+  const TIT = { lugar: "Lugares nuevos", opinion: "Opiniones", ig: "Instagram sumados", comentario: "Comentarios sobre la app", denuncia: "Denuncias" };
+  const grupos = {};
+  for (const it of items) (grupos[it.tipo] = grupos[it.tipo] || []).push(it);
+  const hora = ts => new Date(ts).toLocaleTimeString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hour12: false });
+  let t = `Visitas: ${personas} ${personas === 1 ? "persona" : "personas"} (${nuevasN} ${nuevasN === 1 ? "nueva" : "nuevas"}).\n`;
+  if (zonas.results.length) t += "Zonas (por «Cerca mío»): " + zonas.results.map(z => `${z.lugar || z.area}${z.area !== "CABA" && z.lugar ? " (" + z.area.toLowerCase() + ")" : ""} ${z.n}`).join(" · ") + "\n";
+  if (ciudades.results.length) t += "Ciudad según la conexión: " + ciudades.results.map(c => `${c.ciudad} ${c.n}`).join(" · ") + "\n";
+  for (const k of Object.keys(TIT)) if (grupos[k]) t += `\n${TIT[k]} (${grupos[k].length})\n` + grupos[k].map(it => `— ${hora(it.ts)} h · ${it.texto}`).join("\n\n") + "\n";
+  if (!items.length) t += "\nNo hubo lugares, opiniones ni comentarios nuevos.\n";
+  const fechaTxt = new Date(Date.parse(objetivo + "T15:00:00Z")).toLocaleDateString("es-AR", { timeZone: "America/Argentina/Buenos_Aires", weekday: "long", day: "numeric", month: "numeric" });
+  await avisarPorMail(env, t, `Resumen de MorFan · ${fechaTxt}`, "Lo de cada día te llega en un solo mail, a las 23 h. El detalle está en la app, en modo administradora («Visitas», «Lugares nuevos», «Ver comentarios sobre la app»).");
+  return { ok: true, enviado: objetivo, novedades: items.length, personas, ...(env.RESEND_API_KEY ? {} : { texto: t }) };
+}
+
 async function avisarPorMail(env, texto, asunto = "Nuevo comentario sobre MorFan", pie = 'Los ves todos en la app, en modo administradora: "Ver comentarios sobre la app".') {
   if (!env.RESEND_API_KEY || !env.MAIL_ADMIN) return;
   const fecha = new Date().toLocaleString("es-AR", { timeZone: "America/Argentina/Buenos_Aires" });
@@ -279,6 +351,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
   const metodo = request.method;
   const yo = await huella(request.headers.get("X-Device"), env.SALT);
   const admin = !!env.ADMIN_KEY && request.headers.get("X-Admin-Key") === env.ADMIN_KEY;
+  if (waitUntil && recurso !== "resumen") waitUntil(resumenSiToca(env, db).catch(() => {}));
 
   let body = {};
   const esSubida = metodo === "PUT" && recurso === "fotos" && !id;
@@ -295,7 +368,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const com = new URL(request.url).searchParams.get("c") || null;
       if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
       const filtro = com ? "comunidad=?" : "comunidad IS NULL";
-      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,lat,lng,origen FROM lugares WHERE ${filtro} ORDER BY nombre`);
+      const lq = db.prepare(`SELECT id,nombre,zona,tipo,direccion,cats,ig,autor,base,creado,lat,lng,origen,desde FROM lugares WHERE ${filtro} ORDER BY nombre`);
       const fq = db.prepare(`SELECT id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado,oculta,denuncias FROM feedback WHERE lugar IN (SELECT id FROM lugares WHERE ${filtro})${admin ? "" : " AND COALESCE(oculta,0)=0"} ORDER BY creado DESC`);
       const pq = db.prepare(`SELECT id,lugar,feedback,cat,autor,creado FROM fotos WHERE oculta=0 AND feedback NOT IN (SELECT id FROM feedback WHERE COALESCE(oculta,0)=1) AND lugar IN (SELECT id FROM lugares WHERE ${filtro}) ORDER BY creado DESC`);
       const [l, f, z, t, c, ph] = await db.batch([
@@ -326,7 +399,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         admin,
         comunidad: com,
         comunidades: c.results.map(({ autor, ...r }) => ({ ...r, mia: !!yo && autor === yo })),
-        lugares: l.results.map(({ autor, ...r }) => ({ ...r, cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo, ...(admin && !r.base ? { quien: codigoPersona(autor) } : {}) })),
+        lugares: l.results.map(({ autor, desde, ...r }) => ({ ...r, ...(admin && desde ? { desde } : {}), cats: JSON.parse(r.cats || "[]"), mine: !!yo && autor === yo, ...(admin && !r.base ? { quien: codigoPersona(autor) } : {}) })),
         feedback: fbRes.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
@@ -359,9 +432,9 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (!com) {
           const n = await db.prepare("SELECT COUNT(*) AS n FROM lugares WHERE autor=? AND comunidad IS NULL").bind(yo).first();
           const momentos = JSON.parse(v.cats || "[]").join(", ");
-          const aviso = `Se sumó un lugar nuevo a MorFan:\n\n${v.nombre}\n${v.tipo} · ${v.zona}\n${v.direccion || "(sin dirección)"}${momentos ? "\nMomentos: " + momentos : ""}${v.ig ? "\nInstagram: " + v.ig : "\nSin Instagram"}\n\nLo cargó la persona ${codigoPersona(yo)} (${n ? n.n : 1} ${n && n.n === 1 ? "lugar cargado" : "lugares cargados"} en total).`;
-          const p = avisarPorMail(env, aviso, `Lugar nuevo en MorFan: ${v.nombre}`, "En la app, en modo administradora, lo ves en «Lugares nuevos». Si hay algo mal, corregilo con «Editar lugar».");
-          if (waitUntil) waitUntil(p); else await p;
+          const dd = await desdeDonde(db, yo, request);
+          await db.prepare("UPDATE lugares SET desde=? WHERE id=?").bind(dd, nid).run();
+          await anotar(db, "lugar", `${v.nombre} · ${v.tipo} · ${v.zona} · ${v.direccion || "sin dirección"}${momentos ? "\n  Momentos: " + momentos : ""}${v.ig ? "\n  Instagram: " + v.ig : "\n  Sin Instagram"}\n  Lo cargó la persona ${codigoPersona(yo)} (${n ? n.n : 1} en total) · Desde: ${dd}`);
         }
         return json({ ok: true, id: nid }, 201);
       }
@@ -419,8 +492,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (nueva.meta && nueva.meta.changes) {
         const l = await db.prepare("SELECT nombre FROM lugares WHERE id=?").bind(fila.lugar).first();
         const aviso = `Denunciaron una opinión sobre ${l ? l.nombre : "un lugar"} (${n} ${n === 1 ? "denuncia" : "denuncias"}${n >= 3 ? ", ya quedó oculta" : ""}).\n\nComentario: ${fila.comentario || "(sin comentario)"}`;
-        const p = avisarPorMail(env, aviso, n >= 3 ? "Se ocultó una opinión en MorFan" : "Denunciaron una opinión en MorFan", "En modo administradora la ves en el lugar con la marca «Oculta» y podés restaurarla o borrarla.");
-        if (waitUntil) waitUntil(p); else await p;
+        await anotar(db, "denuncia", aviso.replace(/\n\n/g, " · "));
       }
       return json({ ok: true, oculta: n >= 3 });
     }
@@ -446,12 +518,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
           await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
             .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
                   fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), previa.id).run();
+          await anotarOpinion(db, yo, request, lugar, body, true);
           return json({ ok: true, id: previa.id, actualizada: true });
         }
         const nid = nuevoId("f");
         await db.prepare("INSERT INTO feedback (id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(nid, lugar, body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
                 fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), yo, Date.now()).run();
+        await anotarOpinion(db, yo, request, lugar, body, false);
         return json({ ok: true, id: nid }, 201);
       }
       if (metodo === "PUT" && id) {
@@ -534,8 +608,16 @@ export async function onRequest({ request, env, params, waitUntil }) {
 
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
+    // ---------- Resumen diario (lo dispara un cron de GitHub a las 23:30; también cualquier visita después de las 23) ----------
+    if (recurso === "resumen") {
+      return json(await resumenSiToca(env, db, true));
+    }
     // ---------- Visitas (anónimas) ----------
     if (recurso === "visita" && metodo === "POST") {
+      if (admin) { // la administradora no cuenta como visita
+        await db.batch([db.prepare("DELETE FROM visitas WHERE h=?").bind(yo), db.prepare("DELETE FROM disp WHERE h=?").bind(yo), db.prepare("DELETE FROM ubic WHERE h=?").bind(yo)]);
+        return json({ ok: true, admin: true });
+      }
       const dia = new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
       const cf = request.cf || {};
       const ops = [
@@ -549,6 +631,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
     if (recurso === "visitas" && metodo === "GET") {
       if (!admin) return error("Solo la administradora puede ver las visitas.", 403);
+      await db.batch([db.prepare("DELETE FROM visitas WHERE h=?").bind(yo), db.prepare("DELETE FROM disp WHERE h=?").bind(yo), db.prepare("DELETE FROM ubic WHERE h=?").bind(yo)]);
       const desde = new Date(Date.now() - 3 * 3600e3 - 29 * 86400e3).toISOString().slice(0, 10);
       const [dias, tot, nuevos, zonas, ciudades] = await db.batch([
         db.prepare("SELECT v.dia, COUNT(*) AS n, SUM(CASE WHEN d.primero = v.dia THEN 1 ELSE 0 END) AS nuevos FROM visitas v JOIN disp d ON d.h = v.h WHERE v.dia >= ? GROUP BY v.dia ORDER BY v.dia DESC").bind(desde),
@@ -575,8 +658,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       const n = await db.prepare("SELECT COUNT(*) AS n FROM sugerencias WHERE autor=? AND creado>?").bind(yo, hoy).first();
       if (n && n.n >= 5) return error("Ya mandaste varios comentarios hoy. ¡Gracias! Probá mañana.", 429);
       await db.prepare("INSERT INTO sugerencias (id,texto,autor,creado) VALUES (?,?,?,?)").bind(crypto.randomUUID(), texto, yo, Date.now()).run();
-      const envio = avisarPorMail(env, texto);
-      if (typeof waitUntil === "function") waitUntil(envio); else await envio;
+      await anotar(db, "comentario", `${texto}\n  Persona ${codigoPersona(yo)} · Desde: ${await desdeDonde(db, yo, request)}`);
       return json({ ok: true }, 201);
     }
     if (recurso === "sugerencias" && metodo === "GET") {
@@ -649,8 +731,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (!l) return error("No encontramos el lugar.", 404);
       if (l.ig) return error("Este lugar ya tiene Instagram.", 409);
       await db.prepare("UPDATE lugares SET ig=? WHERE id=? AND (ig IS NULL OR ig='')").bind(ig, id).run();
-      const p = avisarPorMail(env, `Alguien sumó el Instagram de ${l.nombre}:\n${ig}`, "Instagram nuevo en MorFan", "Si no es el correcto, corregilo en la app con «Editar lugar» en modo administradora.");
-      if (waitUntil) waitUntil(p); else await p;
+      await anotar(db, "ig", `${l.nombre}: ${ig} · Desde: ${await desdeDonde(db, yo, request)}`);
       return json({ ok: true, ig });
     }
 
