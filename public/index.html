@@ -1499,7 +1499,12 @@ function abrirCp(id){cpP=lugares.find(p=>p.id===id);if(!cpP)return;$("#cpN").tex
 let cpVolver=false;
 $("#cpNueva").addEventListener("click",()=>{cpVolver=true;$("#dlgCp").close();$("#formCom").reset();$("#comErr").textContent="";$("#dlgCom").showModal()});
 $("#dlgCom").addEventListener("close",()=>{if(cpVolver&&!$("#dlgCp").open){setTimeout(()=>{if(cpVolver){cpVolver=false;if(cpP)abrirCp(cpP.id)}},0)}});
-document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{if(e.target===d&&(d.id==="dlgCp"||d.id==="dlgVer"))d.close()}));
+/* Cerrar cualquier ventana tocando afuera. Si hay algo escrito sin guardar, avisa en vez de cerrar. */
+document.querySelectorAll("dialog").forEach(d=>{
+ d.addEventListener("input",()=>{d.dataset.sucio="1"});d.addEventListener("close",()=>{delete d.dataset.sucio});
+ let abajo=false;const fuera=e=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};
+ d.addEventListener("pointerdown",e=>{abajo=fuera(e)});
+ d.addEventListener("click",e=>{if(!abajo||!fuera(e))return;abajo=false;if(d.dataset.sucio){toast("Tenés cambios sin guardar. Para salir igual, tocá Cancelar o la ×.");return}d.close()})});
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
  try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id,origen:p.origen||p.id});pickAdd.add(p.id);render()}
  catch(e){btn.disabled=false;btn.textContent=e.message}}
