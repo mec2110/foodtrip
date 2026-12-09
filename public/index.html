@@ -684,6 +684,13 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 }
 /* Buscador: borde al escribir fino y amarillo (en inicio y en explorar) */
 .sbox:focus-within,.wel-s .sbox:focus-within,.hdr-s .sbox:focus-within{outline:none!important;border-color:#fecf77!important;box-shadow:0 0 0 .5px #fecf77!important}
+/* Web: encabezado compacto al bajar (buscador + filtros activos) sin pisar las pestañas */
+@media(min-width:761px){
+ .hdr.mini:not(.full) .hdr-in{grid-template-columns:auto minmax(0,1fr) auto!important}
+ .hdr.mini #hdrS{flex-wrap:nowrap!important;justify-content:center;gap:8px;min-width:0;width:100%;max-width:640px;justify-self:center}
+ .hdr.mini #hdrS .sbox{flex:1 1 220px;min-width:180px;max-width:none}
+ .hdr.mini #hdrS .f-flota{flex:0 1 auto;max-width:260px;min-width:0;margin:0;padding:4px 4px 4px 12px}
+}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
