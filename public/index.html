@@ -691,6 +691,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  .hdr.mini #hdrS .sbox{flex:1 1 220px;min-width:180px;max-width:none}
  .hdr.mini #hdrS .f-flota{flex:0 1 auto;max-width:260px;min-width:0;margin:0;padding:4px 4px 4px 12px}
 }
+/* Estado vacío: relleno según la escala y texto en una línea en web */
+.empty{padding:var(--s6) var(--s5)!important}
+@media(min-width:761px){.empty p{max-width:none!important}}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
