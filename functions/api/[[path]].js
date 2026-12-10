@@ -226,7 +226,7 @@ async function anotarOpinion(db, yo, request, lugar, b, editada) {
   try {
     const l = await db.prepare("SELECT nombre, comunidad FROM lugares WHERE id=?").bind(lugar).first();
     if (!l || l.comunidad) return; // las de comunidades son privadas
-    const APT = { si: "accesible", ayuda: "accesible con ayuda", no: "no accesible" };
+    const APT = { si: "accesible", parcial: "accesible con ayuda", no: "no accesible" };
     const notas = [["Acc.", b.acc], ["Servicio", b.servicio], ["Comida", b.comida]].filter(x => x[1]).map(x => `${x[0]} ${x[1]}`).join(" · ");
     await anotar(db, "opinion", `${l.nombre}${editada ? " (editó su opinión)" : ""}: ${APT[b.apto] || b.apto || ""}${notas ? " · " + notas : ""}${b.comentario ? "\n  «" + String(b.comentario).slice(0, 300) + "»" : ""}\n  Persona ${codigoPersona(yo)} · Desde: ${await desdeDonde(db, yo, request)}`);
   } catch (e) { /* no frena la opinión */ }
