@@ -537,7 +537,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (metodo === "PUT" && id) {
         const actual = await db.prepare("SELECT autor FROM feedback WHERE id=?").bind(id).first();
         if (!actual) return error("Esa opinión ya no existe.", 404);
-        if (!(actual.autor && actual.autor === yo)) return error("Solo puede editarla quien la cargó.", 403);
+        if (!admin && !(actual.autor && actual.autor === yo)) return error("Solo puede editarla quien la cargó.", 403);
         if (!APTO.includes(body.apto)) return error("Elegí si es accesible o no.");
         const checks = {};
         if (body.checks && typeof body.checks === "object")
