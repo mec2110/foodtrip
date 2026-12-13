@@ -553,7 +553,7 @@ body{display:flex;flex-direction:column}body>main{flex:1 0 auto;width:100%;box-s
 .fb-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .fb-top .c-acc{height:28px;font-size:12px}
 .fb-fecha{font-size:12px;color:var(--soft)}
-.fb-com{margin:0;font-size:15px;line-height:1.45;color:var(--ink)}
+.fb-com{margin:0;font-size:15px;line-height:1.45;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}.com-cont{margin:-8px 0 0!important;text-align:right;font-size:12px}
 .fb-notas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .fb-notas li{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:light-dark(#fff,#0f1a30);border:1px solid var(--line)}
 .fb-notas span{font-size:11px;color:var(--soft)}.fb-notas b{font-size:15px;font-weight:700;color:var(--ink)}
@@ -862,7 +862,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
    <div class="foto-sel"><div id="fotoPrev"></div><label class="foto-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="fotoInT">Sacar o elegir foto</span><input type="file" id="fotoFile" accept="image/*"></label></div>
    <p class="foto-av">Mostrá el lugar y evitá sacar caras de otras personas. Al subirla, borramos la ubicación guardada en la foto y la achicamos para que cargue rápido.</p>
   </fieldset>
-  <label>Comentario<textarea name="comentario" rows="3" maxlength="600" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…"></textarea></label>
+  <label>Comentario<textarea name="comentario" rows="4" maxlength="1000" placeholder="Rampa por la entrada lateral, baño amplio pero sin barral…" aria-describedby="comCont"></textarea></label><p class="note com-cont" id="comCont" aria-live="polite"></p>
   <div class="sug-box"><label>¿Y la app? <span class="note">Opcional. Lo lee solo quien hace MorFan, no se publica.</span><textarea name="sugerencia" rows="2" maxlength="1000" placeholder="Algo que mejorarías o que te gustaría que tenga MorFan…"></textarea></label></div>
   <p class="note" id="fbErr" role="alert"></p>
   <div class="acts"><button class="btn" value="ok">Guardar opinión</button><button class="btn ghost" type="button" data-close>Cancelar</button></div>
@@ -1684,12 +1684,12 @@ $("#formFb").addEventListener("submit",async e=>{
  const body={lugar:actual.origen||actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
  const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";const insAntes=new Set(pasaporte().ins.filter(i=>i.ok).map(i=>i.k)),lugOp=actual.origen||actual.id;
  try{let fbId,eraEdit=!!editFb;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{const rr=await api("POST","feedback",body);fbId=rr.id;if(rr.actualizada)eraEdit=true}
-  const sug=($("#formFb").sugerencia.value||"").trim();if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(_){}}
+  const sug=($("#formFb").sugerencia.value||"").trim();let avisoSug="";if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(er){avisoSug=er.message}}
   let avisoFoto="";
   if(fotosOn&&fotoNueva){$("#fbErr").textContent="Subiendo la foto…";try{await subirFoto(fbId)}catch(er){avisoFoto=er.message}}
   else if(fotosOn&&fotoQuitar&&fotoActual){try{await api("DELETE","fotos/"+encodeURIComponent(fotoActual.id))}catch(er){avisoFoto=er.message}}
   if(avisoFoto){await cargar();editFb=feedbacks.find(x=>x.id===fbId)||null;$("#fbErr").textContent="Tu opinión se guardó, pero la foto no: "+avisoFoto;return}
-  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar();if(eraEdit||!mostrarSello(lugOp,insAntes))toast(eraEdit?"Listo, actualizamos tu opinión.":"¡Gracias! Guardamos tu opinión.")}
+  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar();if(eraEdit||!mostrarSello(lugOp,insAntes))toast(eraEdit?"Listo, actualizamos tu opinión.":"¡Gracias! Guardamos tu opinión.");if(avisoSug)setTimeout(()=>toast("Tu opinión se guardó, pero el mensaje sobre la app no: "+avisoSug),2500)}
  catch(err){$("#fbErr").textContent=err.message}
  finally{ok.disabled=false}
 });
@@ -1834,6 +1834,8 @@ async function placaPasaporte(){const c=pasCompartir;if(!c)return;const W=1080,H
 document.addEventListener("click",e=>{if(e.target.closest("[data-pasver]")){if($("#dlgSello").open)$("#dlgSello").close();verPasaporte();return}
  if(e.target.closest("[data-passhare]")){placaPasaporte();return}
  if(e.target.closest("[data-pasopinar]")){$("#dlgPas").close();const b=document.querySelector('#tabbar [data-tab="wish"]');if(b&&Object.keys(wish).length)b.click();else{const x=document.querySelector('#tabbar [data-tab="explorar"]');if(x)x.click()}}});
+/* contador del comentario de la opinión */
+(()=>{const ta=$("#formFb").comentario,c=$("#comCont");const up=()=>{const n=ta.value.length;c.textContent=n>800?`${n} de 1000 caracteres`:""};ta.addEventListener("input",up);$("#formFb").addEventListener("reset",()=>setTimeout(up));new MutationObserver(up).observe($("#dlgFb")||document.body,{attributes:true,attributeFilter:["open"]})})();
 }
 
 </script>

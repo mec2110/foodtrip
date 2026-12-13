@@ -47,6 +47,8 @@ const json = (data, status = 200) =>
 const error = (msg, status = 400) => json({ error: msg }, status);
 
 const txt = (v, max) => (typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "");
+// Para textos largos: respeta los saltos de línea (hasta una línea en blanco seguida) y solo limpia espacios de más.
+const txtLargo = (v, max) => (typeof v === "string" ? v.replace(/\r\n?/g, "\n").split("\n").map(l => l.replace(/[ \t\f\v\u00a0]+/g, " ").trim()).join("\n").replace(/\n{3,}/g, "\n\n").trim().slice(0, max) : "");
 const nota = v => (Number.isInteger(v) && v >= 1 && v <= 5 ? v : null);
 const nuevoId = p => p + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
@@ -521,14 +523,14 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (previa) {
           await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
             .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
-                  fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), previa.id).run();
+                  fecha, txt(body.firma, 40), txtLargo(body.comentario, 1000), limpiarDest(body.destacados), precioOk(body.precio), previa.id).run();
           await anotarOpinion(db, yo, request, lugar, body, true);
           return json({ ok: true, id: previa.id, actualizada: true });
         }
         const nid = nuevoId("f");
         await db.prepare("INSERT INTO feedback (id,lugar,apto,acc,servicio,comida,checks,fecha,firma,comentario,destacados,precio,autor,creado) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)")
           .bind(nid, lugar, body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
-                fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), yo, Date.now()).run();
+                fecha, txt(body.firma, 40), txtLargo(body.comentario, 1000), limpiarDest(body.destacados), precioOk(body.precio), yo, Date.now()).run();
         await anotarOpinion(db, yo, request, lugar, body, false);
         return json({ ok: true, id: nid }, 201);
       }
@@ -543,7 +545,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
         await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
           .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
-                fecha, txt(body.firma, 40), txt(body.comentario, 600), limpiarDest(body.destacados), precioOk(body.precio), id).run();
+                fecha, txt(body.firma, 40), txtLargo(body.comentario, 1000), limpiarDest(body.destacados), precioOk(body.precio), id).run();
         return json({ ok: true });
       }
       if (metodo === "DELETE" && id) {
@@ -674,7 +676,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     }
     if (recurso === "sugerencias" && metodo === "POST") {
       if (!yo) return error("Falta el identificador del dispositivo.", 401);
-      const texto = String(body.texto || "").trim().slice(0, 1000);
+      const texto = txtLargo(String(body.texto || ""), 1000);
       if (texto.length < 3) return error("Escribí un poco más.");
       const hoy = Date.now() - 24 * 3600 * 1000;
       const n = await db.prepare("SELECT COUNT(*) AS n FROM sugerencias WHERE autor=? AND creado>?").bind(yo, hoy).first();
