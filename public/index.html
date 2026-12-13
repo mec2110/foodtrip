@@ -721,6 +721,49 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 .card .c-zona{font-size:12px!important;letter-spacing:.01em;margin-bottom:2px}
 /* Comunidades vacía (web): botón a la derecha */
 @media(min-width:600px){.com-new>button[data-comnueva]:not(.empty-ib){align-self:flex-end!important}}
+/* ---------- Pasaporte MorFan ---------- */
+.pas-card{display:grid;grid-template-columns:1fr auto;gap:var(--s2) var(--s3);align-items:center;width:100%;text-align:left;border:0;cursor:pointer;padding:var(--s4) 18px;border-radius:18px;color:#fff;font:inherit;background:linear-gradient(120deg,#14284a 0%,#6e2a3a 55%,#c9361f 100%);box-shadow:0 6px 18px rgba(20,41,74,.18)}
+.pas-card:focus-visible{outline:3px solid var(--pastas);outline-offset:2px}
+.pas-k{font-size:11px;font-weight:600;letter-spacing:.8px;color:#fecf77;text-transform:uppercase}
+.pas-t{font-size:20px;font-weight:700;line-height:1.2;margin-top:2px}
+.pas-f{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:var(--s3);align-items:end}
+.pas-f p{margin:0 0 var(--s2);font-size:12px;line-height:1.35;color:#fde6cf}
+.pas-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.25);overflow:hidden}.pas-bar i{display:block;height:100%;background:#fecf77;border-radius:3px}
+.pas-ver{font-size:13px;font-weight:700;white-space:nowrap}
+.pas-mini{display:flex}.pas-mini .sello{--sz:52px;background:#fff;margin-left:-12px;box-shadow:0 2px 6px rgba(0,0,0,.18)}.pas-mini .sello:first-child{margin-left:0}
+.pas-mini .sello img{width:26px;height:26px;margin-top:0}.pas-mini .sello b,.pas-mini .sello small{display:none}
+.sello{--c:var(--greenT);--sz:104px;position:relative;width:var(--sz);height:var(--sz);border-radius:50%;border:2.5px solid var(--c);background:color-mix(in srgb,var(--c) 6%,var(--card));color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:10px;text-align:center;transform:rotate(var(--r,0deg));flex:none}
+.sello::after{content:"";position:absolute;inset:5px;border-radius:50%;border:1px dashed var(--c);pointer-events:none}
+.sello.parcial{--c:var(--orangeT)}.sello.no{--c:var(--redT)}
+.sello img{width:38%;height:auto;max-height:36%;object-fit:contain}
+.sello b{font-size:10px;font-weight:800;letter-spacing:.3px;line-height:1.15;text-transform:uppercase;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sello small{font-size:8px;font-weight:600;line-height:1.2}
+.sello.vacio{--c:var(--neutro);background:none;border:1.5px dashed var(--neutro);color:light-dark(#9c8877,#b8a493);font-size:11px;font-weight:600}.sello.vacio::after{display:none}
+.pas-res{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:16px;box-shadow:0 4px 16px rgba(20,41,74,.08);padding:var(--s4) 0}
+.pas-res div{text-align:center}.pas-res div+div{border-left:1px solid var(--line)}
+.pas-res b{display:block;font-size:26px;font-weight:800;color:var(--tomatoD);line-height:1.1}.pas-res span{font-size:12px;font-weight:500;color:var(--soft)}
+.pas-h{font-size:12px!important;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:var(--soft);margin:var(--s2) 0 0!important}
+.pas-p{margin:0;font-size:13px;line-height:1.45;color:var(--soft)}
+.pas-sellos{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3);justify-items:center}
+.pas-ley{display:flex;flex-wrap:wrap;gap:var(--s4);font-size:12px;font-weight:500;color:var(--soft)}
+.pas-ley span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-right:6px;vertical-align:-1px}
+.pas-ins{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+.ins{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:14px 6px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.ins.ok{border:2px solid #fecf77}
+.ins-m{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:light-dark(#f3e7dc,#14284a);color:light-dark(#b8a493,#8b9bbb);margin-bottom:6px}
+.ins.ok .ins-m{background:linear-gradient(135deg,#14284a 0%,#6e2a3a 55%,#c9361f 100%);color:#fecf77;box-shadow:inset 0 0 0 2px #fecf77}
+.ins-m svg{width:26px;height:26px}
+.ins b{font-size:12px;font-weight:700;line-height:1.2}.ins small{font-size:10px;line-height:1.3;color:var(--soft)}
+.ins .pas-bar{width:76px;height:5px;margin-top:auto;background:light-dark(#f0dcc8,rgba(255,255,255,.15))}.ins .pas-bar i{background:var(--tomato)}
+.sello-nuevo{display:grid;justify-items:center;gap:var(--s2);text-align:center}
+.sello-nuevo .sello{--sz:140px;animation:sello-in .5s cubic-bezier(.2,1.4,.5,1) both}
+.sello-nuevo .sello b{font-size:13px}.sello-nuevo .sello small{font-size:10px}
+.sello-nuevo h2{font-size:24px}.sello-nuevo .sn-l{font-weight:600;font-size:14px;color:var(--c)}
+.ins-nueva{display:flex;gap:var(--s3);align-items:center;text-align:left;width:100%;padding:12px 14px;border-radius:14px;border:1px solid #fecf77;background:light-dark(#fff6ec,rgba(254,207,119,.08))}
+.ins-nueva .ins-m{margin:0;flex:none}.ins-nueva small{display:block;font-size:11px;font-weight:600;letter-spacing:.7px;color:var(--tomatoD);text-transform:uppercase}
+@keyframes sello-in{from{transform:scale(1.6) rotate(-20deg);opacity:0}to{transform:rotate(var(--r,0deg));opacity:1}}
+@media (prefers-reduced-motion:reduce){.sello-nuevo .sello{animation:none}}
+#dlgPas .dlg,#dlgSello .dlg{max-width:480px;margin:auto}
 </style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -910,6 +953,8 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 <dialog id="dlgSalir" aria-labelledby="salT"><div class="dlg"><h2 id="salT">¿Salir de la comunidad?</h2><p id="salTx"></p><p class="err" id="salErr" role="alert"></p><div class="acts"><button class="btn ghost" type="button" data-close autofocus>Cancelar</button><button class="btn primary" type="button" id="salOk">Salir</button></div></div></dialog>
 
 <dialog id="dlgVis" aria-labelledby="visT"><div class="dlg"><h2 id="visT">Visitas de los últimos 30 días</h2><p class="note">Anónimas: cada celu o compu tiene un código que no dice quién es. La zona sale de quienes usaron «Cerca mío» (se calcula en su dispositivo y solo llega el barrio o partido); la ciudad, de la conexión a internet, y es aproximada.</p><div id="visL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
+<dialog id="dlgPas" aria-labelledby="pasT"><div class="dlg"><div class="dlg-h"><h2 id="pasT">Mi pasaporte</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="pasL"></div></div></dialog>
+<dialog id="dlgSello" aria-labelledby="selloT"><div class="dlg"><div id="selloL"></div><div class="acts" style="flex-direction:column"><button type="button" class="btn primary" data-pasver>Ver mi pasaporte</button><button type="button" class="btn ghost" data-passhare>Compartir en Instagram o WhatsApp</button><button type="button" class="lnk" data-close>Seguir explorando</button></div></div></dialog>
 <dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
@@ -1220,7 +1265,7 @@ function render(){
  $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||V||st.cat==="wish"||st.cat==="mias";$("#main").hidden=!st.elegido;
  const W=st.cat==="wish";
  if(!W)deshacer=null;
- $("#wishbar").innerHTML=st.cat==="mias"?`<h2 class="sr">Mis opiniones</h2>`:W?`<h2 class="sr">Por visitar</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu lista Por visitar.</span><button data-undo>Deshacer</button></div>`:""}`:"";
+ $("#wishbar").innerHTML=st.cat==="mias"?`<h2 class="sr">Mis opiniones</h2>${listo?pasaporteCard():""}`:W?`<h2 class="sr">Por visitar</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu lista Por visitar.</span><button data-undo>Deshacer</button></div>`:""}`:"";
  $(".filters").classList.toggle("en-wish",W);
  const M0=st.cat==="mias",SEC=V?"com":W?"wish":M0?"mias":"exp";
  $("#hdrTit").hidden=SEC==="exp"||!st.elegido;$("#hdrInfo").hidden=!!CA||!(st.elegido&&SEC==="exp"&&LS.get("ft_intro_exp",false));$("#hdrTit").textContent={com:"Comunidades",wish:"Por visitar",mias:"Mis opiniones"}[SEC]||"";
@@ -1627,14 +1672,14 @@ $("#formFb").addEventListener("submit",async e=>{
  if(!f.apto.value){$("#fbErr").textContent="Elegí si es accesible o no.";return}
  const checks={};CHECKS.forEach(([k])=>{const v=f["c_"+k].value;if(v)checks[k]=v});
  const body={lugar:actual.origen||actual.id,apto:f.apto.value,acc:notas.acc||null,servicio:notas.servicio||null,comida:notas.comida||null,checks,fecha:f.fecha.value,firma:f.firma.value.trim(),comentario:f.comentario.value.trim(),destacados:[...destSel],precio:precioSel};
- const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";
+ const ok=f.querySelector("[value=ok]");ok.disabled=true;$("#fbErr").textContent="Guardando…";const insAntes=new Set(pasaporte().ins.filter(i=>i.ok).map(i=>i.k)),lugOp=actual.origen||actual.id;
  try{let fbId,eraEdit=!!editFb;if(editFb){await api("PUT","feedback/"+encodeURIComponent(editFb.id),body);fbId=editFb.id}else{const rr=await api("POST","feedback",body);fbId=rr.id;if(rr.actualizada)eraEdit=true}
   const sug=($("#formFb").sugerencia.value||"").trim();if(sug.length>=3){try{await api("POST","sugerencias",{texto:sug})}catch(_){}}
   let avisoFoto="";
   if(fotosOn&&fotoNueva){$("#fbErr").textContent="Subiendo la foto…";try{await subirFoto(fbId)}catch(er){avisoFoto=er.message}}
   else if(fotosOn&&fotoQuitar&&fotoActual){try{await api("DELETE","fotos/"+encodeURIComponent(fotoActual.id))}catch(er){avisoFoto=er.message}}
   if(avisoFoto){await cargar();editFb=feedbacks.find(x=>x.id===fbId)||null;$("#fbErr").textContent="Tu opinión se guardó, pero la foto no: "+avisoFoto;return}
-  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar();toast(eraEdit?"Listo, actualizamos tu opinión.":"¡Gracias! Guardamos tu opinión.")}
+  $("#dlgFb").close();editFb=null;const w=wish[actual.id];if(w&&!w.visitado)setWish(actual.id,{...w,visitado:true});await cargar();if(eraEdit||!mostrarSello(lugOp,insAntes))toast(eraEdit?"Listo, actualizamos tu opinión.":"¡Gracias! Guardamos tu opinión.")}
  catch(err){$("#fbErr").textContent=err.message}
  finally{ok.disabled=false}
 });
@@ -1710,6 +1755,75 @@ async function verVisitas(){const L=$("#visL");L.innerHTML='<p class="note">Carg
  <h3 class="vis-h">Por día</h3>${tabla(["Día","Personas","Nuevas"],d.dias.map(x=>`<tr><td>${fd(x.dia)}</td><td>${x.n}</td><td>${x.nuevos}</td></tr>`).map(r=>r.replace(/<\/td><td>(\d+)<\/td><\/tr>$/,'</td><td>$1</td></tr>')))}
  <h3 class="vis-h">Ciudad según la conexión (aproximada)</h3>${tabla(["Ciudad","Personas"],d.ciudades.map(c=>`<tr><td>${esc(c.ciudad)}${c.region&&c.region!==c.ciudad?` <span class="note">· ${esc(c.region)}</span>`:""}</td><td>${c.n}</td></tr>`))}`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-vervis]"))verVisitas()});
+/* ---------- Pasaporte MorFan: sellos por opinar e insignias (todo se calcula de lo que ya está guardado) ---------- */
+const PAS_ICO={star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
+ pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>',
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ hoja:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-5-3-7-7-7-11 3 0 5 1 7 4 2-3 4-4 7-4 0 4-2 8-7 11z"/><path d="M12 21V12"/></svg>'};
+const PAS_COL={si:"#3f6a27",parcial:"#b5651d",no:"#a82a17"};
+function pasaporte(){
+ const mias=feedbacks.filter(f=>f.mine);const por={};
+ mias.forEach(f=>{const o=por[f.lugar];if(!o||(f.creado||0)>(o.creado||0))por[f.lugar]=f});
+ const sellos=Object.values(por).map(f=>({f,p:lugares.find(l=>l.id===f.lugar)})).filter(x=>x.p).sort((a,b)=>(a.f.creado||0)-(b.f.creado||0));
+ const zonas=new Set(sellos.map(s=>s.p.z));
+ const det=sellos.filter(s=>Object.keys(s.f.checks||{}).length>=3).length;
+ const foto=fotos.some(x=>x.mine)?1:0;
+ const dieta=sellos.filter(s=>(s.f.destacados||[]).some(d=>d==="tacc"||d==="vegano"||d==="vegetariano")).length;
+ const comu=comunidades.some(c=>c.mia)?1:0;
+ const ins=[["primera","Primera opinión","Contá cómo te fue en un lugar",sellos.length,1,PAS_ICO.star],
+  ["ojo","Ojo accesible","con detalle de accesibilidad",det,5,IC.acc],
+  ["zonas","Trotamundos","zonas distintas",zonas.size,5,PAS_ICO.pin],
+  ["foto","Con foto","Subí una foto de la entrada o el baño",foto,1,PAS_ICO.cam],
+  ["dieta","Para todxs","con opciones veganas o sin TACC",dieta,3,PAS_ICO.hoja],
+  ["comu","En comunidad","Creá una comunidad con amigos",comu,1,IC.group]].map(([k,n,d,v,m,ic])=>({k,n,d,v:Math.min(v,m),m,ic,ok:v>=m}));
+ return{sellos,zonas,ins,okN:ins.filter(i=>i.ok).length}}
+function selloHTML(s,extra=""){const f=s.f,p=s.p,cls=f.apto||"si";let h=0;for(const c of p.id)h=(h*31+c.charCodeAt(0))|0;const r=(Math.abs(h)%13)-6;
+ const k=(p.cats||[]).find(c=>ILU[c])||"cena";const fe=f.fecha?new Date(f.fecha+"T12:00").toLocaleDateString("es-AR",{day:"numeric",month:"short"}).replace(".","").toUpperCase():"";
+ return`<div class="sello ${cls}" style="--r:${r}deg"${extra} role="img" aria-label="Sello de ${esc(p.n)}, ${esc(p.z)}: ${{si:"accesible",parcial:"accesible con ayuda",no:"no accesible"}[cls]}"><img src="${ILU[k]}" alt=""><b>${esc(p.n)}</b><small>${esc(p.z.replace(/ \(caba\)/i,""))}${fe?" · "+fe:""}</small></div>`}
+function insProxima(P){return P.ins.filter(i=>!i.ok&&i.v>0).sort((a,b)=>(b.v/b.m)-(a.v/a.m))[0]||P.ins.find(i=>!i.ok)}
+function pasaporteCard(){const P=pasaporte();if(!P.sellos.length)return"";const nx=insProxima(P);const falta=nx?nx.m-nx.v:0;
+ return`<button type="button" class="pas-card" data-pasver aria-label="Ver mi pasaporte: ${P.sellos.length} ${P.sellos.length===1?"sello":"sellos"}, ${P.okN} ${P.okN===1?"insignia":"insignias"}"><div><div class="pas-k">Tu pasaporte MorFan</div><div class="pas-t">${P.sellos.length} ${P.sellos.length===1?"sello":"sellos"} · ${P.okN} ${P.okN===1?"insignia":"insignias"}</div></div><div class="pas-mini" aria-hidden="true">${P.sellos.slice(-3).reverse().map(s=>selloHTML(s)).join("")}</div>
+ <div class="pas-f"><div>${nx?`<p>${nx.k==="comu"||nx.k==="foto"?esc(nx.d):`Te ${falta===1?"falta":"faltan"} ${falta} para «${esc(nx.n)}».`}</p><div class="pas-bar"><i style="width:${Math.round(nx.v/nx.m*100)}%"></i></div>`:`<p>¡Tenés todas las insignias!</p>`}</div><span class="pas-ver">Ver pasaporte ›</span></div></button>`}
+function insHTML(i){return`<div class="ins${i.ok?" ok":""}"><div class="ins-m">${i.ic}</div><b>${esc(i.n)}</b><small>${i.ok?"¡Desbloqueada!":i.m>1?`${i.v} de ${i.m} ${esc(i.d)}`:esc(i.d)}</small>${i.ok?"":`<div class="pas-bar" aria-hidden="true"><i style="width:${Math.round(i.v/i.m*100)}%"></i></div>`}</div>`}
+function verPasaporte(){const P=pasaporte();const vac=Math.max(2,(3-P.sellos.length%3)%3);
+ $("#pasL").innerHTML=`<div class="pas-res"><div><b>${P.sellos.length}</b><span>${P.sellos.length===1?"sello":"sellos"}</span></div><div><b>${P.zonas.size}</b><span>${P.zonas.size===1?"zona":"zonas"}</span></div><div><b>${P.okN}</b><span>${P.okN===1?"insignia":"insignias"}</span></div></div>
+ <h3 class="pas-h">Sellos</h3><p class="pas-p">Cada lugar donde contás cómo te fue suma un sello. El color muestra qué tan accesible es.</p>
+ <div class="pas-sellos">${P.sellos.slice().reverse().map(s=>selloHTML(s)).join("")}${Array.from({length:P.sellos.length?vac:3},()=>`<div class="sello vacio" aria-hidden="true">Tu próximo<br>sello</div>`).join("")}</div>
+ <div class="pas-ley"><span style="--c:var(--greenT)">Accesible</span><span style="--c:var(--orangeT)">Con ayuda</span><span style="--c:var(--redT)">No accesible</span></div>
+ <h3 class="pas-h">Insignias</h3><p class="pas-p">Se desbloquean con lo que más ayuda a quien sale a comer.</p>
+ <div class="pas-ins">${P.ins.map(insHTML).join("")}</div>
+ <p class="pas-p">Tu pasaporte se guarda en este celular o navegador, igual que tus opiniones.</p>
+ <button type="button" class="btn primary" data-pasopinar>Opinar sobre un lugar que visitaste</button>`;
+ if(!$("#dlgPas").open)$("#dlgPas").showModal()}
+let pasCompartir=null;
+function mostrarSello(lugarId,antes){const P=pasaporte();const s=P.sellos.find(x=>x.p.id===lugarId);if(!s)return false;
+ const nuevas=P.ins.filter(i=>i.ok&&!antes.has(i.k));const cls=s.f.apto||"si";
+ pasCompartir=nuevas[0]?{tipo:"ins",i:nuevas[0],P}:{tipo:"sello",s,P};
+ $("#selloL").innerHTML=`<div class="sello-nuevo" style="--c:${{si:"var(--greenT)",parcial:"var(--orangeT)",no:"var(--redT)"}[cls]}">${selloHTML(s)}<h2 id="selloT">¡Sumaste un sello!</h2><div class="sn-l">${esc(s.p.n)} · ${esc(s.p.z)} · ${{si:"Accesible",parcial:"Accesible con ayuda",no:"No accesible"}[cls]}</div><p class="pas-p">Lo que contaste ya ayuda a quien sale a comer en silla de ruedas.</p>
+ ${nuevas.map(i=>`<div class="ins-nueva"><div class="ins-m" style="background:linear-gradient(135deg,#14284a,#6e2a3a 55%,#c9361f);color:#fecf77;box-shadow:inset 0 0 0 2px #fecf77">${i.ic}</div><div><small>Insignia nueva</small><b>${esc(i.n)}</b></div></div>`).join("")}</div>`;
+ $("#dlgSello").showModal();return true}
+async function placaPasaporte(){const c=pasCompartir;if(!c)return;const W=1080,H=1920,cv=document.createElement("canvas");cv.width=W;cv.height=H;const x=cv.getContext("2d");
+ const g=x.createLinearGradient(0,0,W*.4,H);g.addColorStop(0,"#14284a");g.addColorStop(.55,"#6e2a3a");g.addColorStop(1,"#c9361f");x.fillStyle=g;x.fillRect(0,0,W,H);
+ const img=s=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=s});
+ const logo=await img("img/morfan.svg");if(logo){const w=420,h=w*(logo.naturalHeight||95)/(logo.naturalWidth||258);x.drawImage(logo,(W-w)/2,240,w,h)}
+ x.textAlign="center";x.fillStyle="#fecf77";x.font="600 34px Inter,system-ui,sans-serif";x.fillText("MI PASAPORTE MORFAN",W/2,470);
+ const wrap=(t,y,lh,max)=>{const ws=t.split(" ");let l="";for(const w of ws){const p=l?l+" "+w:w;if(x.measureText(p).width>max&&l){x.fillText(l,W/2,y);y+=lh;l=w}else l=p}x.fillText(l,W/2,y);return y};
+ x.fillStyle="#fff";x.font="800 92px Inter,system-ui,sans-serif";
+ let y;if(c.tipo==="ins"){y=wrap("Desbloqueé «"+c.i.n+"»",760,104,900)}else{y=wrap("Sumé un sello en "+c.s.p.n,760,104,900)}
+ x.fillStyle="#fde6cf";x.font="400 40px Inter,system-ui,sans-serif";
+ y=wrap(`Ya conté cómo ${c.P.sellos.length===1?"es un lugar":"son "+c.P.sellos.length+" lugares"} para que nadie se lleve una sorpresa al salir a comer.`,y+110,56,860);
+ const ss=c.P.sellos.slice(-3).reverse();const R=130,gap=40,tot=ss.length*R*2+(ss.length-1)*gap;let cx=(W-tot)/2+R;const cy=y+260;
+ for(const s of ss){const col=PAS_COL[s.f.apto||"si"];x.save();x.translate(cx,cy);x.rotate(((s.p.id.length%7)-3)*Math.PI/90);x.fillStyle="#fffbf7";x.beginPath();x.arc(0,0,R,0,7);x.fill();x.lineWidth=7;x.strokeStyle=col;x.stroke();x.setLineDash([9,9]);x.lineWidth=2.5;x.beginPath();x.arc(0,0,R-16,0,7);x.stroke();x.setLineDash([]);
+  const k=(s.p.cats||[]).find(q=>ILU[q])||"cena";const il=await img(ILU[k]);if(il){const iw=100,ih=iw*(il.naturalHeight||1)/(il.naturalWidth||1);x.drawImage(il,-iw/2,-R+30,iw,Math.min(ih,90))}
+  x.fillStyle=col;x.font="800 26px Inter,system-ui,sans-serif";const n=s.p.n.toUpperCase();const ws=n.split(" ");let l1="",l2="";for(const w of ws){if(x.measureText((l1?l1+" ":"")+w).width<200&&!l2)l1=(l1?l1+" ":"")+w;else l2=(l2?l2+" ":"")+w}
+  x.fillText(l1,0,R*.22);if(l2)x.fillText(l2.length>16?l2.slice(0,15)+"…":l2,0,R*.22+30);x.font="600 20px Inter,system-ui,sans-serif";x.fillText(s.p.z.replace(/ \(caba\)/i,""),0,R*.22+(l2?60:32));x.restore();cx+=R*2+gap}
+ const py=cy+R+150;x.fillStyle="#fff6ec";const pw=700,ph=100;x.beginPath();x.roundRect((W-pw)/2,py,pw,ph,50);x.fill();x.fillStyle="#70200f";x.font="700 40px Inter,system-ui,sans-serif";x.fillText("Sumá el tuyo en morfanapp.com",W/2,py+64);
+ const blob=await new Promise(r=>cv.toBlob(r,"image/png"));if(!blob)return;const file=new File([blob],"pasaporte-morfan.png",{type:"image/png"});
+ try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:"Mi pasaporte MorFan: lugares para comer con opiniones reales sobre accesibilidad. https://morfanapp.com"});return}}catch(e){if(e&&e.name==="AbortError")return}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="pasaporte-morfan.png";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast("Descargamos la imagen para que la compartas.")}
+document.addEventListener("click",e=>{if(e.target.closest("[data-pasver]")){if($("#dlgSello").open)$("#dlgSello").close();verPasaporte();return}
+ if(e.target.closest("[data-passhare]")){placaPasaporte();return}
+ if(e.target.closest("[data-pasopinar]")){$("#dlgPas").close();const b=document.querySelector('#tabbar [data-tab="wish"]');if(b&&Object.keys(wish).length)b.click();else{const x=document.querySelector('#tabbar [data-tab="explorar"]');if(x)x.click()}}});
 }
 
 </script>
