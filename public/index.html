@@ -764,7 +764,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 @keyframes sello-in{from{transform:scale(1.6) rotate(-20deg);opacity:0}to{transform:rotate(var(--r,0deg));opacity:1}}
 @media (prefers-reduced-motion:reduce){.sello-nuevo .sello{animation:none}}
 #dlgPas .dlg,#dlgSello .dlg{max-width:480px;margin:auto}
-.chk label:has(select){display:grid!important;grid-template-columns:1fr!important;gap:6px;align-items:start}.chk label:has(select) select{width:100%!important;margin:0!important;min-height:40px;padding:0 8px;color:var(--ink)}</style>
+.chk label:has(select){display:grid!important;grid-template-columns:1fr!important;gap:6px;align-items:start}.chk label:has(select) select{width:100%!important;margin:0!important;min-height:40px;padding:0 8px;color:var(--ink)}.com-adds{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.com-adds .btn{min-height:44px}.com-adds .add-b{margin-left:0!important}</style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -1267,7 +1267,7 @@ function render(){
  const PK=st.pick&&comunidades.find(c=>c.id===st.pick);
  $("#pickbar").hidden=!PK||!!com||st.vista==="com";document.body.classList.toggle("picking",!$("#pickbar").hidden);if(PK)$("#pickbar").innerHTML=`<p>Elegí lugares para sumar a <b>${esc(PK.nombre)}</b>. Podés buscar o filtrar como siempre.</p><button class="btn" data-pickfin>Listo, ver ${esc(PK.nombre)}</button>`;
  $("#combar").className="combar"+(CA?" cv":" pub");
- $("#combar").innerHTML=CA?`<nav class="migas" aria-label="Estás en"><ol><li><button type="button" data-comvolver>Comunidades</button></li><li aria-current="page">${esc(CA.nombre)}</li></ol></nav>${lugares.length?`<button type="button" class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar lugar</span></button>`:""}`:"";
+ $("#combar").innerHTML=CA?`<nav class="migas" aria-label="Estás en"><ol><li><button type="button" data-comvolver>Comunidades</button></li><li aria-current="page">${esc(CA.nombre)}</li></ol></nav>${lugares.length?`<div class="com-adds"><button type="button" class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button><button type="button" class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button></div>`:""}`:"";
  const V=st.vista==="com";
  const tabAct=(V||CA)?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
