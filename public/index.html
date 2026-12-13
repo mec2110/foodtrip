@@ -1360,7 +1360,7 @@ const IC={ig:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="cu
 function mia(id){return feedbacks.filter(f=>f.lugar===id&&f.mine).sort((a,b)=>(b.creado||0)-(a.creado||0))[0]}
 function abrirFb(id,fb){
  actual=lugares.find(p=>p.id===id);if(!actual)return;if(!fb)fb=mia(id)||null;editFb=fb||null;
- const f=$("#formFb");f.reset();f.sugerencia.value="";notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?"Editar tu opinión":"¿Cómo te fue?";
+ const f=$("#formFb");f.reset();f.sugerencia.value="";notas={acc:0,servicio:0,comida:0};$("#fbErr").textContent="";$("#fbH").textContent=fb?(fb.mine?"Editar tu opinión":"Editar opinión (administradora)"):"¿Cómo te fue?";
  {const d=new Date();f.fecha.value=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
  fotoActual=fb?fotos.find(x=>x.feedback===fb.id)||null:null;fotoCat=fotoActual?fotoActual.cat:"entrada";if(fotoNueva)URL.revokeObjectURL(fotoNueva.url);fotoNueva=null;fotoQuitar=false;
  $("#fotoF").hidden=!fotosOn;if(fotosOn)pintarFoto();
@@ -1387,7 +1387,7 @@ function verOps(id){
   ${(f.destacados&&f.destacados.length)||f.precio?`<div class="c-dest fb-dest">${(f.destacados||[]).map(k=>`<span class="dpill">${icd(k)}<span class="dt">${labd(k)}</span></span>`).join("")}${f.precio?`<span class="dpill dprecio" aria-label="Precio ${f.precio} de 3">${PRECIO[f.precio-1]}</span>`:""}</div>`:""}
   ${ph?`<button class="fb-foto" data-vf="${esc(ph.id)}" aria-label="Ver la foto de esta opinión"><img src="${fotoUrl(ph)}" alt="" loading="lazy"><span>${fcat(ph.cat)}</span></button>`:""}
   ${admin&&f.oculta?`<p class="fb-oculta">Oculta por denuncias (${f.denuncias}). Nadie más la ve.</p>`:""}
-  <div class="fb-pie">${f.firma?`<span class="fb-firma">— ${esc(f.firma)}</span>`:`<span></span>`}<span class="fb-acts">${f.mine?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}${f.mine||admin?`<button class="del-fb" data-delfb="${esc(f.id)}">Borrar</button>`:""}${admin&&f.oculta?`<button class="ed-fb" data-resfb="${esc(f.id)}">Volver a mostrar</button>`:""}${!f.mine&&!admin?(denFb.has(f.id)?`<span class="note">Gracias, la vamos a revisar.</span>`:`<button class="den-fb" data-denfb="${esc(f.id)}">Denunciar</button>`):""}</span></div></article>`}).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
+  <div class="fb-pie">${f.firma?`<span class="fb-firma">— ${esc(f.firma)}</span>`:`<span></span>`}<span class="fb-acts">${f.mine||admin?`<button class="ed-fb" data-edfb="${esc(f.id)}">Editar</button>`:""}${f.mine||admin?`<button class="del-fb" data-delfb="${esc(f.id)}">Borrar</button>`:""}${admin&&f.oculta?`<button class="ed-fb" data-resfb="${esc(f.id)}">Volver a mostrar</button>`:""}${!f.mine&&!admin?(denFb.has(f.id)?`<span class="note">Gracias, la vamos a revisar.</span>`:`<button class="den-fb" data-denfb="${esc(f.id)}">Denunciar</button>`):""}</span></div></article>`}).join("")||`<p class="note">Todavía no hay opiniones.</p>`;
  if(!$("#dlgVer").open)$("#dlgVer").showModal();
 }
 const denFb=new Set((()=>{try{return JSON.parse(localStorage.getItem("ft_denfb")||"[]")}catch(e){return[]}})());
