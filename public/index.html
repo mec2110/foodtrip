@@ -888,6 +888,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <p>Y a veces tenemos restricciones al comer que no son por elección, y no todos los lugares tienen opciones: no todo es dieta para adelgazar. A veces es leche deslactosada por una intolerancia, o comida sin TACC por celiaquía.</p>
  <p>MorFan busca reunir opiniones reales para evitar tener que ir antes, y también concientizar sobre una necesidad que no todos los lugares están cumpliendo. Así, a futuro, la accesibilidad va a ser parte de tu lugar favorito y vas a poder ir a comer adonde quieras, sin miedo a sentir incomodidad o a tener que irte.</p>
  <p><b>Ojalá entre todos promovamos la accesibilidad para que más lugares tomen conciencia y adapten sus espacios. Ganamos todos.</b></p>
+ <div class="acts"><button type="button" class="btn primary" data-close>Empezar a recorrer</button></div>
 </div></dialog>
 <dialog id="dlgInfo" aria-labelledby="infoT"><div class="dlg info">
  <img src="img/iso-app.svg" alt="" width="56" height="56">
@@ -1272,7 +1273,7 @@ function render(){
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
  ["#comview"].forEach(x=>$(x).hidden=!V);[".filters","#reco","#meta","#lista","#combar","#wishbar"].forEach(x=>$(x).hidden=V);
  if(V)$("#comview").innerHTML=introHTML("com")+vistaCom();
- $("#welcome").hidden=st.elegido;$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||V||st.cat==="wish"||st.cat==="mias";$("#main").hidden=!st.elegido;
+ $("#welcome").hidden=st.elegido;if(st.elegido)setTimeout(accPrimera,500);$("#pie").hidden=!st.elegido;$(".hdr").classList.toggle("full",!st.elegido);$("#momBox").hidden=!st.elegido||V||st.cat==="wish"||st.cat==="mias";$("#main").hidden=!st.elegido;
  const W=st.cat==="wish";
  if(!W)deshacer=null;
  $("#wishbar").innerHTML=st.cat==="mias"?`<h2 class="sr">Mis opiniones</h2>${listo?pasaporteCard():""}`:W?`<h2 class="sr">Por visitar</h2>${deshacer?`<div class="undo" role="status"><span>Sacaste <b>${esc(deshacer.n)}</b> de tu lista Por visitar.</span><button data-undo>Deshacer</button></div>`:""}`:"";
@@ -1839,6 +1840,10 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-pasver]")){if($
  if(e.target.closest("[data-pasopinar]")){$("#dlgPas").close();const b=document.querySelector('#tabbar [data-tab="wish"]');if(b&&Object.keys(wish).length)b.click();else{const x=document.querySelector('#tabbar [data-tab="explorar"]');if(x)x.click()}}});
 /* contador del comentario de la opinión */
 (()=>{const ta=$("#formFb").comentario,c=$("#comCont");const up=()=>{const n=ta.value.length;c.textContent=n>800?`${n} de 1000 caracteres`:""};ta.addEventListener("input",up);$("#formFb").addEventListener("reset",()=>setTimeout(up));new MutationObserver(up).observe($("#dlgFb")||document.body,{attributes:true,attributeFilter:["open"]})})();
+/* La primera vez que alguien entra a recorrer (eligió un momento o buscó), le mostramos qué entendemos por accesibilidad. */
+function accPrimera(){let visto=false;try{visto=!!localStorage.getItem("ft_acc_visto")}catch(_){visto=true}
+ if(visto||!st.elegido||document.querySelector("dialog[open]"))return;
+ try{localStorage.setItem("ft_acc_visto","1")}catch(_){}$("#dlgAcc").showModal()}
 }
 
 </script>
