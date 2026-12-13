@@ -876,9 +876,19 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <nav aria-label="Momento del día" id="menuMom" class="menu-mom"></nav>
  <button type="button" class="menu-i menu-tema" data-tema><span class="tema-ic"></span><span class="tema-tx">Modo oscuro</span></button>
  <button type="button" class="menu-i menu-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
+ <button type="button" class="menu-i menu-info" data-acc aria-haspopup="dialog">¿Qué es accesibilidad en MorFan?</button>
 </div></dialog>
 <dialog id="dlgVer" aria-labelledby="verT"><div class="dlg"><div class="dlg-h"><h2 id="verT"></h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="verL"></div></div></dialog>
 
+<dialog id="dlgAcc" aria-labelledby="accT"><div class="dlg info">
+ <img src="img/iso-app.svg" alt="" width="56" height="56">
+ <h2 id="accT" tabindex="-1" autofocus>¿Qué es accesibilidad en MorFan?</h2>
+ <p>Cuando hablamos de accesibilidad <b>no nos referimos al precio</b> (aunque también lo contemplamos y lo evaluamos en la app), sino a <b>espacios donde toda persona pueda desplazarse sin problemas</b> y vivir la experiencia de «morfar» a pleno.</p>
+ <p>En estos años acompañando a mi amigo Will, muchas veces tuve que ir antes para chequear que hubiera rampa y puerta ancha, avisarle al personal, buscar mesas cómodas (porque no todas lo son) y sacarle fotos al escalón para mandárselas y ver si era posible entrar. También nos tocó comer en la vereda, y no es justo.</p>
+ <p>Y a veces tenemos restricciones al comer que no son por elección, y no todos los lugares tienen opciones: no todo es dieta para adelgazar. A veces es leche deslactosada por una intolerancia, o comida sin TACC por celiaquía.</p>
+ <p>MorFan busca reunir opiniones reales para evitar tener que ir antes, y también concientizar sobre una necesidad que no todos los lugares están cumpliendo. Así, a futuro, la accesibilidad va a ser parte de tu lugar favorito y vas a poder ir a comer adonde quieras, sin miedo a sentir incomodidad o a tener que irte.</p>
+ <p><b>Ojalá entre todos promovamos la accesibilidad para que más lugares tomen conciencia y adapten sus espacios. Ganamos todos.</b></p>
+</div></dialog>
 <dialog id="dlgInfo" aria-labelledby="infoT"><div class="dlg info">
  <img src="img/iso-app.svg" alt="" width="56" height="56">
  <h2 id="infoT" tabindex="-1" autofocus>¿Qué es MorFan?</h2>
@@ -1662,7 +1672,7 @@ try{const fb=document.querySelector(".filters");if(fb&&"IntersectionObserver" in
 {const r0=render;render=function(){const x=r0.apply(this,arguments);pintarFlota();return x}}
 window.addEventListener("scroll",()=>{const y=scrollY;if(Math.abs(y-ultY)<8)return;document.body.classList.toggle("nav-oculta",y>ultY&&y>160);ultY=y},{passive:true});
 let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),3500)}
-document.addEventListener("click",e=>{if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
+document.addEventListener("click",e=>{if(e.target.closest("[data-acc]"))$("#dlgAcc").showModal();if(e.target.closest("[data-info]"))$("#dlgInfo").showModal();
  if(e.target.closest("[data-priv]")){if($("#dlgInfo").open)$("#dlgInfo").close();$("#dlgPriv").showModal()}
  if(e.target.closest("[data-escribime]")){document.querySelectorAll("dialog[open]").forEach(d=>d.close());$("#formEsc").reset();$("#escErr").textContent="";$("#dlgEsc").showModal()}});
 $("#formEsc").addEventListener("submit",async e=>{e.preventDefault();const t=$("#formEsc").texto.value.trim();if(t.length<3){$("#escErr").textContent="Escribí un poco más.";return}
