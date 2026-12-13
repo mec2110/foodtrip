@@ -764,7 +764,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 @keyframes sello-in{from{transform:scale(1.6) rotate(-20deg);opacity:0}to{transform:rotate(var(--r,0deg));opacity:1}}
 @media (prefers-reduced-motion:reduce){.sello-nuevo .sello{animation:none}}
 #dlgPas .dlg,#dlgSello .dlg{max-width:480px;margin:auto}
-</style>
+.chk label:has(select){display:grid!important;grid-template-columns:1fr!important;gap:6px;align-items:start}.chk label:has(select) select{width:100%!important;margin:0!important;min-height:40px;padding:0 8px;color:var(--ink)}</style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -1406,7 +1406,10 @@ async function borrarFb(btn){
  catch(e){btn.classList.remove("arm");btn.textContent=e.message}
 }
 
-$("#checks").innerHTML=CHECKS.map(([k,l])=>`<label>${l}<select name="c_${k}" aria-label="${l}"><option value="">—</option><option value="si">Sí</option><option value="no">No</option></select></label>`).join("");
+/* Preguntas del formulario con respuestas explícitas: "Sí/No" sobre una frase en positivo se prestaba a confusión
+   (alguien marcó "Sí" en la entrada pensando "sí, tiene escalón"). Los valores guardados siguen siendo si/no. */
+const CK_FORM={entrada:["¿Cómo es la entrada?","Sin escalón o con rampa","Tiene escalón y no hay rampa"],puerta:["¿La puerta es ancha?","Sí, entra una silla de ruedas","No, es angosta"],circulacion:["¿Hay espacio entre mesas?","Sí, se puede circular","No, están muy juntas"],mesas:["¿Las mesas están a buena altura?","Sí, son cómodas","No, son altas o incómodas"],bano:["¿El baño está adaptado?","Sí, adaptado","No está adaptado"],vereda:["¿Cómo está la vereda y el acceso?","En buen estado","Rota o con desniveles"]};
+$("#checks").innerHTML=CHECKS.map(([k])=>{const[q,a,b]=CK_FORM[k];return`<label>${q}<select name="c_${k}"><option value="">No sé / no me fijé</option><option value="si">${a}</option><option value="no">${b}</option></select></label>`}).join("");
 $("#catsNuevo").innerHTML=CATS.map(([k,l])=>`<label><input type="checkbox" name="cat" value="${k}">${l}</label>`).join("");
 
 function cerrarDD(salvo){document.querySelectorAll(".ddb[aria-expanded=true]").forEach(b=>{if(b!==salvo){b.setAttribute("aria-expanded","false");$("#"+b.getAttribute("aria-controls")).hidden=true}})}
