@@ -1294,8 +1294,8 @@ function render(){
  $("#zonas").innerHTML=ZONAS().map(z=>`<button class="chip" aria-pressed="${st.zonas.has(z)}" data-z="${esc(z)}">${esc(z)}</button>`).join("");
  $("#accs").innerHTML=ACCS.map(([k,l])=>`<button class="chip" aria-pressed="${st.acc.has(k)}" data-ac="${k}">${l}</button>`).join("");
  $("#tipos").innerHTML=TIPOS().map(z=>`<button class="chip" aria-pressed="${st.tipos.has(z)}" data-ti="${esc(z)}">${esc(z)}</button>`).join("");
- $("#selZ").innerHTML=ZONAS().map(z=>`<option>${esc(z)}</option>`).join("");
- $("#selT").innerHTML=TIPOS().map(z=>`<option>${esc(z)}</option>`).join("");
+ // Al refrescar (por ejemplo al volver a la pestaña) se rearman las opciones: conservamos lo que la persona ya eligió.
+ for(const [sel,lista] of [["#selZ",ZONAS()],["#selT",TIPOS()]]){const el=$(sel),prev=el.value,tenia=el.options.length>0;el.innerHTML=lista.map(z=>`<option>${esc(z)}</option>`).join("");if(tenia&&prev){if(![...el.options].some(o=>o.value===prev))el.add(new Option(prev,prev));el.value=prev}}
  $("#lstZ").innerHTML=ZONAS().map(z=>`<span class="tag">${esc(z)}</span>`).join("");
  $("#lstT").innerHTML=TIPOS().map(z=>`<span class="tag">${esc(z)}</span>`).join("");
  const rp=recoSlug&&lugares.find(p=>slugOf(p)===recoSlug);
