@@ -382,7 +382,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
         com ? fq.bind(com) : fq,
         db.prepare("SELECT v FROM zonas ORDER BY creado"),
         db.prepare("SELECT v FROM tipos ORDER BY creado"),
-        db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-"),
+        // "otros": cuándo se sumó cada lugar que cargó otra persona (para avisar de novedades en la comunidad)
+        db.prepare("SELECT c.id,c.nombre,c.token,c.autor,(SELECT COUNT(*) FROM miembros m2 WHERE m2.comunidad=c.id) AS n,(SELECT GROUP_CONCAT(l.creado) FROM lugares l WHERE l.comunidad=c.id AND COALESCE(l.autor,'')<>?) AS otros FROM comunidades c JOIN miembros m ON m.comunidad=c.id WHERE m.autor=? ORDER BY c.nombre").bind(yo || "-", yo || "-"),
         com ? pq.bind(com) : pq,
       ]);
       if (waitUntil) waitUntil(geoPendiente(env, db, admin ? 8 : 3).catch(() => {}));

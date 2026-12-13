@@ -764,7 +764,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 @keyframes sello-in{from{transform:scale(1.6) rotate(-20deg);opacity:0}to{transform:rotate(var(--r,0deg));opacity:1}}
 @media (prefers-reduced-motion:reduce){.sello-nuevo .sello{animation:none}}
 #dlgPas .dlg,#dlgSello .dlg{max-width:480px;margin:auto}
-.chk label:has(select){display:grid!important;grid-template-columns:1fr!important;gap:6px;align-items:start}.chk label:has(select) select{width:100%!important;margin:0!important;min-height:40px;padding:0 8px;color:var(--ink)}.com-adds{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.com-adds .btn{min-height:44px}.com-adds .add-b{margin-left:0!important}</style>
+.chk label:has(select){display:grid!important;grid-template-columns:1fr!important;gap:6px;align-items:start}.chk label:has(select) select{width:100%!important;margin:0!important;min-height:40px;padding:0 8px;color:var(--ink)}.com-adds{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}.com-adds .btn{min-height:44px}.com-adds .add-b{margin-left:0!important}.card.nuevo{box-shadow:0 0 0 2px var(--pastas),0 6px 20px rgba(20,41,74,.08)!important;position:relative}.nuevo-t{position:absolute;top:-10px;left:16px;z-index:2;background:var(--pastas);color:#14284a;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.5px;text-transform:uppercase;padding:5px 8px;border-radius:999px}.com-nov{flex-basis:100%;order:3;margin:0;padding:10px 12px;border-radius:12px;background:light-dark(#fff6ec,rgba(254,207,119,.1));border:1px solid var(--pastas);font-size:14px;color:var(--ink)}.com-nn{font-weight:700;color:var(--tomatoD)}#avWa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;text-decoration:none!important;color:#fff!important;font:600 15px/1.2 Inter,system-ui,sans-serif;text-align:center}</style>
 <script>try{const t=localStorage.getItem("ft_tema");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -777,7 +777,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
    <span class="logo-w"><a class="logo" href="#inicio" data-home aria-label="MorFan, ir al inicio" title="Volver al inicio"><img src="img/morfan.svg" alt=""></a><button type="button" class="hdr-info" id="hdrInfo" hidden aria-label="Cómo funciona MorFan" data-tip="Cómo funciona"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></button></span>
    <div class="hdr-acts">
     <button type="button" class="tema-b" data-tema aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"><span class="tema-ic"></span></button>
-    <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Por visitar</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
+    <nav class="tabs" id="tabbar" aria-label="Secciones"><button class="tab" data-tab="explorar" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorar</span></button><button class="tab" data-tab="wish" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.4c0 5.6-7.5 10-7.5 10z"/></svg><span>Por visitar</span><b id="favN"></b></button><button class="tab" data-tab="com" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.6.2 4.4 1.8 5 4.4"/></svg><span>Comunidades</span><b id="comN"></b></button><button class="tab" data-tab="mias" aria-current="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z"/><path d="M8.5 10.5h7M8.5 13.5h4.5"/></svg><span>Mis opiniones</span></button></nav>
    </div>
   </div>
   <div class="wel" id="welcome" hidden>
@@ -966,6 +966,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 <dialog id="dlgVis" aria-labelledby="visT"><div class="dlg"><h2 id="visT">Visitas de los últimos 30 días</h2><p class="note">Anónimas: cada celu o compu tiene un código que no dice quién es. La zona sale de quienes usaron «Cerca mío» (se calcula en su dispositivo y solo llega el barrio o partido); la ciudad, de la conexión a internet, y es aproximada.</p><div id="visL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgPas" aria-labelledby="pasT"><div class="dlg"><div class="dlg-h"><h2 id="pasT">Mi pasaporte</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="pasL"></div></div></dialog>
 <dialog id="dlgSello" aria-labelledby="selloT"><div class="dlg"><div id="selloL"></div><div class="acts" style="flex-direction:column"><button type="button" class="btn primary" data-pasver>Ver mi pasaporte</button><button type="button" class="btn ghost" data-passhare>Compartir en Instagram o WhatsApp</button><button type="button" class="lnk" data-close>Seguir explorando</button></div></div></dialog>
+<dialog id="dlgAvisar" aria-labelledby="avT"><div class="dlg"><div class="dlg-h"><h2 id="avT">¿Le avisás a tu comunidad?</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><p id="avTx"></p><div class="acts" style="flex-direction:column"><a class="btn primary" id="avWa" target="_blank" rel="noopener" data-close>Avisar por WhatsApp</a><button type="button" class="btn ghost" data-close>Ahora no</button></div></div></dialog>
 <dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 
@@ -1193,7 +1194,7 @@ async function cargar(){
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
   $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vervis>Visitas</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
- ultimaCarga=Date.now();listo=true;render();
+ ultimaCarga=Date.now();listo=true;marcarComVista();render();
 }
 addEventListener("focus",()=>{if(Date.now()-ultimaCarga>15000)cargar()});
 /* Header fijo: al bajar bastante, los momentos se cambian por un buscador */
@@ -1267,7 +1268,7 @@ function render(){
  const PK=st.pick&&comunidades.find(c=>c.id===st.pick);
  $("#pickbar").hidden=!PK||!!com||st.vista==="com";document.body.classList.toggle("picking",!$("#pickbar").hidden);if(PK)$("#pickbar").innerHTML=`<p>Elegí lugares para sumar a <b>${esc(PK.nombre)}</b>. Podés buscar o filtrar como siempre.</p><button class="btn" data-pickfin>Listo, ver ${esc(PK.nombre)}</button>`;
  $("#combar").className="combar"+(CA?" cv":" pub");
- $("#combar").innerHTML=CA?`<nav class="migas" aria-label="Estás en"><ol><li><button type="button" data-comvolver>Comunidades</button></li><li aria-current="page">${esc(CA.nombre)}</li></ol></nav>${lugares.length?`<div class="com-adds"><button type="button" class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button><button type="button" class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button></div>`:""}`:"";
+ $("#combar").innerHTML=CA?`<nav class="migas" aria-label="Estás en"><ol><li><button type="button" data-comvolver>Comunidades</button></li><li aria-current="page">${esc(CA.nombre)}</li></ol></nav>${comNuevos.size?`<p class="com-nov" role="status">${comNuevos.size===1?"1 lugar nuevo":comNuevos.size+" lugares nuevos"} desde tu última visita: ${esc(lugares.filter(l=>comNuevos.has(l.id)).map(l=>l.n).join(", "))}.</p>`:""}${lugares.length?`<div class="com-adds"><button type="button" class="btn ghost" data-elegir="${esc(CA.id)}">Elegir de MorFan</button><button type="button" class="btn primary add-b" data-comadd="${esc(CA.id)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg><span>Agregar nuevo</span></button></div>`:""}`:"";
  const V=st.vista==="com";
  const tabAct=(V||CA)?"com":st.cat==="wish"?"wish":st.cat==="mias"?"mias":"explorar";
  document.querySelectorAll("#tabbar .tab").forEach(b=>b.setAttribute("aria-current",String(b.dataset.tab===tabAct)));
@@ -1316,7 +1317,7 @@ function render(){
  const ev=items.filter(p=>p.res.n).length;
  $("#meta").textContent=!listo?"Cargando lugares…":M?`${items.length} ${items.length===1?"lugar con tu opinión":"lugares con tu opinión"}`:W?`${items.length} en tu lista Por visitar · ${items.filter(p=>wish[p.id].visitado).length} ya visitados`:`${items.length} ${items.length===1?"lugar":"lugares"} · ${ev} ${ev===1?"evaluado":"evaluados"}${q&&st.cat!=="todos"&&!W&&!M?" · buscando en todos los momentos":""}`;
  $("#lista").innerHTML=!listo?"":items.length?items.map((p,i)=>{const w=wish[p.id],id=esc(p.id),r=p.res;return `
-  <article class="card ${W?"fila":"cmp"}${abiertas.has(p.id)?" open":""}">
+  <article class="card ${W?"fila":"cmp"}${abiertas.has(p.id)?" open":""}${com&&comNuevos.has(p.id)?" nuevo":""}">${com&&comNuevos.has(p.id)?`<span class="nuevo-t">Nuevo</span>`:""}
    ${fotoTarjeta(p)}
    <div class="c-row">
     <div class="c-info">
@@ -1428,8 +1429,8 @@ document.addEventListener("click",e=>{
  if(t.dataset.tab){cerrarDD();irTab(t.dataset.tab);return}
  if(t.dataset.ac){st.acc.has(t.dataset.ac)?st.acc.delete(t.dataset.ac):st.acc.add(t.dataset.ac);render();return}
  if(t.dataset.comadd){const id=t.dataset.comadd;st.pick=null;st.vista="lista";if(st.cat==="wish"||st.cat==="mias")st.cat=momentoBase();st.elegido=true;if(com!==id)cambiarCom(id);else render();abrirLugar(null);return}
- if(t.dataset.elegir){st.pick=t.dataset.elegir;pickAdd=new Set();st.vista="lista";st.elegido=true;if(st.cat==="wish"||st.cat==="mias")st.cat="todos";cambiarCom(null);window.scrollTo(0,0);return}
- if(t.hasAttribute("data-pickfin")){const id=st.pick;st.pick=null;cambiarCom(id);window.scrollTo(0,0);return}
+ if(t.dataset.elegir){st.pick=t.dataset.elegir;pickAdd=new Set();pickNom=[];st.vista="lista";st.elegido=true;if(st.cat==="wish"||st.cat==="mias")st.cat="todos";cambiarCom(null);window.scrollTo(0,0);return}
+ if(t.hasAttribute("data-pickfin")){const id=st.pick,ns=pickNom.slice();st.pick=null;pickNom=[];cambiarCom(id);window.scrollTo(0,0);if(ns.length)ofrecerAviso(id,ns);return}
  if(t.dataset.cpd){sumarDirecto(t);return}
  if(t.dataset.invc){abrirInv(comunidades.find(c=>c.id===t.dataset.invc));return}
  if(t.dataset.salirc){salirCom(t,t.dataset.salirc);return}
@@ -1532,7 +1533,7 @@ function irTab(k){
 function vistaCom(){
  const intro=`<h2 class="sr">Comunidades</h2><p class="note">Listas privadas para compartir solo con quienes invites. Lo que cargan ahí no lo ve nadie más.</p>`;
  if(!comunidades.length)return `<h2 class="sr">Comunidades</h2><section class="com-new"><button type="button" class="empty-ib" data-comnueva tabindex="-1" aria-hidden="true"><img class="com-new-i" src="img/sin-comunidades.svg" alt="" width="120" height="100"></button><p class="t">¿Querés una lista solo con tus amigos?</p><p>Creala acá y compartí el link por WhatsApp para que se sumen. Es privada: lo que carguen ahí lo ven solo quienes invites.</p><button type="button" data-comnueva>Creá tu comunidad</button></section>`;
- const tarjetas=comunidades.map(c=>{const n=esc(c.nombre);return`<article class="com-c2"><div class="com-h"><div class="com-t"><h3><button type="button" class="com-nom" data-com="${esc(c.id)}">${n}</button></h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}</p></div>
+ const tarjetas=comunidades.map(c=>{const n=esc(c.nombre);return`<article class="com-c2"><div class="com-h"><div class="com-t"><h3><button type="button" class="com-nom" data-com="${esc(c.id)}">${n}</button></h3><p>Privada · ${c.n} ${c.n===1?"miembro":"miembros"}${(()=>{const k=nuevosDe(c,comVistos());return k?` · <span class="com-nn">${k===1?"1 lugar nuevo":k+" lugares nuevos"}</span>`:""})()}</p></div>
   <div class="com-a2"><button type="button" class="com-ib" data-comadd="${esc(c.id)}" aria-label="Sumar un lugar a ${n}" data-tip="Sumar lugar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5C8 17.6 5 14.2 5 10.2C5 6.4 8.1 3.5 12 3.5C15.9 3.5 19 6.4 19 10.2C19 14.2 16 17.6 12 21.5Z"/><path d="M12 7.4V13M9.2 10.2H14.8"/></svg></button><button type="button" class="com-ib" data-invc="${esc(c.id)}" aria-label="Invitar a ${n}" data-tip="Invitar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.5" cy="8" r="3.5"/><path d="M3 19.5C3.6 15.9 6.2 13.8 9.5 13.8C12.8 13.8 15.4 15.9 16 19.5"/><path d="M19 8.5V14M16.25 11.25H21.75"/></svg></button><button type="button" class="com-ib" data-salirc="${esc(c.id)}" aria-label="Salir de ${n}" data-tip="Salir"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 4H6.5C5.4 4 4.5 4.9 4.5 6V18C4.5 19.1 5.4 20 6.5 20H9.5"/><path d="M14.5 8L19 12L14.5 16M19 12H9.5"/></svg></button></div></div></article>`}).join("");
  return intro+`<div class="com-l">${tarjetas}</div><div class="com-crear"><button type="button" class="btn primary" data-comnueva>Crear comunidad</button></div>`}
 function abrirInv(c){if(!c)return;const l=linkInv(c);$("#invT").textContent="Invitar a "+c.nombre;$("#invLink").value=l;$("#invMsg").textContent="";
@@ -1567,10 +1568,10 @@ document.querySelectorAll("dialog").forEach(d=>{
  d.addEventListener("pointerdown",e=>{abajo=fuera(e)});
  d.addEventListener("click",e=>{if(!abajo||!fuera(e))return;abajo=false;if(d.dataset.sucio){toast("Tenés cambios sin guardar. Para salir igual, tocá Cancelar o la ×.");return}d.close()})});
 async function sumarDirecto(btn){const c=comunidades.find(x=>x.id===st.pick),p=lugares.find(x=>x.id===btn.dataset.cpd);if(!c||!p)return;btn.disabled=true;btn.textContent="Sumando…";
- try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id,origen:p.origen||p.id});pickAdd.add(p.id);render()}
+ try{await api("POST","lugares",{nombre:p.n,zona:p.z,tipo:p.t,direccion:p.d,cats:p.cats,ig:p.ig,comunidad:c.id,origen:p.origen||p.id});pickAdd.add(p.id);pickNom.push(p.n);render()}
  catch(e){btn.disabled=false;btn.textContent=e.message}}
 async function copiarA(btn){const c=comunidades.find(x=>x.id===btn.dataset.cpto);if(!c||!cpP)return;btn.disabled=true;$("#cpMsg").textContent="Sumando…";
- try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id,origen:cpP.origen||cpP.id});$("#cpMsg").textContent=`Listo: ${cpP.n} ya está en ${c.nombre}.`;btn.setAttribute("aria-pressed","true");btn.textContent="✓ "+c.nombre}
+ try{await api("POST","lugares",{nombre:cpP.n,zona:cpP.z,tipo:cpP.t,direccion:cpP.d,cats:cpP.cats,ig:cpP.ig,comunidad:c.id,origen:cpP.origen||cpP.id});$("#cpMsg").innerHTML=`Listo: ${esc(cpP.n)} ya está en ${esc(c.nombre)}. <a class="lnk" target="_blank" rel="noopener" href="${waAviso(c,[cpP.n])}">Avisar por WhatsApp</a>`;btn.setAttribute("aria-pressed","true");btn.textContent="✓ "+c.nombre}
  catch(e){btn.disabled=false;$("#cpMsg").textContent=e.message}}
 $("#formCom").addEventListener("submit",async e=>{e.preventDefault();const n=e.target.nombre.value.trim();if(!n)return;$("#comErr").textContent="Creando…";
  try{const d=await api("POST","comunidades",{nombre:n});if(cpVolver&&cpP){const pid=cpP.id;cpVolver=false;$("#dlgCom").close();listo=false;await cargar();abrirCp(pid);const b=document.querySelector(`#cpL [data-cpto="${d.id}"]`);if(b)copiarA(b);return}$("#dlgCom").close();com=d.id;LS.set("ft_com",d.id);listo=false;await cargar();abrirInv(comAct())}catch(err){$("#comErr").textContent=err.message}});
@@ -1721,8 +1722,8 @@ $("#formLugar").addEventListener("submit",async e=>{
  $("#lugErr").textContent="Guardando…";
  try{
   if(editId){await api("PUT","lugares/"+encodeURIComponent(editId),body);editId=null}
-  else{if(com)body.comunidad=com;const d=await api("POST","lugares",body);if(f.w.checked&&d.id)setWish(d.id,{lugar:d.id,visitado:false,agregado:Date.now()});if(st.cat!=="wish"&&!cats.includes(st.cat))st.cat=cats[0]}
-  $("#dlgLugar").close();await cargar();
+  else{if(com)body.comunidad=com;const d=await api("POST","lugares",body);if(com)avisarCom=[com,[body.nombre]];if(f.w.checked&&d.id)setWish(d.id,{lugar:d.id,visitado:false,agregado:Date.now()});if(st.cat!=="wish"&&!cats.includes(st.cat))st.cat=cats[0]}
+  $("#dlgLugar").close();await cargar();if(avisarCom){const[a,b]=avisarCom;avisarCom=null;ofrecerAviso(a,b)}
  }catch(err){if(err.status===409&&err.data&&err.data.duplicado){const x=err.data.duplicado;$("#lugErr").textContent="";$("#lugDup").innerHTML=avisoDup({id:x.id,n:x.nombre,d:x.direccion,z:x.zona});$("#lugDup").querySelector("button").focus()}else $("#lugErr").textContent=err.message}
 });
 // Agregar zona o tipo desde el formulario de lugar, sin salir
@@ -1844,6 +1845,24 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-pasver]")){if($
 function accPrimera(){let visto=false;try{visto=!!localStorage.getItem("ft_acc_visto")}catch(_){visto=true}
  if(visto||!st.elegido||document.querySelector("dialog[open]"))return;
  try{localStorage.setItem("ft_acc_visto","1")}catch(_){}$("#dlgAcc").showModal()}
+/* Novedades en comunidades: guardamos en el dispositivo cuándo viste cada comunidad por última vez
+   y contamos los lugares que sumaron otras personas después de eso. */
+let comNuevos=new Set(),comMarcada=null,pickNom=[],avisarCom=null;
+function comVistos(){try{return JSON.parse(localStorage.getItem("ft_comvisto")||"{}")||{}}catch(_){return{}}}
+function comVistosSet(o){try{localStorage.setItem("ft_comvisto",JSON.stringify(o))}catch(_){}}
+function nuevosDe(c,V){const v=V[c.id];if(v==null)return 0;return String(c.otros||"").split(",").filter(x=>x&&+x>v).length}
+function pintarComN(){const V=comVistos(),ahora=Date.now();let cambio=false;
+ comunidades.forEach(c=>{if(V[c.id]==null){V[c.id]=ahora;cambio=true}});if(cambio)comVistosSet(V);
+ const n=comunidades.reduce((a,c)=>a+(c.id===com?0:nuevosDe(c,V)),0);const b=$("#comN");if(!b)return;b.textContent=n?(n>9?"9+":n):"";
+ const tab=b.closest(".tab");if(tab)tab.setAttribute("aria-label","Comunidades"+(n?`, ${n} ${n===1?"lugar nuevo":"lugares nuevos"}`:""))}
+function marcarComVista(){if(com!==comMarcada){comNuevos=new Set();comMarcada=com;
+  if(com){const V=comVistos(),v=V[com];if(v!=null)lugares.forEach(l=>{if(!l.mine&&(l.creado||0)>v)comNuevos.add(l.id)});V[com]=Date.now();comVistosSet(V)}}
+ else if(com){const V=comVistos();V[com]=Date.now();comVistosSet(V)}
+ pintarComN()}
+function waAviso(c,nombres){const ls=nombres.length>3?nombres.slice(0,3).join(", ")+` y ${nombres.length-3} más`:nombres.length>1?nombres.slice(0,-1).join(", ")+" y "+nombres.at(-1):nombres[0];
+ return"https://wa.me/?text="+encodeURIComponent(`Sumé ${ls} a "${c.nombre}" en MorFan. Miralo acá: ${linkInv(c)}`)}
+function ofrecerAviso(cid,nombres){const c=comunidades.find(x=>x.id===cid);if(!c||!nombres.length)return;
+ $("#avTx").textContent=`Sumaste ${nombres.length===1?nombres[0]:nombres.length+" lugares"} a ${c.nombre}. Mandales un mensaje para que lo vean.`;$("#avWa").href=waAviso(c,nombres);$("#dlgAvisar").showModal()}
 }
 
 </script>
