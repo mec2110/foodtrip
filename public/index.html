@@ -1672,8 +1672,9 @@ $("#formIg").addEventListener("submit",async e=>{e.preventDefault();const v=$("#
  const b=e.submitter||$("#formIg [type=submit]");b.disabled=true;try{await api("POST","lugares/"+encodeURIComponent(igId)+"/ig",{ig:v});$("#dlgIg").close();await cargar();toast("¡Gracias! Sumamos el Instagram.")}catch(x){err.textContent=x.message}finally{b.disabled=false}});
 // Si hay búsqueda o filtros y el buscador quedó fuera de pantalla, se muestra un recordatorio arriba
 let buscVis=true,ultY=0;
-function pintarFlota(){const f=$("#fFlota");if(!f)return;const n=st.zonas.size+st.tipos.size+st.acc.size+st.dieta.size,q=(st.q||"").trim(),act=!!(q||n)&&st.elegido&&st.cat!=="mias";
- if(!act){f.hidden=true;return}$("#fFlotaT").textContent=(q?`Buscando «${q}»`:"")+(q&&n?" · ":"")+(n?`${n} ${n===1?"filtro":"filtros"}`:"");f.hidden=false}
+/* Aviso flotante solo para filtros: la búsqueda ya se ve (y se borra con la X) en el buscador de arriba. */
+function pintarFlota(){const f=$("#fFlota");if(!f)return;const n=st.zonas.size+st.tipos.size+st.acc.size+st.dieta.size,act=!!n&&st.elegido&&st.cat!=="mias";
+ if(!act){f.hidden=true;return}$("#fFlotaT").textContent=`${n} ${n===1?"filtro activo":"filtros activos"}`;f.hidden=false}
 try{const fb=document.querySelector(".filters");if(fb&&"IntersectionObserver" in window)new IntersectionObserver(es=>{buscVis=es[0].isIntersecting;pintarFlota()}).observe(fb)}catch(e){}
 {const r0=render;render=function(){const x=r0.apply(this,arguments);pintarFlota();return x}}
 window.addEventListener("scroll",()=>{const y=scrollY;if(Math.abs(y-ultY)<8)return;document.body.classList.toggle("nav-oculta",y>ultY&&y>160);ultY=y},{passive:true});
