@@ -517,7 +517,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (!APTO.includes(body.apto)) return error("Elegí si es accesible o no.");
         const checks = {};
         if (body.checks && typeof body.checks === "object")
-          for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
+          for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no" || (k === "entrada" && ["sin", "rampa", "pedido"].includes(body.checks[k]))) checks[k] = body.checks[k];
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
         // Si este dispositivo ya opinó sobre el lugar, se actualiza esa opinión (una por persona)
         const previa = await db.prepare("SELECT id FROM feedback WHERE autor=? AND lugar=? ORDER BY creado DESC").bind(yo, lugar).first();
@@ -542,7 +542,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         if (!APTO.includes(body.apto)) return error("Elegí si es accesible o no.");
         const checks = {};
         if (body.checks && typeof body.checks === "object")
-          for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no") checks[k] = body.checks[k];
+          for (const k of CHECKS) if (body.checks[k] === "si" || body.checks[k] === "no" || (k === "entrada" && ["sin", "rampa", "pedido"].includes(body.checks[k]))) checks[k] = body.checks[k];
         const fecha = /^\d{4}-\d{2}-\d{2}$/.test(body.fecha || "") ? body.fecha : null;
         await db.prepare("UPDATE feedback SET apto=?,acc=?,servicio=?,comida=?,checks=?,fecha=?,firma=?,comentario=?,destacados=?,precio=? WHERE id=?")
           .bind(body.apto, nota(body.acc), nota(body.servicio), nota(body.comida), JSON.stringify(checks),
