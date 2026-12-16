@@ -1,0 +1,143 @@
+{
+  "_que_es": "Datos iniciales del catálogo de MorFan para el esquema escalable (esquema.sql). Hoy solo Comida está activo; el resto son ejemplos apagados (activo: false) para cuando la app crezca. Se editan desde el panel de administradora, no a mano.",
+  "_version": "2026-12-16",
+
+  "rubros": [
+    { "id": "comida",     "nombre": "Comida",       "orden": 1, "activo": true },
+    { "id": "via",        "nombre": "Vía pública",  "orden": 2, "activo": false },
+    { "id": "recitales",  "nombre": "Recitales",    "orden": 3, "activo": false },
+    { "id": "playas",     "nombre": "Playas",       "orden": 4, "activo": false },
+    { "id": "miradores",  "nombre": "Miradores y plazas", "orden": 5, "activo": false },
+    { "id": "salud",      "nombre": "Salud",        "orden": 6, "activo": false },
+    { "id": "deporte",    "nombre": "Deporte",      "orden": 7, "activo": false }
+  ],
+
+  "tipos": [
+    { "id": "heladeria",   "rubro": "comida", "nombre": "Heladería" },
+    { "id": "cafeteria",   "rubro": "comida", "nombre": "Cafetería" },
+    { "id": "restaurante", "rubro": "comida", "nombre": "Restaurante" },
+    { "id": "bodegon",     "rubro": "comida", "nombre": "Bodegón" },
+    { "id": "pizzeria",    "rubro": "comida", "nombre": "Pizzería" },
+    { "id": "panaderia",   "rubro": "comida", "nombre": "Panadería / pastelería" },
+    { "id": "bar",         "rubro": "comida", "nombre": "Bar" },
+
+    { "id": "rampa_esquina", "rubro": "via",       "nombre": "Rampa de esquina" },
+    { "id": "estadio",       "rubro": "recitales", "nombre": "Estadio" },
+    { "id": "teatro",        "rubro": "recitales", "nombre": "Teatro" },
+    { "id": "club_musica",   "rubro": "recitales", "nombre": "Club o sala" },
+    { "id": "balneario",     "rubro": "playas",    "nombre": "Balneario" },
+    { "id": "bajada",        "rubro": "playas",    "nombre": "Bajada pública" },
+    { "id": "mirador",       "rubro": "miradores", "nombre": "Mirador" },
+    { "id": "plaza",         "rubro": "miradores", "nombre": "Plaza o parque" },
+    { "id": "hospital",      "rubro": "salud",     "nombre": "Hospital o clínica" },
+    { "id": "club",          "rubro": "deporte",   "nombre": "Club o gimnasio" }
+  ],
+
+  "criterios": [
+    { "id": "entrada", "pregunta": "¿Cómo es la entrada?", "corto": "entrada",
+      "rubros": ["comida", "recitales", "salud", "deporte"],
+      "opciones": [
+        { "v": "sin",    "texto": "No tiene escalones",                      "nivel": "si" },
+        { "v": "rampa",  "texto": "Tiene escalón y rampa fija",              "nivel": "si" },
+        { "v": "pedido", "texto": "Tiene escalón y la rampa la ponen a pedido", "nivel": "parcial" },
+        { "v": "no",     "texto": "Tiene escalón y no hay rampa",            "nivel": "no" }
+      ] },
+    { "id": "puerta", "pregunta": "¿La puerta es ancha?", "corto": "puerta ancha",
+      "rubros": ["comida", "recitales", "salud", "deporte"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, entra una silla de ruedas", "nivel": "si" },
+        { "v": "no", "texto": "No, es angosta", "nivel": "no" }
+      ] },
+    { "id": "circulacion", "pregunta": "¿Hay espacio para circular adentro?", "corto": "espacio para circular",
+      "rubros": ["comida", "recitales", "salud", "deporte"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, se puede circular", "nivel": "si" },
+        { "v": "no", "texto": "No, está muy justo", "nivel": "no" }
+      ] },
+    { "id": "mesas", "pregunta": "¿Las mesas están a buena altura?", "corto": "mesas a buena altura",
+      "rubros": ["comida"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, son cómodas", "nivel": "si" },
+        { "v": "no", "texto": "No, son altas o incómodas", "nivel": "no" }
+      ] },
+    { "id": "bano", "pregunta": "¿El baño está adaptado?", "corto": "baño adaptado",
+      "rubros": ["comida", "recitales", "playas", "salud", "deporte"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, adaptado", "nivel": "si" },
+        { "v": "no", "texto": "No está adaptado", "nivel": "no" }
+      ] },
+    { "id": "vereda", "pregunta": "¿Cómo está la vereda y el acceso?", "corto": "buena vereda",
+      "rubros": ["comida", "recitales", "salud", "deporte", "miradores"],
+      "opciones": [
+        { "v": "si", "texto": "En buen estado", "nivel": "si" },
+        { "v": "no", "texto": "Rota o con desniveles", "nivel": "no" }
+      ] },
+
+    { "id": "rampa_existe", "pregunta": "¿Hay rampa en la esquina?", "corto": "rampa en la esquina",
+      "rubros": ["via"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, en buen estado", "nivel": "si" },
+        { "v": "rota", "texto": "Sí, pero rota o con desnivel", "nivel": "parcial" },
+        { "v": "no", "texto": "No hay rampa", "nivel": "no" }
+      ] },
+    { "id": "plataforma", "pregunta": "¿Hay plataforma o sector para silla de ruedas?", "corto": "plataforma",
+      "rubros": ["recitales"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, con buena vista", "nivel": "si" },
+        { "v": "mala", "texto": "Sí, pero se ve poco", "nivel": "parcial" },
+        { "v": "no", "texto": "No hay", "nivel": "no" }
+      ] },
+    { "id": "pasarela", "pregunta": "¿Hay pasarela hasta el agua?", "corto": "pasarela",
+      "rubros": ["playas"],
+      "opciones": [
+        { "v": "si", "texto": "Sí, llega hasta el agua", "nivel": "si" },
+        { "v": "corta", "texto": "Sí, pero no llega al agua", "nivel": "parcial" },
+        { "v": "no", "texto": "No hay", "nivel": "no" }
+      ] },
+    { "id": "silla_anfibia", "pregunta": "¿Prestan silla anfibia?", "corto": "silla anfibia",
+      "rubros": ["playas"],
+      "opciones": [
+        { "v": "si", "texto": "Sí", "nivel": "si" },
+        { "v": "no", "texto": "No", "nivel": "no" }
+      ] },
+    { "id": "camino", "pregunta": "¿El camino es firme y sin escalones?", "corto": "camino firme",
+      "rubros": ["miradores"],
+      "opciones": [
+        { "v": "si", "texto": "Sí", "nivel": "si" },
+        { "v": "no", "texto": "No, hay tierra, arena o escalones", "nivel": "no" }
+      ] }
+  ],
+
+  "puntajes": [
+    { "id": "acc",         "rubro": null,        "nombre": "Accesibilidad" },
+    { "id": "servicio",    "rubro": "comida",    "nombre": "Servicio" },
+    { "id": "comida",      "rubro": "comida",    "nombre": "Comida" },
+    { "id": "visibilidad", "rubro": "recitales", "nombre": "Visibilidad" },
+    { "id": "sonido",      "rubro": "recitales", "nombre": "Sonido" },
+    { "id": "atencion",    "rubro": "salud",     "nombre": "Atención" }
+  ],
+
+  "etiquetas": [
+    { "id": "heladeria", "rubro": "comida", "grupo": "momento", "nombre": "Helado" },
+    { "id": "desayuno",  "rubro": "comida", "grupo": "momento", "nombre": "Desayuno" },
+    { "id": "brunch",    "rubro": "comida", "grupo": "momento", "nombre": "Brunch" },
+    { "id": "almuerzo",  "rubro": "comida", "grupo": "momento", "nombre": "Almuerzo" },
+    { "id": "merienda",  "rubro": "comida", "grupo": "momento", "nombre": "Merienda" },
+    { "id": "cena",      "rubro": "comida", "grupo": "momento", "nombre": "Cena" },
+
+    { "id": "tranquilo",   "rubro": null,     "grupo": "ambiente",  "nombre": "Tranquilo" },
+    { "id": "ruidoso",     "rubro": null,     "grupo": "ambiente",  "nombre": "Ruidoso" },
+    { "id": "charlar",     "rubro": "comida", "grupo": "ambiente",  "nombre": "Ideal para charlar" },
+    { "id": "musica",      "rubro": "comida", "grupo": "ambiente",  "nombre": "Música en vivo" },
+    { "id": "tacc",        "rubro": "comida", "grupo": "comida",    "nombre": "Sin TACC (celíacos)" },
+    { "id": "vegano",      "rubro": "comida", "grupo": "comida",    "nombre": "Opciones veganas" },
+    { "id": "vegetariano", "rubro": "comida", "grupo": "comida",    "nombre": "Opciones vegetarianas" },
+    { "id": "abundante",   "rubro": "comida", "grupo": "comida",    "nombre": "Porciones abundantes" },
+    { "id": "chicos",      "rubro": null,     "grupo": "con_quien", "nombre": "Para ir con chicos" },
+    { "id": "pet",         "rubro": null,     "grupo": "con_quien", "nombre": "Pet friendly" },
+    { "id": "grupos",      "rubro": null,     "grupo": "con_quien", "nombre": "Para grupos" },
+    { "id": "estac",       "rubro": null,     "grupo": "practico",  "nombre": "Estacionamiento cerca" },
+    { "id": "reserva",     "rubro": null,     "grupo": "practico",  "nombre": "Reserva online" },
+    { "id": "tarde",       "rubro": null,     "grupo": "practico",  "nombre": "Abre tarde" }
+  ]
+}
