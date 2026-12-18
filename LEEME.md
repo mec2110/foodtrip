@@ -11,6 +11,8 @@ Esta carpeta tiene todo lo necesario para publicar MorFan en internet, gratis, c
 | `schema.sql` | Crea las tablas de la base de datos. Se usa una sola vez. |
 | `seed.sql` | Carga la lista inicial de lugares (sin puntajes). Se usa una sola vez. |
 | `LEEME.md` | Esta guía. |
+| `AGENTS.md` | Reglas para agentes de IA y personas que trabajan en MorFan: diseño, accesibilidad, datos y qué consultar. |
+| `docs/design-system/` | Design system: auditoría (y, más adelante, tokens, contratos por componente y reglas). |
 
 ## Cómo funciona
 
