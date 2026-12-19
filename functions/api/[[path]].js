@@ -118,6 +118,8 @@ async function migrar(db) {
     // Novedades para el resumen diario por mail (en vez de un mail por cada cosa)
     db.prepare("CREATE TABLE IF NOT EXISTS dup_ok (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b))"),
     db.prepare("CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, tipo TEXT NOT NULL, texto TEXT NOT NULL)"),
+    // Ajustes que maneja la administradora (por ahora: qué momentos se muestran y en qué orden)
+    db.prepare("CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
   ]);
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN desde TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
@@ -192,6 +194,14 @@ async function migrar(db) {
 const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","vegetariano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
 const limpiarDest = v => JSON.stringify(Array.isArray(v) ? [...new Set(v.filter(k => DESTACADOS.includes(k)))] : []);
 const precioOk = v => [1, 2, 3].includes(Number(v)) ? Number(v) : null;
+// Lee qué momentos se muestran y en qué orden. Si nunca se configuró, devuelve null (se ven todos).
+async function leerMomentos(db) {
+  try {
+    const r = await db.prepare("SELECT v FROM config WHERE k = 'momentos'").first();
+    return r ? JSON.parse(r.v) : null;
+  } catch (e) { return null; }
+}
+
 const CATS_FOTO = ["entrada", "bano", "salon", "plato"];
 const TIPOS_IMG = ["image/webp", "image/jpeg"];
 const MAX_FOTO = 700 * 1024;
@@ -410,6 +420,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         feedback: fbRes.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
+        momentos: await leerMomentos(db),
         fotosOn: !!env.FOTOS,
         fotos: fotoRes.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
       });
@@ -616,6 +627,24 @@ export async function onRequest({ request, env, params, waitUntil }) {
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
     // ---------- Pares marcados como «no son duplicados» (administradora) ----------
+    // Momentos del menú: la administradora elige cuáles se ven y en qué orden
+    if (recurso === "momentos" && metodo === "PUT") {
+      if (!admin) return error("Solo la administradora puede cambiar los momentos.", 403);
+      const b = body || {};
+      const lista = Array.isArray(b.momentos) ? b.momentos : [];
+      const vistos = new Set();
+      const limpio = [];
+      for (const m of lista) {
+        if (!m || !CATS.includes(m.id) || vistos.has(m.id)) continue;
+        vistos.add(m.id);
+        limpio.push({ id: m.id, visible: !!m.visible });
+      }
+      for (const id of CATS) if (!vistos.has(id)) limpio.push({ id, visible: true });
+      if (!limpio.some(m => m.visible)) return error("Tiene que quedar al menos un momento visible.", 400);
+      await db.prepare("INSERT INTO config (k, v) VALUES ('momentos', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(limpio)).run();
+      return json({ ok: true, momentos: limpio });
+    }
+
     if (recurso === "dupok") {
       if (!admin) return error("Solo la administradora.", 403);
       if (metodo === "GET") return json({ pares: (await db.prepare("SELECT a, b FROM dup_ok").all()).results });

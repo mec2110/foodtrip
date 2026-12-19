@@ -24,7 +24,7 @@ App web para encontrar dónde comer sabiendo antes si el lugar es accesible, seg
 | Diseño | Figma, archivo `moIhDztEE9TLMBdEtO2Clb` | Páginas «FoodTrip · Design System», «FoodTrip · Prototipos» (flujo igual a la app), «Placas Instagram» y «Behance · Caso MorFan». |
 | Design system | `docs/design-system/` | Auditoría, y más adelante tokens, contratos por componente y reglas. |
 
-Dentro de `index.html`, el código principal está en un bloque `{ … }`: las funciones nuevas van antes del `}` que cierra ese bloque (el último `}` antes del primer `</script>`).
+Dentro de `index.html`, el código principal está en el `<script>` que empieza con un bloque `{ … }` (hay otros scripts chicos antes: mudanza de dominio y tema). Las funciones nuevas van antes del `}` que cierra ese bloque, el último `}` antes de **su** `</script>`.
 
 ## 3. Reglas de diseño (no negociables)
 

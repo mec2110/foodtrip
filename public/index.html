@@ -343,6 +343,23 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .sug-box{margin-top:var(--space-sm);padding:var(--space-md) var(--space-lg);border-radius:var(--radius-md);background:light-dark(#fff4e0,#2a2433);border:1px dashed light-dark(#e9c98a,#5a4a6a)}
 .sug-box label{margin:0}.sug-box .note{display:block;font-weight:400;margin:var(--space-xs) 0 var(--space-sm)}
 .lbl-ic{display:inline-flex;align-items:center;gap:var(--space-sm)}
+#modo:empty{display:none}
+.adm{margin-top:var(--space-xl);padding:var(--space-xl);border-radius:var(--radius-lg);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18)}
+.adm-h h2{margin:0;font:700 var(--font-title-card)/1.3 Inter,system-ui,sans-serif;color:var(--butter-300)}
+.adm-h p{margin:var(--space-xs) 0 var(--space-lg);font-size:var(--font-secondary);color:var(--cream-100)}
+.adm-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--space-md)}
+.adm-b{display:flex;align-items:center;gap:var(--space-md);min-height:56px;padding:var(--space-md) var(--space-lg);border-radius:var(--radius-md);border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:var(--white);font:600 var(--font-secondary)/1.3 Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.adm-b svg{flex:none;color:var(--butter-300)}.adm-b span{flex:1}
+.adm-b:hover{background:rgba(255,255,255,.16)}.adm-b:focus-visible{outline:3px solid var(--color-focus-on-dark);outline-offset:2px}
+.adm-n{flex:none;min-width:26px;height:26px;padding:0 var(--space-sm);border-radius:var(--radius-full);background:var(--butter-300);color:var(--navy-800);font:700 var(--font-label)/26px Inter,system-ui,sans-serif;text-align:center}
+@media(max-width:760px){.adm{padding:var(--space-lg)}.adm-g{grid-template-columns:1fr}}
+.mom-l{list-style:none;margin:var(--space-lg) 0 var(--space-sm);padding:0;display:grid;gap:var(--space-sm)}
+.mom-r{display:flex;align-items:center;gap:var(--space-md);padding:var(--space-sm) var(--space-md);border:1px solid var(--color-border-default);border-radius:var(--radius-md);background:var(--color-bg-card)}
+.mom-r.off .mom-sw span{color:var(--color-text-secondary);text-decoration:line-through}
+.mom-sw{flex:1;display:flex;align-items:center;gap:var(--space-md);min-height:44px;font-weight:600;cursor:pointer}
+.mom-sw input{width:22px;height:22px;accent-color:var(--color-action-primary)}
+.mom-est{font-size:var(--font-control);color:var(--color-text-secondary)}
+.mom-mv{display:flex;gap:var(--space-xs)}.mom-mv .ib{min-width:44px;min-height:44px}
 #modo .lnk{background:none;border:0;padding:var(--space-xs) 0;min-height:24px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 .filters.en-wish>.dd:not(.dd-acc){display:none}
 .srow{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:var(--space-sm)}.srow .ord{margin-left:auto}
@@ -830,7 +847,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
  <p class="pie-links"><button type="button" class="lnk pie-l" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>¿Qué es MorFan y por qué existe?</span></button><button type="button" class="lnk pie-l" data-priv aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacidad</span></button><button type="button" class="lnk pie-l" data-escribime aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Escribime</span></button></p>
  <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
- <p id="modo"></p>
+ <div id="modo"></div>
 </footer>
 
 <dialog id="dlgFb">
@@ -970,6 +987,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 <dialog id="dlgPas" aria-labelledby="pasT"><div class="dlg"><div class="dlg-h"><h2 id="pasT">Mi pasaporte</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="pasL"></div></div></dialog>
 <dialog id="dlgSello" aria-labelledby="selloT"><div class="dlg"><div id="selloL"></div><div class="acts" style="flex-direction:column"><button type="button" class="btn primary" data-pasver>Ver mi pasaporte</button><button type="button" class="btn ghost" data-passhare>Compartir en Instagram o WhatsApp</button><button type="button" class="lnk" data-close>Seguir explorando</button></div></div></dialog>
 <dialog id="dlgAvisar" aria-labelledby="avT"><div class="dlg"><div class="dlg-h"><h2 id="avT">¿Le avisás a tu comunidad?</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><p id="avTx"></p><div class="acts" style="flex-direction:column"><a class="btn primary" id="avWa" target="_blank" rel="noopener" data-close>Avisar por WhatsApp</a><button type="button" class="btn ghost" data-close>Ahora no</button></div></div></dialog>
+<dialog id="dlgMom" aria-labelledby="momT"><div class="dlg"><h2 id="momT">Momentos del menú</h2><p class="note">Elegí qué momentos se ven en el inicio, en el menú y al cargar un lugar, y en qué orden. Los lugares no se borran: si volvés a mostrar un momento, aparecen de nuevo.</p><ul id="momL" class="mom-l"></ul><p id="momAv" class="note" role="status" aria-live="polite"></p><div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" id="momOk" type="button">Guardar</button></div></div></dialog>
 <dialog id="dlgOpsN" aria-labelledby="opsNT"><div class="dlg"><h2 id="opsNT">Opiniones</h2><p class="note" id="opsNSub"></p><div id="opsNL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
@@ -1076,7 +1094,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 
 <script>
 {
-const CATS=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],["almuerzo","Almuerzo"],["merienda","Merienda"],["cena","Cena"]];
+const CATS_ALL=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],["almuerzo","Almuerzo"],["merienda","Merienda"],["cena","Cena"]];
+/* CATS = momentos visibles, en el orden que elige la administradora (se actualiza en aplicarMomentos) */
+const CATS=[...CATS_ALL];let momentosCfg=null;
 const MIAS=["mias","Mis opiniones"];
 const tengoOps=()=>feedbacks.some(f=>f.mine);
 const CATSV=()=>tengoOps()?[...CATS,MIAS]:CATS;
@@ -1196,7 +1216,8 @@ async function cargar(){
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||"",desde:x.desde||"",origen:x.origen||null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  $("#modo").innerHTML=admin?'Modo administradora: podés editar y borrar cualquier lugar u opinión. <button type="button" class="lnk" data-versug>Ver comentarios sobre la app</button> · <button type="button" class="lnk" data-vervis>Visitas</button> · <button type="button" class="lnk" data-verops>Opiniones nuevas'+(opsNuevas().length?' ('+opsNuevas().length+')':'')+'</button> · <button type="button" class="lnk" data-vernuevos>Lugares nuevos</button> · <button type="button" class="lnk" data-verdups>Posibles lugares duplicados</button> · <button type="button" class="lnk" data-geo>Ubicar lugares en el mapa</button>':(ADMIN_KEY?"La clave de administradora no es correcta.":"");
+  aplicarMomentos(d.momentos);
+  $("#modo").innerHTML=admin?panelAdmin():(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;marcarComVista();render();
 }
@@ -1674,7 +1695,7 @@ function verOpsN(){const v=opsVisto(),L=$("#opsNL"),todas=feedbacks.filter(f=>f.
  $("#opsNSub").textContent=nu.length?`${nu.length} ${nu.length>1?"nuevas":"nueva"} desde la última vez que miraste · ${todas.length} en total.`:`No hay opiniones nuevas desde la última vez que miraste · ${todas.length} en total.`;
  L.innerHTML=(nu.length?`<h3 class="opsn-h">Nuevas</h3>`+nu.map(card).join(""):"")+(ant.length?`<h3 class="opsn-h">Anteriores</h3>`+ant.map(card).join(""):"")||'<p class="note">Todavía no hay opiniones.</p>';
  localStorage.setItem("ft_opvisto",String(Date.now()));
- const bt=document.querySelector("[data-verops]");if(bt)bt.textContent="Opiniones nuevas";
+ if(admin)$("#modo").innerHTML=panelAdmin();
  if(!$("#dlgOpsN").open)$("#dlgOpsN").showModal()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-verops]")){verOpsN();return}const b=e.target.closest("[data-opsver]");if(b){$("#dlgOpsN").close();verOps(b.dataset.opsver)}});
 function verNuevos(){const L=$("#nuevosL"),ns=lugares.filter(p=>!p.base&&p.creado).sort((a,b)=>b.creado-a.creado),cuenta={};ns.forEach(p=>{if(p.quien)cuenta[p.quien]=(cuenta[p.quien]||0)+1});
@@ -1910,6 +1931,41 @@ for(const id of ["q","hq"]){const i=document.getElementById(id);if(!i)continue;c
  b.addEventListener("click",e=>{e.preventDefault();if(i.value.trim()){i.value="";i.dispatchEvent(new Event("input",{bubbles:true}));i.focus()}else{i.focus();i.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}))}syncBusc()});
  i.addEventListener("input",syncBusc)}
 syncBusc();
+
+/* ---------- Panel de administradora ---------- */
+const ADM_IC={
+ ops:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/><path d="M9 11h6M9 14h4"/>',
+ nuevos:'<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10Z"/><path d="M12 8v5M9.5 10.5h5"/>',
+ sug:'<path d="M4 5h16v11H8l-4 4Z"/><path d="M8 9h8M8 12h5"/>',
+ vis:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+ dups:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
+ geo:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
+ mom:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'};
+function admBtn(attr,ic,txt,n){return `<button type="button" class="adm-b" ${attr}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ADM_IC[ic]}</svg><span>${txt}</span>${n?`<b class="adm-n" aria-label="${n} nuevas">${n}</b>`:""}</button>`}
+function panelAdmin(){const n=opsNuevas().length;
+ return `<section class="adm" aria-labelledby="admT"><div class="adm-h"><h2 id="admT">Panel de administradora</h2><p>Podés editar y borrar cualquier lugar u opinión.</p></div><div class="adm-g">`+
+ admBtn("data-verops","ops","Opiniones nuevas",n)+admBtn("data-vernuevos","nuevos","Lugares nuevos")+admBtn("data-versug","sug","Comentarios sobre la app")+admBtn("data-vervis","vis","Visitas")+
+ admBtn("data-verdups","dups","Posibles duplicados")+admBtn("data-geo","geo","Ubicar lugares en el mapa")+admBtn("data-momentos","mom","Momentos del menú")+`</div></section>`}
+/* ---------- Momentos del menú (qué se ve y en qué orden) ---------- */
+function aplicarMomentos(m){momentosCfg=Array.isArray(m)?m:null;
+ const orden=momentosCfg?momentosCfg.filter(x=>x.visible).map(x=>CATS_ALL.find(c=>c[0]===x.id)).filter(Boolean):[...CATS_ALL];
+ if(momentosCfg)for(const c of CATS_ALL)if(!momentosCfg.some(x=>x.id===c[0]))orden.push(c);
+ CATS.splice(0,CATS.length,...(orden.length?orden:CATS_ALL));
+ if(st.cat&&CATS_ALL.some(c=>c[0]===st.cat)&&!CATS.some(c=>c[0]===st.cat))st.cat="todos"}
+let momEdit=[];
+function verMomentos(){momEdit=momentosCfg?momentosCfg.map(x=>({...x})):CATS_ALL.map(c=>({id:c[0],visible:true}));
+ for(const c of CATS_ALL)if(!momEdit.some(x=>x.id===c[0]))momEdit.push({id:c[0],visible:true});pintarMomentos();$("#dlgMom").showModal()}
+function pintarMomentos(){const lab=id=>(CATS_ALL.find(c=>c[0]===id)||[,id])[1];
+ $("#momL").innerHTML=momEdit.map((m,i)=>`<li class="mom-r${m.visible?"":" off"}"><label class="mom-sw"><input type="checkbox" data-momv="${i}" ${m.visible?"checked":""}><span>${esc(lab(m.id))}</span></label><span class="mom-est">${m.visible?"Visible":"Oculto"}</span><span class="mom-mv"><button type="button" class="ib" data-momu="${i}" aria-label="Subir ${esc(lab(m.id))}" ${i===0?"disabled":""}>↑</button><button type="button" class="ib" data-momd="${i}" aria-label="Bajar ${esc(lab(m.id))}" ${i===momEdit.length-1?"disabled":""}>↓</button></span></li>`).join("")}
+document.addEventListener("click",e=>{if(e.target.closest("#momOk")){guardarMomentos();return}if(e.target.closest("[data-momentos]")){verMomentos();return}
+ const u=e.target.closest("[data-momu]"),dn=e.target.closest("[data-momd]");
+ if(u||dn){const i=+(u||dn).dataset[u?"momu":"momd"],j=u?i-1:i+1;if(j<0||j>=momEdit.length)return;[momEdit[i],momEdit[j]]=[momEdit[j],momEdit[i]];pintarMomentos();const q=$(`[data-mom${u?"u":"d"}="${j}"]`)||$(`[data-mom${u?"d":"u"}="${j}"]`);if(q&&!q.disabled)q.focus()}});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-momv]");if(!c)return;const i=+c.dataset.momv;
+ if(!c.checked&&momEdit.filter(m=>m.visible).length===1){c.checked=true;$("#momAv").textContent="Tiene que quedar al menos un momento visible.";return}
+ momEdit[i].visible=c.checked;$("#momAv").textContent="";pintarMomentos();const q=$(`[data-momv="${i}"]`);if(q)q.focus()});
+async function guardarMomentos(){const b=$("#momOk");b.disabled=true;
+ try{const d=await api("PUT","momentos",{momentos:momEdit});aplicarMomentos(d.momentos);$("#dlgMom").close();render();toast("Listo, se actualizaron los momentos del menú.")}
+ catch(e){$("#momAv").textContent=e.message}finally{b.disabled=false}}
 }
 
 </script>
