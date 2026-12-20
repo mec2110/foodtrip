@@ -1802,11 +1802,13 @@ for(const [fid,col,lista] of [["#formZ","zonas",ZONAS],["#formT","tipos",TIPOS]]
 render();
 cargar();
 revisarInvitacion();
+/* Origen: si entró por un QR o link con ?ref=, se guarda la primera vez (solo el nombre del QR, nada personal) */
+(()=>{try{const r=(new URLSearchParams(location.search).get("ref")||"").toLowerCase();if(/^[a-z0-9-]{1,30}$/.test(r)&&!localStorage.getItem("ft_ref")){localStorage.setItem("ft_ref",r);localStorage.removeItem("ft_vis")}}catch(e){}})();
 /* Visitas anónimas: un aviso por día y por dispositivo; la zona solo si usa «Cerca mío» */
 (()=>{const hoy=new Date(Date.now()-3*3600e3).toISOString().slice(0,10);let v=null;try{v=localStorage.getItem("ft_vis")}catch(e){}
  /* Solo cuenta si hay una persona: robots y vistas previas de links no tocan, no escriben ni hacen scroll */
  const robot=navigator.webdriver||/bot|crawl|spider|slurp|headless|preview|facebookexternalhit|meta-external|whatsapp|lighthouse|pingdom|uptime/i.test(navigator.userAgent);
- if(v!==hoy&&!robot){const ev=["pointerdown","keydown","touchstart","wheel"];let ya=false;const contar=()=>{if(ya)return;ya=true;ev.forEach(t=>removeEventListener(t,contar,true));api("POST","visita",{}).then(()=>{try{localStorage.setItem("ft_vis",hoy)}catch(e){}}).catch(()=>{})};ev.forEach(t=>addEventListener(t,contar,{capture:true,passive:true}))}})();
+ if(v!==hoy&&!robot){const ev=["pointerdown","keydown","touchstart","wheel"];let ya=false;const contar=()=>{if(ya)return;ya=true;ev.forEach(t=>removeEventListener(t,contar,true));api("POST","visita",(()=>{let r=null;try{r=localStorage.getItem("ft_ref")}catch(e){}return r?{ref:r}:{}})()).then(()=>{try{localStorage.setItem("ft_vis",hoy)}catch(e){}}).catch(()=>{})};ev.forEach(t=>addEventListener(t,contar,{capture:true,passive:true}))}})();
 let geoCarga=null;
 function registrarZona(pos){if(!pos)return;if(!geoCarga)geoCarga=new Promise((ok,no)=>{if(window.GEO_AMBA)return ok();const s=document.createElement("script");s.src="/geo-amba.js";s.onload=ok;s.onerror=no;document.head.appendChild(s)});
  geoCarga.then(()=>{const z=window.GEO_AMBA(pos.lat,pos.lng);api("POST","visita",z).catch(()=>{})}).catch(()=>{})}
@@ -1821,7 +1823,7 @@ async function verVisitas(){const L=$("#visL");L.innerHTML='<p class="note">Carg
  ${d.comunidades?`<h3 class="vis-h">Comunidades (solo cantidades, nunca su contenido)</h3><div class="vis-res"><div><b>${d.comunidades.total}</b>creadas en total (${d.comunidades.nuevas} en estos 30 días)</div><div><b>${d.comunidades.compartidas}</b>con al menos 2 personas</div><div><b>${d.comunidades.miembros}</b>personas en comunidades</div><div><b>${d.comunidades.lugares}</b>lugares guardados en comunidades</div></div>`:""}
  <h3 class="vis-h">¿De dónde son? (${totZ} usaron «Cerca mío»)</h3>${tabla(["Zona","Personas"],zonasH)}
  <h3 class="vis-h">Por día</h3>${tabla(["Día","Personas","Nuevas"],d.dias.map(x=>`<tr><td>${fd(x.dia)}</td><td>${x.n}</td><td>${x.nuevos}</td></tr>`).map(r=>r.replace(/<\/td><td>(\d+)<\/td><\/tr>$/,'</td><td>$1</td></tr>')))}
- <h3 class="vis-h">Ciudad según la conexión (aproximada)</h3>${tabla(["Ciudad","Personas"],d.ciudades.map(c=>`<tr><td>${esc(c.ciudad)}${c.region&&c.region!==c.ciudad?` <span class="note">· ${esc(c.region)}</span>`:""}</td><td>${c.n}</td></tr>`))}`}
+ ${(d.refs&&d.refs.length)?`<h3 class="vis-h">Llegaron por un QR o link</h3>${tabla(["Origen","Personas"],d.refs.map(r=>`<tr><td>${esc(r.ref)}</td><td>${r.n}</td></tr>`))}`:""}<h3 class="vis-h">Ciudad según la conexión (aproximada)</h3>${tabla(["Ciudad","Personas"],d.ciudades.map(c=>`<tr><td>${esc(c.ciudad)}${c.region&&c.region!==c.ciudad?` <span class="note">· ${esc(c.region)}</span>`:""}</td><td>${c.n}</td></tr>`))}`}
 document.addEventListener("click",e=>{if(e.target.closest("[data-vervis]"))verVisitas()});
 /* ---------- Pasaporte MorFan: sellos por opinar e insignias (todo se calcula de lo que ya está guardado) ---------- */
 const PAS_ICO={star:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>',
