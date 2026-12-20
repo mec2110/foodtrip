@@ -360,6 +360,23 @@ dialog.visor::backdrop{background:rgba(15,18,30,.92)}
 .mom-sw input{width:22px;height:22px;accent-color:var(--color-action-primary)}
 .mom-est{font-size:var(--font-control);color:var(--color-text-secondary)}
 .mom-mv{display:flex;gap:var(--space-xs)}.mom-mv .ib{min-width:44px;min-height:44px}
+.mom-c{flex:1;min-width:0;display:flex;flex-direction:column}.mom-sw .icm{width:22px;height:22px;flex:none;color:var(--color-text-secondary)}
+.mom-acc{display:flex;flex-wrap:wrap;align-items:center;gap:0 var(--space-md);padding-left:34px}.mom-acc .lnk{min-height:36px;font-size:var(--font-label)}
+.mom-add{margin-top:var(--space-sm)}
+.mom-nuevo{margin-top:var(--space-md);padding:var(--space-lg);border:1px solid var(--color-border-default);border-radius:var(--radius-md);background:var(--color-bg-page);display:grid;gap:var(--space-md)}.mom-nuevo h3{margin:0;font-size:var(--font-body)}
+.ico-fs{border:0;margin:0;padding:0}.ico-fs legend{font-weight:600;margin-bottom:var(--space-sm);padding:0}
+.ico-g{display:flex;flex-wrap:wrap;gap:var(--space-sm)}
+.mom-nuevo .ico-ch{display:inline-flex;align-items:center;gap:var(--space-xs);min-height:44px;padding:0 var(--space-md);border:1.5px solid var(--color-border-default);border-radius:var(--radius-full);background:var(--color-bg-card);cursor:pointer;font-size:var(--font-label)}
+.mom-nuevo .ico-ch input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}.ico-ch .icm{width:20px;height:20px}
+.ico-ch:has(input:checked){border-color:var(--color-action-primary);background:var(--color-bg-info);font-weight:700}.ico-ch:has(input:focus-visible){outline:2px solid var(--color-focus-ring);outline-offset:2px}
+.ml-n{margin:var(--space-sm) 0;font-weight:600}
+.ml-l{list-style:none;margin:0;padding:0;max-height:min(50vh,420px);overflow:auto;border:1px solid var(--color-border-default);border-radius:var(--radius-md)}
+.ml-l li+li{border-top:1px solid var(--color-border-default)}
+.ml-r{display:flex;align-items:center;gap:var(--space-md);min-height:48px;padding:var(--space-xs) var(--space-md);cursor:pointer}.ml-r input{width:22px;height:22px;flex:none;accent-color:var(--color-action-primary)}
+.ml-r span{display:flex;flex-direction:column}.ml-r small{color:var(--color-text-secondary);font-size:var(--font-control)}
+.lk-t{font-weight:600;min-height:28px;display:flex;align-items:center}.lk-u{font-size:var(--font-control);color:var(--color-text-secondary);overflow-wrap:anywhere}.lk-u+.mom-acc{padding-left:0}
+.menu-links{display:contents}.menu-links .menu-i svg{width:20px;height:20px}
+.pie-x{display:contents}
 #modo .lnk{background:none;border:0;padding:var(--space-xs) 0;min-height:24px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;cursor:pointer}
 .filters.en-wish>.dd:not(.dd-acc){display:none}
 .srow{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;align-items:center;row-gap:var(--space-sm)}.srow .ord{margin-left:auto}
@@ -716,6 +733,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 @media(min-width:761px){.empty p{max-width:none!important}}
 /* Pie: links con ícono */
 .pie-links{display:flex;flex-wrap:wrap;gap:var(--space-sm) var(--space-xl)}
+/* Pie: links a la izquierda, cafecito a la derecha (en mobile se apilan) */
+.pie-fila{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-sm) var(--space-xl)}.pie-fila>p{margin:0}
+@media(max-width:760px){.pie-fila{flex-direction:column;align-items:flex-start}}
 .pie-l{display:inline-flex!important;align-items:center;gap:var(--space-sm);min-height:44px;text-decoration:none!important}
 .pie-l span{text-decoration:underline;text-underline-offset:3px}
 .pie-l svg{flex:none;color:var(--butter-300)}
@@ -845,8 +865,10 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 <button type="button" class="subir-b" id="subirB" aria-label="Volver arriba" title="Volver arriba" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <footer id="pie">
  <p>Los puntajes los carga la comunidad de MorFan después de cada visita: accesibilidad, servicio y comida, de 1 a 5. La asignación a helado, desayuno, brunch, almuerzo, merienda o cena es orientativa.</p>
- <p class="pie-links"><button type="button" class="lnk pie-l" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>¿Qué es MorFan y por qué existe?</span></button><button type="button" class="lnk pie-l" data-priv aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacidad</span></button><button type="button" class="lnk pie-l" data-escribime aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Escribime</span></button></p>
+ <div class="pie-fila">
+ <p class="pie-links"><button type="button" class="lnk pie-l" data-info aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg><span>¿Qué es MorFan y por qué existe?</span></button><button type="button" class="lnk pie-l" data-priv aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Privacidad</span></button><button type="button" class="lnk pie-l" data-escribime aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Escribime</span></button><span id="pieLinksX" class="pie-x"></span></p>
  <p class="cafe">¿Te sirve MorFan? <a href="https://cafecito.app/mecdesign" target="_blank" rel="noopener">Invitame un cafecito ☕</a></p>
+ </div>
  <div id="modo"></div>
 </footer>
 
@@ -898,6 +920,7 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
  <button type="button" class="menu-i menu-info" data-info aria-haspopup="dialog">¿Qué es MorFan?</button>
  <button type="button" class="menu-i menu-info" data-acc aria-haspopup="dialog">¿Qué es accesibilidad en MorFan?</button>
  <button type="button" class="menu-i menu-info" data-escribime aria-haspopup="dialog">Escribime</button>
+ <div id="menuLinks" class="menu-links"></div>
 </div></dialog>
 <dialog id="dlgVer" aria-labelledby="verT"><div class="dlg"><div class="dlg-h"><h2 id="verT"></h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="verL"></div></div></dialog>
 
@@ -989,7 +1012,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 <dialog id="dlgPas" aria-labelledby="pasT"><div class="dlg"><div class="dlg-h"><h2 id="pasT">Mi pasaporte</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><div id="pasL"></div></div></dialog>
 <dialog id="dlgSello" aria-labelledby="selloT"><div class="dlg"><div id="selloL"></div><div class="acts" style="flex-direction:column"><button type="button" class="btn primary" data-pasver>Ver mi pasaporte</button><button type="button" class="btn ghost" data-passhare>Compartir en Instagram o WhatsApp</button><button type="button" class="lnk" data-close>Seguir explorando</button></div></div></dialog>
 <dialog id="dlgAvisar" aria-labelledby="avT"><div class="dlg"><div class="dlg-h"><h2 id="avT">¿Le avisás a tu comunidad?</h2><button type="button" class="dlg-x" data-close aria-label="Cerrar">×</button></div><p id="avTx"></p><div class="acts" style="flex-direction:column"><a class="btn primary" id="avWa" target="_blank" rel="noopener" data-close>Avisar por WhatsApp</a><button type="button" class="btn ghost" data-close>Ahora no</button></div></div></dialog>
-<dialog id="dlgMom" aria-labelledby="momT"><div class="dlg"><h2 id="momT">Momentos del menú</h2><p class="note">Elegí qué momentos se ven en el inicio, en el menú y al cargar un lugar, y en qué orden. Los lugares no se borran: si volvés a mostrar un momento, aparecen de nuevo.</p><ul id="momL" class="mom-l"></ul><p id="momAv" class="note" role="status" aria-live="polite"></p><div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" id="momOk" type="button">Guardar</button></div></div></dialog>
+<dialog id="dlgMom" aria-labelledby="momT"><div class="dlg"><h2 id="momT">Momentos del menú</h2><p class="note">Elegí qué momentos se ven en el inicio, en el menú y al cargar un lugar, y en qué orden. También podés agregar momentos propios y elegir qué lugares entran. Los lugares no se borran: si volvés a mostrar un momento, aparecen de nuevo.</p><ul id="momL" class="mom-l"></ul><button type="button" class="btn ghost mom-add" id="momAdd">+ Agregar momento</button><div id="momNuevo" class="mom-nuevo f" hidden><h3 id="momNT">Momento nuevo</h3><label>Nombre<input id="momNom" maxlength="24" autocomplete="off" placeholder="Ej.: Picada"></label><fieldset class="ico-fs"><legend>Ícono</legend><div id="momIcs" class="ico-g"></div></fieldset><div class="acts"><button class="btn ghost" type="button" id="momNCancel">Cancelar</button><button class="btn" type="button" id="momNOk">Listo</button></div></div><p id="momAv" class="note" role="status" aria-live="polite"></p><div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" id="momOk" type="button">Guardar</button></div></div></dialog>
+<dialog id="dlgMomLug" aria-labelledby="mlT"><div class="dlg"><h2 id="mlT">Lugares</h2><p class="note">Marcá los lugares que entran en este momento. Los que ya están aparecen primero.</p><div class="f"><label>Buscar<input id="mlQ" type="search" autocomplete="off" placeholder="Nombre, zona o tipo"></label></div><p id="mlN" class="ml-n" role="status" aria-live="polite"></p><ul id="mlL" class="ml-l"></ul><p id="mlAv" class="note" role="alert"></p><div class="acts"><button class="btn ghost" type="button" data-close>Cancelar</button><button class="btn" id="mlOk" type="button">Guardar</button></div></div></dialog>
+<dialog id="dlgLinks" aria-labelledby="lkT"><div class="dlg"><h2 id="lkT">Links del menú</h2><p class="note">Se ven en el menú (celular) y en el pie de la página (web). Sirven para Instagram, una nota de prensa, un formulario, etc.</p><ul id="lkL" class="mom-l"></ul><button type="button" class="btn ghost mom-add" id="lkAdd">+ Agregar link</button><div id="lkNuevo" class="mom-nuevo f" hidden><h3 id="lkNT">Link nuevo</h3><label>Texto que se ve<input id="lkTx" maxlength="40" autocomplete="off" placeholder="Ej.: Seguinos en Instagram"></label><label>Link<input id="lkUrl" type="url" maxlength="300" autocomplete="off" placeholder="https://…"></label><div class="acts"><button class="btn ghost" type="button" id="lkNCancel">Cancelar</button><button class="btn" type="button" id="lkNOk">Listo</button></div></div><p id="lkAv" class="note" role="status" aria-live="polite"></p><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button><button class="btn" id="lkOk" type="button">Guardar</button></div></div></dialog>
 <dialog id="dlgOpsN" aria-labelledby="opsNT"><div class="dlg"><h2 id="opsNT">Opiniones</h2><p class="note" id="opsNSub"></p><div id="opsNL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgNuevos"><div class="dlg"><h2>Lugares nuevos</h2><p class="note">Los que cargó la comunidad, del más nuevo al más viejo. Cada persona tiene un código anónimo por dispositivo: no sabemos quién es, pero sí si varios lugares los cargó la misma.</p><div id="nuevosL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
 <dialog id="dlgSug"><div class="dlg"><h2>Comentarios sobre la app</h2><p class="note">Solo los ves vos. No se publican.</p><div id="sugL"></div><div class="acts"><button class="btn ghost" type="button" data-close>Cerrar</button></div></div></dialog>
@@ -1096,7 +1121,9 @@ dialog.menu-side::backdrop{background:rgba(26,39,67,.45)}
 
 <script>
 {
-const CATS_ALL=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],["almuerzo","Almuerzo"],["merienda","Merienda"],["cena","Cena"]];
+const CATS_BASE=[["heladeria","Helado"],["desayuno","Desayuno"],["brunch","Brunch"],["almuerzo","Almuerzo"],["merienda","Merienda"],["cena","Cena"]];
+/* CATS_ALL = los 6 fijos + los que agrega la administradora (se actualiza en aplicarMomentos) */
+const CATS_ALL=[...CATS_BASE];
 /* CATS = momentos visibles, en el orden que elige la administradora (se actualiza en aplicarMomentos) */
 const CATS=[...CATS_ALL];let momentosCfg=null;
 const MIAS=["mias","Mis opiniones"];
@@ -1114,6 +1141,14 @@ const ICM={
  todos:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
  mias:'<path d="M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4 19.5l1.3-4.4A7.5 7.5 0 1 1 20 11.5z"/><path d="M8.5 10h7M8.5 13h4.5"/>',
  cena:'<path d="M7 3h8v4.5a4 4 0 0 1-8 0z"/><path d="M11 11.5V20M7.5 20h7"/><path d="M19.5 3.5a2.6 2.6 0 1 0 1.8 4.6 3.2 3.2 0 0 1-1.8-4.6z"/>'};
+/* Íconos para los momentos que agrega la administradora */
+const ICONOS_MOM={
+ copa:['Copa','<path d="M7 3h10l-.8 6.2a4.2 4.2 0 0 1-8.4 0z"/><path d="M12 13.5V20M8.5 20h7"/>'],
+ porcion:['Porción','<path d="M4 6.5c5-3.2 11-3.2 16 0L12 21z"/><circle cx="10" cy="10" r=".9"/><circle cx="14" cy="13" r=".9"/><circle cx="12" cy="16.5" r=".9"/>'],
+ hoja:['Hoja','<path d="M5 19C5 10.5 10 5 20 5c0 10-5.5 15-14 15"/><path d="M5 19l8-8"/>'],
+ estrella:['Estrella','<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>'],
+ corazon:['Corazón','<path d="M12 20s-7.5-4.4-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>'],
+ taza:['Taza','<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M5 21h11"/>']};
 const icm=k=>`<svg class="icm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICM[k]||""}</svg>`;
 const ZONAS_BASE=["Morón","Haedo","Ramos Mejía","CABA","Palermo (Caba)"];
 const TIPOS_BASE=["Heladería","Cafetería","Restaurante","Bodegón","Pizzería","Panadería / pastelería","Bar"];
@@ -1218,7 +1253,7 @@ async function cargar(){
   admin=!!d.admin;comunidades=d.comunidades||[];
   lugares=d.lugares.map(x=>({id:x.id,n:x.nombre,z:x.zona,t:x.tipo||"",d:x.direccion||"",cats:x.cats||[],ig:x.ig||"",base:!!x.base,mine:!!x.mine,lat:x.lat??null,lng:x.lng??null,creado:x.creado||0,quien:x.quien||"",desde:x.desde||"",origen:x.origen||null}));
   feedbacks=d.feedback||[];fotos=d.fotos||[];fotosOn=!!d.fotosOn;zonasX=d.zonas||[];tiposX=d.tipos||[];
-  aplicarMomentos(d.momentos);
+  aplicarMomentos(d.momentos);aplicarLinks(d.links);
   $("#modo").innerHTML=admin?panelAdmin():(ADMIN_KEY?"La clave de administradora no es correcta.":"");
  }catch(e){$("#modo").textContent=e.message}
  ultimaCarga=Date.now();listo=true;marcarComVista();render();
@@ -1773,6 +1808,7 @@ $("#formLugar").addEventListener("submit",async e=>{
  if(!cats.length){$("#lugErr").textContent="Marcá al menos un momento del día.";return}
  const ig=f.ig.value.trim();
  if(ig&&!/^https?:\/\//i.test(ig)){$("#lugErr").textContent="El link de Instagram tiene que empezar con https://";return}
+ const pe=editId?lugares.find(x=>x.id===editId):null;if(pe)for(const c of pe.cats)if(!CATS.some(x=>x[0]===c)&&!cats.includes(c))cats.push(c);
  const body={nombre:f.n.value.trim(),zona:f.z.value,tipo:f.t.value,direccion:f.d.value.trim(),cats,ig};if(lugForzar)body.forzar=true;
  $("#lugErr").textContent="Guardando…";
  try{
@@ -1944,32 +1980,108 @@ const ADM_IC={
  vis:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
  dups:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
  geo:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/>',
- mom:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>'};
+ mom:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+ links:'<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>'};
 function admBtn(attr,ic,txt,n){return `<button type="button" class="adm-b" ${attr}><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ADM_IC[ic]}</svg><span>${txt}</span>${n?`<b class="adm-n" aria-label="${n} nuevas">${n}</b>`:""}</button>`}
 function panelAdmin(){const n=opsNuevas().length;
  return `<section class="adm" aria-labelledby="admT"><div class="adm-h"><h2 id="admT">Panel de administradora</h2><p>Podés editar y borrar cualquier lugar u opinión.</p></div><div class="adm-g">`+
  admBtn("data-verops","ops","Opiniones nuevas",n)+admBtn("data-vernuevos","nuevos","Lugares nuevos")+admBtn("data-versug","sug","Comentarios sobre la app")+admBtn("data-vervis","vis","Visitas")+
- admBtn("data-verdups","dups","Posibles duplicados")+admBtn("data-geo","geo","Ubicar lugares en el mapa")+admBtn("data-momentos","mom","Momentos del menú")+`</div></section>`}
+ admBtn("data-verdups","dups","Posibles duplicados")+admBtn("data-geo","geo","Ubicar lugares en el mapa")+admBtn("data-momentos","mom","Momentos del menú")+admBtn("data-links","links","Links del menú")+`</div></section>`}
 /* ---------- Momentos del menú (qué se ve y en qué orden) ---------- */
 function aplicarMomentos(m){momentosCfg=Array.isArray(m)?m:null;
+ const propios=(momentosCfg||[]).filter(x=>x.nombre);
+ for(const x of propios)ICM[x.id]=(ICONOS_MOM[x.icono]||ICONOS_MOM.estrella)[1];
+ CATS_ALL.splice(0,CATS_ALL.length,...CATS_BASE,...propios.map(x=>[x.id,x.nombre]));
  const orden=momentosCfg?momentosCfg.filter(x=>x.visible).map(x=>CATS_ALL.find(c=>c[0]===x.id)).filter(Boolean):[...CATS_ALL];
  if(momentosCfg)for(const c of CATS_ALL)if(!momentosCfg.some(x=>x.id===c[0]))orden.push(c);
  CATS.splice(0,CATS.length,...(orden.length?orden:CATS_ALL));
- if(st.cat&&CATS_ALL.some(c=>c[0]===st.cat)&&!CATS.some(c=>c[0]===st.cat))st.cat="todos"}
-let momEdit=[];
-function verMomentos(){momEdit=momentosCfg?momentosCfg.map(x=>({...x})):CATS_ALL.map(c=>({id:c[0],visible:true}));
- for(const c of CATS_ALL)if(!momEdit.some(x=>x.id===c[0]))momEdit.push({id:c[0],visible:true});pintarMomentos();$("#dlgMom").showModal()}
-function pintarMomentos(){const lab=id=>(CATS_ALL.find(c=>c[0]===id)||[,id])[1];
- $("#momL").innerHTML=momEdit.map((m,i)=>`<li class="mom-r${m.visible?"":" off"}"><label class="mom-sw"><input type="checkbox" data-momv="${i}" ${m.visible?"checked":""}><span>${esc(lab(m.id))}</span></label><span class="mom-est">${m.visible?"Visible":"Oculto"}</span><span class="mom-mv"><button type="button" class="ib" data-momu="${i}" aria-label="Subir ${esc(lab(m.id))}" ${i===0?"disabled":""}>↑</button><button type="button" class="ib" data-momd="${i}" aria-label="Bajar ${esc(lab(m.id))}" ${i===momEdit.length-1?"disabled":""}>↓</button></span></li>`).join("")}
+ /* Al cargar o editar un lugar se ofrecen los momentos visibles; los ocultos que ya tenía se conservan al guardar */
+ $("#catsNuevo").innerHTML=CATS.map(([k,l])=>`<label><input type="checkbox" name="cat" value="${k}">${esc(l)}</label>`).join("");
+ if(st.cat&&!["todos","wish","mias"].includes(st.cat)&&!CATS.some(c=>c[0]===st.cat))st.cat="todos"}
+let momEdit=[],momForm=null;
+const labMom=id=>{const m=momEdit.find(x=>x.id===id);return m&&m.nombre||(CATS_ALL.find(c=>c[0]===id)||[,id])[1]};
+const guardadoMom=id=>(momentosCfg||[]).some(x=>x.id===id&&x.nombre);
+function verMomentos(){momEdit=momentosCfg?momentosCfg.map(x=>({...x})):CATS_BASE.map(c=>({id:c[0],visible:true}));
+ for(const c of CATS_BASE)if(!momEdit.some(x=>x.id===c[0]))momEdit.push({id:c[0],visible:true});momForm=null;$("#momAv").textContent="";pintarMomentos();$("#dlgMom").showModal()}
+function pintarMomentos(){
+ $("#momL").innerHTML=momEdit.map((m,i)=>{const l=esc(labMom(m.id));const ic=m.nombre?(ICONOS_MOM[m.icono]||ICONOS_MOM.estrella)[1]:ICM[m.id];
+  const extra=m.nombre?`<span class="mom-acc"><button type="button" class="lnk" data-momed="${i}">Editar</button>${guardadoMom(m.id)?`<button type="button" class="lnk" data-momlug="${esc(m.id)}">Lugares (${lugares.filter(x=>x.cats.includes(m.id)).length})</button>`:`<span class="mom-est">Guardá para elegir lugares</span>`}<button type="button" class="lnk" data-momdel="${i}">Quitar</button></span>`:"";
+  return `<li class="mom-r${m.visible?"":" off"}"><div class="mom-c"><label class="mom-sw"><input type="checkbox" data-momv="${i}" ${m.visible?"checked":""}><svg class="icm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic||""}</svg><span>${l}</span></label>${extra}</div><span class="mom-est">${m.visible?"Visible":"Oculto"}</span><span class="mom-mv"><button type="button" class="ib" data-momu="${i}" aria-label="Subir ${l}" ${i===0?"disabled":""}>↑</button><button type="button" class="ib" data-momd="${i}" aria-label="Bajar ${l}" ${i===momEdit.length-1?"disabled":""}>↓</button></span></li>`}).join("");
+ const f=$("#momNuevo");f.hidden=!momForm;$("#momAdd").hidden=!!momForm;
+ if(momForm){$("#momNT").textContent=momForm.i==null?"Momento nuevo":"Editar momento";$("#momNom").value=momForm.nombre;
+  $("#momIcs").innerHTML=Object.entries(ICONOS_MOM).map(([k,[n,d]])=>`<label class="ico-ch"><input type="radio" name="momIco" value="${k}" ${momForm.icono===k?"checked":""}><svg class="icm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg><span>${n}</span></label>`).join("")}}
+const slugMom=n=>{const b="m-"+(n.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,20)||"momento");let id=b,k=2;while(momEdit.some(x=>x.id===id)||CATS_BASE.some(c=>c[0]===id))id=b+"-"+k++;return id};
+function confirmarMomForm(){const nombre=$("#momNom").value.trim().replace(/\s+/g," ");const ic=($("#momIcs input:checked")||{}).value||"estrella";
+ if(!nombre){$("#momAv").textContent="Escribí un nombre para el momento.";$("#momNom").focus();return}
+ if(momEdit.some((x,j)=>j!==momForm.i&&labMom(x.id).toLowerCase()===nombre.toLowerCase())){$("#momAv").textContent="Ya hay un momento con ese nombre.";$("#momNom").focus();return}
+ if(momForm.i==null){if(momEdit.filter(x=>x.nombre).length>=8){$("#momAv").textContent="Podés agregar hasta 8 momentos propios.";return}momEdit.push({id:slugMom(nombre),visible:true,nombre,icono:ic})}
+ else Object.assign(momEdit[momForm.i],{nombre,icono:ic});
+ momForm=null;$("#momAv").textContent="Listo. Tocá «Guardar» para que se vea en la app.";pintarMomentos();$("#momAdd").focus()}
 document.addEventListener("click",e=>{if(e.target.closest("#momOk")){guardarMomentos();return}if(e.target.closest("[data-momentos]")){verMomentos();return}
+ if(e.target.closest("#momAdd")){momForm={i:null,nombre:"",icono:"estrella"};pintarMomentos();$("#momNom").focus();return}
+ if(e.target.closest("#momNCancel")){momForm=null;pintarMomentos();$("#momAdd").focus();return}
+ if(e.target.closest("#momNOk")){confirmarMomForm();return}
+ const ed=e.target.closest("[data-momed]");if(ed){const i=+ed.dataset.momed;momForm={i,nombre:momEdit[i].nombre,icono:momEdit[i].icono};pintarMomentos();$("#momNom").focus();return}
+ const dl=e.target.closest("[data-momdel]");if(dl){const i=+dl.dataset.momdel;const m=momEdit[i];
+  if(m.visible&&momEdit.filter(x=>x.visible).length===1){$("#momAv").textContent="Tiene que quedar al menos un momento visible.";return}
+  momEdit.splice(i,1);$("#momAv").textContent=`Quitaste «${m.nombre}». Los lugares no se tocan. Tocá «Guardar» para confirmar.`;pintarMomentos();$("#momAdd").focus();return}
+ const lg=e.target.closest("[data-momlug]");if(lg){verMomLugares(lg.dataset.momlug);return}
  const u=e.target.closest("[data-momu]"),dn=e.target.closest("[data-momd]");
  if(u||dn){const i=+(u||dn).dataset[u?"momu":"momd"],j=u?i-1:i+1;if(j<0||j>=momEdit.length)return;[momEdit[i],momEdit[j]]=[momEdit[j],momEdit[i]];pintarMomentos();const q=$(`[data-mom${u?"u":"d"}="${j}"]`)||$(`[data-mom${u?"d":"u"}="${j}"]`);if(q&&!q.disabled)q.focus()}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="momNom"){e.preventDefault();confirmarMomForm()}});
 document.addEventListener("change",e=>{const c=e.target.closest("[data-momv]");if(!c)return;const i=+c.dataset.momv;
  if(!c.checked&&momEdit.filter(m=>m.visible).length===1){c.checked=true;$("#momAv").textContent="Tiene que quedar al menos un momento visible.";return}
  momEdit[i].visible=c.checked;$("#momAv").textContent="";pintarMomentos();const q=$(`[data-momv="${i}"]`);if(q)q.focus()});
-async function guardarMomentos(){const b=$("#momOk");b.disabled=true;
- try{const d=await api("PUT","momentos",{momentos:momEdit});aplicarMomentos(d.momentos);$("#dlgMom").close();render();toast("Listo, se actualizaron los momentos del menú.")}
+async function guardarMomentos(){if(momForm){confirmarMomForm();if(momForm)return}const b=$("#momOk");b.disabled=true;
+ try{const d=await api("PUT","momentos",{momentos:momEdit});aplicarMomentos(d.momentos);momEdit=d.momentos.map(x=>({...x}));pintarMomentos();render();$("#momAv").textContent="";toast("Listo, se actualizaron los momentos del menú.");
+  if(!momEdit.some(x=>x.nombre))$("#dlgMom").close()}
  catch(e){$("#momAv").textContent=e.message}finally{b.disabled=false}}
+/* Elegir qué lugares entran en un momento propio */
+let momLugId=null,momLugSel=new Set();
+function verMomLugares(id){momLugId=id;momLugSel=new Set(lugares.filter(x=>x.cats.includes(id)).map(x=>x.id));
+ $("#mlT").textContent=`Lugares en «${labMom(id)}»`;$("#mlQ").value="";$("#mlAv").textContent="";pintarMomLugares();$("#dlgMomLug").showModal();$("#mlQ").focus()}
+function pintarMomLugares(){const q=$("#mlQ").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const nrm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ const ls=lugares.filter(l=>!q||nrm(l.n+" "+l.z+" "+l.t).includes(q)).sort((a,b)=>(momLugSel.has(b.id)-momLugSel.has(a.id))||a.n.localeCompare(b.n,"es"));
+ $("#mlN").textContent=`${momLugSel.size} ${momLugSel.size===1?"lugar elegido":"lugares elegidos"}`;
+ $("#mlL").innerHTML=ls.length?ls.map(l=>`<li><label class="ml-r"><input type="checkbox" data-mlid="${esc(l.id)}" ${momLugSel.has(l.id)?"checked":""}><span><b>${esc(l.n)}</b><small>${esc(l.z)}${l.t?" · "+esc(l.t):""}</small></span></label></li>`).join(""):`<li class="note">No hay lugares que coincidan.</li>`}
+document.addEventListener("input",e=>{if(e.target.id==="mlQ")pintarMomLugares()});
+document.addEventListener("change",e=>{const c=e.target.closest("[data-mlid]");if(!c)return;c.checked?momLugSel.add(c.dataset.mlid):momLugSel.delete(c.dataset.mlid);$("#mlN").textContent=`${momLugSel.size} ${momLugSel.size===1?"lugar elegido":"lugares elegidos"}`});
+document.addEventListener("click",async e=>{if(!e.target.closest("#mlOk"))return;const b=$("#mlOk");b.disabled=true;$("#mlAv").textContent="Guardando…";
+ try{await api("PUT","momentos/"+encodeURIComponent(momLugId)+"/lugares",{lugares:[...momLugSel]});
+  for(const l of lugares){const t=l.cats.includes(momLugId),v=momLugSel.has(l.id);if(t&&!v)l.cats=l.cats.filter(c=>c!==momLugId);else if(!t&&v)l.cats=[...l.cats,momLugId]}
+  $("#dlgMomLug").close();pintarMomentos();render();toast(`Listo, «${labMom(momLugId)}» tiene ${momLugSel.size} ${momLugSel.size===1?"lugar":"lugares"}.`)}
+ catch(er){$("#mlAv").textContent=er.message}finally{b.disabled=false}});
+/* ---------- Links del menú (los agrega la administradora) ---------- */
+let linksCfg=[],linksEdit=[],linkForm=null;
+const ICO_LINK='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg>';
+const aLink=(l,cls)=>{const ext=/^https:/i.test(l.url);return `<a class="${cls}" href="${esc(l.url)}"${ext?' target="_blank" rel="noopener"':""}>${ICO_LINK}<span>${esc(l.texto)}</span>${ext?'<span class="sr"> (se abre en otra pestaña)</span>':""}</a>`};
+function aplicarLinks(ls){linksCfg=Array.isArray(ls)?ls:[];
+ $("#menuLinks").innerHTML=linksCfg.map(l=>aLink(l,"menu-i menu-info")).join("");
+ $("#pieLinksX").innerHTML=linksCfg.map(l=>aLink(l,"lnk pie-l")).join("")}
+function verLinks(){linksEdit=linksCfg.map(x=>({...x}));linkForm=null;$("#lkAv").textContent="";pintarLinks();$("#dlgLinks").showModal()}
+function pintarLinks(){
+ $("#lkL").innerHTML=linksEdit.length?linksEdit.map((l,i)=>`<li class="mom-r"><div class="mom-c"><span class="lk-t">${esc(l.texto)}</span><span class="lk-u">${esc(l.url)}</span><span class="mom-acc"><button type="button" class="lnk" data-lked="${i}">Editar</button><button type="button" class="lnk" data-lkdel="${i}">Quitar</button></span></div><span class="mom-mv"><button type="button" class="ib" data-lku="${i}" aria-label="Subir ${esc(l.texto)}" ${i===0?"disabled":""}>↑</button><button type="button" class="ib" data-lkd="${i}" aria-label="Bajar ${esc(l.texto)}" ${i===linksEdit.length-1?"disabled":""}>↓</button></span></li>`).join(""):`<li class="note">Todavía no agregaste links.</li>`;
+ $("#lkNuevo").hidden=!linkForm;$("#lkAdd").hidden=!!linkForm;
+ if(linkForm){$("#lkNT").textContent=linkForm.i==null?"Link nuevo":"Editar link";$("#lkTx").value=linkForm.texto;$("#lkUrl").value=linkForm.url}}
+function confirmarLinkForm(){const texto=$("#lkTx").value.trim().replace(/\s+/g," ");let url=$("#lkUrl").value.trim();
+ if(!texto){$("#lkAv").textContent="Escribí el texto que se va a ver.";$("#lkTx").focus();return}
+ if(/^[^\s@:/]+@[^\s@]+\.[^\s@]+$/.test(url))url="mailto:"+url;
+ if(!/^https:\/\/\S+\.\S+/i.test(url)&&!/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(url)){$("#lkAv").textContent="El link tiene que empezar con https:// (o ser un mail).";$("#lkUrl").focus();return}
+ if(linkForm.i==null){if(linksEdit.length>=8){$("#lkAv").textContent="Podés agregar hasta 8 links.";return}linksEdit.push({texto,url})}else linksEdit[linkForm.i]={texto,url};
+ linkForm=null;$("#lkAv").textContent="Listo. Tocá «Guardar» para que se vea en la app.";pintarLinks();$("#lkAdd").focus()}
+document.addEventListener("click",async e=>{if(e.target.closest("[data-links]")){verLinks();return}
+ if(e.target.closest("#lkAdd")){linkForm={i:null,texto:"",url:"https://"};pintarLinks();$("#lkTx").focus();return}
+ if(e.target.closest("#lkNCancel")){linkForm=null;pintarLinks();$("#lkAdd").focus();return}
+ if(e.target.closest("#lkNOk")){confirmarLinkForm();return}
+ const ed=e.target.closest("[data-lked]");if(ed){const i=+ed.dataset.lked;linkForm={i,...linksEdit[i]};pintarLinks();$("#lkTx").focus();return}
+ const dl=e.target.closest("[data-lkdel]");if(dl){const i=+dl.dataset.lkdel;const t=linksEdit[i].texto;linksEdit.splice(i,1);$("#lkAv").textContent=`Quitaste «${t}». Tocá «Guardar» para confirmar.`;pintarLinks();$("#lkAdd").focus();return}
+ const u=e.target.closest("[data-lku]"),dn=e.target.closest("[data-lkd]");
+ if(u||dn){const i=+(u||dn).dataset[u?"lku":"lkd"],j=u?i-1:i+1;if(j<0||j>=linksEdit.length)return;[linksEdit[i],linksEdit[j]]=[linksEdit[j],linksEdit[i]];pintarLinks();const q=$(`[data-lk${u?"u":"d"}="${j}"]`)||$(`[data-lk${u?"d":"u"}="${j}"]`);if(q&&!q.disabled)q.focus();return}
+ if(e.target.closest("#lkOk")){if(linkForm){confirmarLinkForm();if(linkForm)return}const b=$("#lkOk");b.disabled=true;
+  try{const d=await api("PUT","links",{links:linksEdit});aplicarLinks(d.links);$("#dlgLinks").close();toast("Listo, se actualizaron los links del menú.")}
+  catch(er){$("#lkAv").textContent=er.message}finally{b.disabled=false}}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="lkTx"||e.target.id==="lkUrl")){e.preventDefault();confirmarLinkForm()}});
 }
 
 </script>
