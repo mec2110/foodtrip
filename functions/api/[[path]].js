@@ -91,12 +91,12 @@ function mismoNombre(a, b) {
 }
 const esDuplicado = (n, l) => mismaDireccion(n.direccion, l.direccion) || (mismoNombre(n.nombre, l.nombre) && (norm(n.zona) === norm(l.zona) || !norm(n.direccion) || !norm(l.direccion)));
 
-function lugarDesdeBody(b) {
+function lugarDesdeBody(b, extra = []) {
   const nombre = txt(b.nombre, 60);
   const zona = txt(b.zona, 40);
   const tipo = txt(b.tipo, 40);
   const direccion = txt(b.direccion, 80);
-  const cats = Array.isArray(b.cats) ? [...new Set(b.cats.filter(c => CATS.includes(c)))] : [];
+  const cats = Array.isArray(b.cats) ? [...new Set(b.cats.filter(c => CATS.includes(c) || extra.includes(c)))] : [];
   if (!nombre) return { err: "Falta el nombre del lugar." };
   if (!zona) return { err: "Falta la zona." };
   if (!direccion) return { err: "Falta la dirección (calle y número)." };
@@ -203,6 +203,27 @@ async function leerMomentos(db) {
     return r ? JSON.parse(r.v) : null;
   } catch (e) { return null; }
 }
+
+// Momentos que agrega la administradora (además de los 6 fijos). Se guardan en config 'momentos' con nombre e ícono.
+const ICONOS_MOM = ["copa", "porcion", "hoja", "estrella", "corazon", "taza"];
+const ID_MOM = /^m-[a-z0-9-]{1,24}$/;
+const MAX_MOM_PROPIOS = 8;
+async function idsMomentosPropios(db) {
+  return ((await leerMomentos(db)) || []).filter(m => m && m.nombre && ID_MOM.test(m.id)).map(m => m.id);
+}
+// Links extra del menú (Instagram, una nota, etc.). Se guardan en config 'links'.
+const MAX_LINKS = 8;
+async function leerLinks(db) {
+  try {
+    const r = await db.prepare("SELECT v FROM config WHERE k = 'links'").first();
+    return r ? JSON.parse(r.v) : [];
+  } catch (e) { return []; }
+}
+const urlLink = v => {
+  const u = txt(v, 300);
+  if (/^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(u)) return u;
+  try { const x = new URL(u); return x.protocol === "https:" ? x.href : ""; } catch (e) { return ""; }
+};
 
 const CATS_FOTO = ["entrada", "bano", "salon", "plato"];
 const TIPOS_IMG = ["image/webp", "image/jpeg"];
@@ -423,6 +444,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
         momentos: await leerMomentos(db),
+        links: await leerLinks(db),
         fotosOn: !!env.FOTOS,
         fotos: fotoRes.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
       });
@@ -431,7 +453,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
     // ---------- Lugares ----------
     if (recurso === "lugares") {
       if (metodo === "POST" && !id) {
-        const v = lugarDesdeBody(body);
+        const v = lugarDesdeBody(body, await idsMomentosPropios(db));
         if (v.err) return error(v.err);
         const com = body.comunidad ? txt(body.comunidad, 60) : null;
         if (com && !(await esMiembro(db, com, yo))) return error("No sos parte de esa comunidad.", 403);
@@ -487,7 +509,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
           ]);
           return json({ ok: true });
         }
-        const v = lugarDesdeBody(body);
+        const v = lugarDesdeBody(body, await idsMomentosPropios(db));
         if (v.err) return error(v.err);
         await db.prepare("UPDATE lugares SET nombre=?,zona=?,tipo=?,direccion=?,cats=?,ig=?,editado=?,geo=0 WHERE id=?")
           .bind(v.nombre, v.zona, v.tipo, v.direccion, v.cats, v.ig, Date.now(), id).run();
@@ -630,21 +652,65 @@ export async function onRequest({ request, env, params, waitUntil }) {
     // ---------- Sugerencias sobre la app ----------
     // ---------- Pares marcados como «no son duplicados» (administradora) ----------
     // Momentos del menú: la administradora elige cuáles se ven y en qué orden
+    if (recurso === "momentos" && metodo === "PUT" && id && path[2] === "lugares") {
+      // Elegir de una vez qué lugares entran en un momento propio
+      if (!admin) return error("Solo la administradora puede cambiar los momentos.", 403);
+      if (!(await idsMomentosPropios(db)).includes(id)) return error("Ese momento no existe. Guardalo primero.", 404);
+      const elegidos = new Set(Array.isArray(body.lugares) ? body.lugares.filter(x => typeof x === "string").slice(0, 2000) : []);
+      const todos = await db.prepare("SELECT id,cats FROM lugares").all();
+      const cambios = [];
+      for (const l of todos.results) {
+        const cats = JSON.parse(l.cats || "[]");
+        const tiene = cats.includes(id), va = elegidos.has(l.id);
+        if (tiene === va) continue;
+        const nuevas = va ? [...cats, id] : cats.filter(c => c !== id);
+        cambios.push(db.prepare("UPDATE lugares SET cats=? WHERE id=?").bind(JSON.stringify(nuevas), l.id));
+      }
+      for (let k = 0; k < cambios.length; k += 50) await db.batch(cambios.slice(k, k + 50));
+      return json({ ok: true, cambiados: cambios.length });
+    }
+
     if (recurso === "momentos" && metodo === "PUT") {
       if (!admin) return error("Solo la administradora puede cambiar los momentos.", 403);
       const b = body || {};
       const lista = Array.isArray(b.momentos) ? b.momentos : [];
       const vistos = new Set();
       const limpio = [];
+      let propios = 0;
       for (const m of lista) {
-        if (!m || !CATS.includes(m.id) || vistos.has(m.id)) continue;
-        vistos.add(m.id);
-        limpio.push({ id: m.id, visible: !!m.visible });
+        if (!m || typeof m.id !== "string" || vistos.has(m.id)) continue;
+        if (CATS.includes(m.id)) {
+          vistos.add(m.id);
+          limpio.push({ id: m.id, visible: !!m.visible });
+        } else if (ID_MOM.test(m.id)) {
+          const nombre = txt(m.nombre, 24);
+          if (!nombre) return error("Cada momento nuevo necesita un nombre.", 400);
+          if (++propios > MAX_MOM_PROPIOS) return error(`Podés agregar hasta ${MAX_MOM_PROPIOS} momentos propios.`, 400);
+          vistos.add(m.id);
+          limpio.push({ id: m.id, visible: !!m.visible, nombre, icono: ICONOS_MOM.includes(m.icono) ? m.icono : "estrella" });
+        }
       }
       for (const id of CATS) if (!vistos.has(id)) limpio.push({ id, visible: true });
       if (!limpio.some(m => m.visible)) return error("Tiene que quedar al menos un momento visible.", 400);
       await db.prepare("INSERT INTO config (k, v) VALUES ('momentos', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(limpio)).run();
       return json({ ok: true, momentos: limpio });
+    }
+
+    // Links del menú: la administradora agrega links propios (se ven en el menú y en el pie)
+    if (recurso === "links" && metodo === "PUT") {
+      if (!admin) return error("Solo la administradora puede cambiar los links.", 403);
+      const lista = Array.isArray(body.links) ? body.links : [];
+      if (lista.length > MAX_LINKS) return error(`Podés agregar hasta ${MAX_LINKS} links.`, 400);
+      const limpio = [];
+      for (const l of lista) {
+        const texto = txt(l && l.texto, 40);
+        const url = urlLink(l && l.url);
+        if (!texto) return error("Cada link necesita un texto.", 400);
+        if (!url) return error(`El link «${texto}» tiene que empezar con https:// o ser un mailto:.`, 400);
+        limpio.push({ texto, url });
+      }
+      await db.prepare("INSERT INTO config (k, v) VALUES ('links', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(limpio)).run();
+      return json({ ok: true, links: limpio });
     }
 
     if (recurso === "dupok") {
