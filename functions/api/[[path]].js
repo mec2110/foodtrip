@@ -118,6 +118,10 @@ async function migrar(db) {
     // Novedades para el resumen diario por mail (en vez de un mail por cada cosa)
     db.prepare("CREATE TABLE IF NOT EXISTS dup_ok (a TEXT NOT NULL, b TEXT NOT NULL, PRIMARY KEY (a, b))"),
     db.prepare("CREATE TABLE IF NOT EXISTS novedades (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, tipo TEXT NOT NULL, texto TEXT NOT NULL)"),
+    // Ajustes que maneja la administradora (por ahora: qué momentos se muestran y en qué orden)
+    db.prepare("CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT NOT NULL)"),
+    // De dónde llegó cada dispositivo la primera vez (QR o link con ?ref=)
+    db.prepare("CREATE TABLE IF NOT EXISTS origen (h TEXT PRIMARY KEY, ref TEXT NOT NULL, dia TEXT NOT NULL)"),
   ]);
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN desde TEXT").run(); } catch (e) { /* ya existe */ }
   try { await db.prepare("ALTER TABLE lugares ADD COLUMN comunidad TEXT").run(); } catch (e) { /* ya existe */ }
@@ -192,6 +196,14 @@ async function migrar(db) {
 const DESTACADOS = ["tranquilo","ruidoso","charlar","musica","tacc","vegano","vegetariano","abundante","chicos","pet","grupos","estac","reserva","tarde"];
 const limpiarDest = v => JSON.stringify(Array.isArray(v) ? [...new Set(v.filter(k => DESTACADOS.includes(k)))] : []);
 const precioOk = v => [1, 2, 3].includes(Number(v)) ? Number(v) : null;
+// Lee qué momentos se muestran y en qué orden. Si nunca se configuró, devuelve null (se ven todos).
+async function leerMomentos(db) {
+  try {
+    const r = await db.prepare("SELECT v FROM config WHERE k = 'momentos'").first();
+    return r ? JSON.parse(r.v) : null;
+  } catch (e) { return null; }
+}
+
 const CATS_FOTO = ["entrada", "bano", "salon", "plato"];
 const TIPOS_IMG = ["image/webp", "image/jpeg"];
 const MAX_FOTO = 700 * 1024;
@@ -410,6 +422,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
         feedback: fbRes.map(({ autor, oculta, denuncias, ...r }) => ({ ...r, ...(admin ? { oculta: !!oculta, denuncias: denuncias || 0 } : {}), checks: JSON.parse(r.checks || "{}"), destacados: JSON.parse(r.destacados || "[]"), mine: !!yo && autor === yo })),
         zonas: z.results.map(r => r.v),
         tipos: t.results.map(r => r.v),
+        momentos: await leerMomentos(db),
         fotosOn: !!env.FOTOS,
         fotos: fotoRes.map(({ autor, ...r }) => ({ ...r, mine: !!yo && autor === yo })),
       });
@@ -616,6 +629,24 @@ export async function onRequest({ request, env, params, waitUntil }) {
     // ---------- Comunidades ----------
     // ---------- Sugerencias sobre la app ----------
     // ---------- Pares marcados como «no son duplicados» (administradora) ----------
+    // Momentos del menú: la administradora elige cuáles se ven y en qué orden
+    if (recurso === "momentos" && metodo === "PUT") {
+      if (!admin) return error("Solo la administradora puede cambiar los momentos.", 403);
+      const b = body || {};
+      const lista = Array.isArray(b.momentos) ? b.momentos : [];
+      const vistos = new Set();
+      const limpio = [];
+      for (const m of lista) {
+        if (!m || !CATS.includes(m.id) || vistos.has(m.id)) continue;
+        vistos.add(m.id);
+        limpio.push({ id: m.id, visible: !!m.visible });
+      }
+      for (const id of CATS) if (!vistos.has(id)) limpio.push({ id, visible: true });
+      if (!limpio.some(m => m.visible)) return error("Tiene que quedar al menos un momento visible.", 400);
+      await db.prepare("INSERT INTO config (k, v) VALUES ('momentos', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(JSON.stringify(limpio)).run();
+      return json({ ok: true, momentos: limpio });
+    }
+
     if (recurso === "dupok") {
       if (!admin) return error("Solo la administradora.", 403);
       if (metodo === "GET") return json({ pares: (await db.prepare("SELECT a, b FROM dup_ok").all()).results });
@@ -643,6 +674,8 @@ export async function onRequest({ request, env, params, waitUntil }) {
         db.prepare("INSERT OR IGNORE INTO visitas (dia, h, ciudad, region) VALUES (?, ?, ?, ?)").bind(dia, yo, txt(cf.city || "", 60) || null, txt(cf.region || "", 60) || null),
       ];
       const area = ["CABA", "Oeste", "Sur", "Norte", "Otra"].includes(body.area) ? body.area : null;
+      const ref = typeof body.ref === "string" && /^[a-z0-9-]{1,30}$/.test(body.ref) ? body.ref : null;
+      if (ref) ops.push(db.prepare("INSERT OR IGNORE INTO origen (h, ref, dia) VALUES (?, ?, ?)").bind(yo, ref, dia));
       if (area) ops.push(db.prepare("INSERT OR REPLACE INTO ubic (h, area, lugar, dia) VALUES (?, ?, ?, ?)").bind(yo, area, txt(body.lugar || "", 40) || null, dia));
       await db.batch(ops);
       return json({ ok: true });
@@ -651,12 +684,13 @@ export async function onRequest({ request, env, params, waitUntil }) {
       if (!admin) return error("Solo la administradora puede ver las visitas.", 403);
       await db.batch([db.prepare("DELETE FROM visitas WHERE h=?").bind(yo), db.prepare("DELETE FROM disp WHERE h=?").bind(yo), db.prepare("DELETE FROM ubic WHERE h=?").bind(yo)]);
       const desde = new Date(Date.now() - 3 * 3600e3 - 29 * 86400e3).toISOString().slice(0, 10);
-      const [dias, tot, nuevos, zonas, ciudades] = await db.batch([
+      const [dias, tot, nuevos, zonas, ciudades, refs] = await db.batch([
         db.prepare("SELECT v.dia, COUNT(*) AS n, SUM(CASE WHEN d.primero = v.dia THEN 1 ELSE 0 END) AS nuevos FROM visitas v JOIN disp d ON d.h = v.h WHERE v.dia >= ? GROUP BY v.dia ORDER BY v.dia DESC").bind(desde),
         db.prepare("SELECT COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ?").bind(desde),
         db.prepare("SELECT COUNT(*) AS n FROM disp WHERE primero >= ?").bind(desde),
         db.prepare("SELECT area, COALESCE(lugar, '') AS lugar, COUNT(*) AS n FROM ubic WHERE dia >= ? GROUP BY area, lugar ORDER BY n DESC").bind(desde),
         db.prepare("SELECT COALESCE(ciudad, 'Sin dato') AS ciudad, COALESCE(region, '') AS region, COUNT(DISTINCT h) AS n FROM visitas WHERE dia >= ? GROUP BY ciudad, region ORDER BY n DESC LIMIT 40").bind(desde),
+        db.prepare("SELECT ref, COUNT(*) AS n FROM origen WHERE dia >= ? GROUP BY ref ORDER BY n DESC").bind(desde),
       ]);
       const hace30 = Date.now() - 30 * 86400e3;
       const com = await db.prepare(`SELECT
@@ -665,7 +699,7 @@ export async function onRequest({ request, env, params, waitUntil }) {
           (SELECT COUNT(*) FROM (SELECT comunidad FROM miembros GROUP BY comunidad HAVING COUNT(*) >= 2)) AS compartidas,
           (SELECT COUNT(*) FROM miembros) AS miembros,
           (SELECT COUNT(*) FROM lugares WHERE comunidad IS NOT NULL) AS lugares`).bind(hace30).first();
-      return json({ desde, dias: dias.results, personas: tot.results[0]?.n || 0, nuevas: nuevos.results[0]?.n || 0, zonas: zonas.results, ciudades: ciudades.results, comunidades: com });
+      return json({ desde, dias: dias.results, personas: tot.results[0]?.n || 0, nuevas: nuevos.results[0]?.n || 0, zonas: zonas.results, ciudades: ciudades.results, refs: refs.results, comunidades: com });
     }
     if (recurso === "geo" && metodo === "POST") {
       if (!admin) return error("Solo la administradora puede hacer esto.", 403);

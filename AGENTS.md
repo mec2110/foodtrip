@@ -24,22 +24,24 @@ App web para encontrar dónde comer sabiendo antes si el lugar es accesible, seg
 | Diseño | Figma, archivo `moIhDztEE9TLMBdEtO2Clb` | Páginas «FoodTrip · Design System», «FoodTrip · Prototipos» (flujo igual a la app), «Placas Instagram» y «Behance · Caso MorFan». |
 | Design system | `docs/design-system/` | Auditoría, y más adelante tokens, contratos por componente y reglas. |
 
-Dentro de `index.html`, el código principal está en un bloque `{ … }`: las funciones nuevas van antes del `}` que cierra ese bloque (el último `}` antes del primer `</script>`).
+Dentro de `index.html`, el código principal está en el `<script>` que empieza con un bloque `{ … }` (hay otros scripts chicos antes: mudanza de dominio y tema). Las funciones nuevas van antes del `}` que cierra ese bloque, el último `}` antes de **su** `</script>`.
 
 ## 3. Reglas de diseño (no negociables)
 
-### Tokens
-- Usá siempre las variables de `:root`. **No escribas colores en hexadecimal ni espacios en px sueltos** en código nuevo.
-- Colores semánticos: `--bg`, `--card`, `--ink`, `--soft`, `--line`, `--pri` (acción principal), `--priH` (hover), `--focus`, `--ok` / `--mid` / `--no` (accesible / con ayuda / no accesible) y sus versiones de texto `--greenT`, `--orangeT`, `--redT`.
-- Espacios: `--s1` 4 · `--s2` 8 · `--s3` 12 · `--s4` 16 · `--s5` 24 · `--s6` 32 · `--s7` 48 px.
-- Modo oscuro: los tokens usan `light-dark(claro, oscuro)`. Si un token nuevo cambia según el tema, definilo así.
+### Tokens (detalle en `docs/design-system/tokens.md`)
+- Tres niveles, con los mismos nombres en el CSS y en las variables de Figma: **primitivos** (`--tomato-600`), **semánticos** (`--color-action-primary`) y **de componente** (en Figma, colección «Component»).
+- En el código usá **siempre los semánticos**. Los primitivos solo se usan para definir semánticos. **No escribas colores en hexadecimal, ni tamaños, radios o espacios en px sueltos** en código nuevo.
+- Colores: `--color-bg-page`, `--color-bg-card`, `--color-text-primary`, `--color-text-secondary`, `--color-border-default`, `--color-action-primary` (y `-hover`), `--color-focus-ring`, `--color-status-success` / `-warning` / `-danger` (accesible / con ayuda / no accesible) y sus `-text`.
+- Espacios: `--space-xs` 4 · `-sm` 8 · `-md` 12 · `-lg` 16 · `-xl` 24 · `-2xl` 32 · `-3xl` 48 px.
+- Radios: `--radius-sm` 8 · `-md` 12 · `-lg` 16 (tarjetas) · `-xl` 24 (ventanas y hojas inferiores) · `-full` 999.
+- Modo oscuro: los semánticos usan `light-dark(claro, oscuro)`. Si un token nuevo cambia según el tema, definilo así.
 
 ### Color
 - **Sobre fondo azul, nunca rojo.** En oscuro, todo lo que en claro es bordó o tomate pasa a manteca `#FECF77` con texto azul `#14284A`.
 - La accesibilidad de un lugar **nunca se comunica solo con color**: siempre ícono y texto.
 
 ### Tipografía
-- Inter. Escala de la app: 22 título de pantalla · 18 título de tarjeta · 16 texto · 15 comentario · 14 secundario · 13 etiquetas · 12 botones, chips, buscadores y filtros · 10 puntajes de la tarjeta.
+- Inter. Escala de 8 tamaños: `--font-caption` 10 (puntajes) · `--font-control` 12 (botones, chips, buscadores, filtros) · `--font-label` 13 · `--font-secondary` 14 · `--font-body` 15 (texto y comentarios) · `--font-title-card` 18 · `--font-title-screen` 22 · `--font-display` 28. Excepción: `--font-input` 16, solo para campos de formulario (evita el zoom del iPhone).
 - En celu (≤ 760 px), el cuerpo de las ventanas informativas (`.dlg.info`) va a 12 px (pedido de la dueña).
 
 ### Íconos e ilustraciones
@@ -54,7 +56,7 @@ Dentro de `index.html`, el código principal está en un bloque `{ … }`: las f
 
 - [ ] Todo botón o ícono tiene un nombre que dice qué hace (`aria-label` en español de Argentina).
 - [ ] Contraste de al menos 4,5:1 en texto, en modo claro y oscuro.
-- [ ] Se puede usar con teclado, con el foco visible (`--focus`) y en orden lógico.
+- [ ] Se puede usar con teclado, con el foco visible (`--color-focus-ring`) y en orden lógico.
 - [ ] Los avisos y cambios de estado se anuncian (`role="status"` o `aria-live`).
 - [ ] Nada depende solo del color.
 - [ ] Zonas táctiles de al menos 44 × 44 px.
