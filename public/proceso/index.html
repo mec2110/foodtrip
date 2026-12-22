@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MorFan · El proceso</title>
+<link rel="icon" href="/favicon.ico">
+<meta property="og:title" content="MorFan · El proceso">
+<meta property="og:description" content="Cómo nació MorFan, cómo funciona, las decisiones de diseño y el design system.">
+<meta name="description" content="Caso de MorFan: una app web gratuita para saber antes de ir si un lugar para comer es accesible.">
+<meta name="claude:search" content="Caso de estudio de MorFan, una app web para saber antes de ir si un lugar para comer es accesible. Cuenta cómo nació, cómo funciona, las decisiones de diseño y el design system con sus tokens. Página larga en azul noche, tomate y manteca, con capturas de la app.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#14284a;--tomato:#a82a17;--tomato5:#c9361f;--butter:#fecf77;--bg:light-dark(#fffbf7,#0a1222);--card:light-dark(#fff,#22345a);--ink:light-dark(#1e181a,#f6ece3);--soft:light-dark(#6b5547,#cdb9a8);--line:light-dark(#f0dcc8,#4a5f8c);--acc:light-dark(#a82a17,#fecf77);--info:light-dark(#e3ecf8,rgba(91,143,209,.16))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{line-height:1.08;margin:0;letter-spacing:-.02em}
+h2{font-size:clamp(30px,4.4vw,48px);font-weight:800;margin-bottom:16px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--acc)}
+.band{padding-block:clamp(44px,6vw,88px);padding-inline:max(5vw,16px)}
+.w{max-width:1180px;margin-inline:auto}
+.lead{font-size:19px;color:var(--soft);max-width:62ch}
+.k{color:var(--acc);font-weight:700;font-size:15px;margin-bottom:10px}
+:focus-visible{outline:3px solid var(--butter);outline-offset:3px;border-radius:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--navy);border-bottom:1px solid #22345a}
+nav .w{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);max-width:none}
+nav img{height:34px;width:auto;flex:none}
+nav .scroll{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none;color:#f6ece3;text-decoration:none;font-size:14px;font-weight:600;padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav .scroll a:hover{background:#22345a}
+</style>
+<nav aria-label="Secciones"><div class="w"><img src="img/morfan.svg" alt="MorFan"><div class="scroll">
+<a href="#origen">Cómo empezó</a><a href="#producto">La app</a><a href="#proceso">Proceso</a><a href="#decisiones">Decisiones</a><a href="#ds">Design system</a><a href="#locales">Para locales</a></div></div></nav>
+
+<style>
+.hero{background:linear-gradient(135deg,#14284a 0%,#3a2440 52%,#c9361f 100%);color:#fff;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,76px);font-weight:800}
+.hero .lead{color:#f6ece3;margin:18px 0 26px}
+.hero .logo{height:64px;width:auto;margin-bottom:24px}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--butter);color:#14284a;font-weight:800;padding:14px 22px;border-radius:999px;text-decoration:none;min-height:48px}
+.stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.stats div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:12px 18px;backdrop-filter:blur(8px)}
+.stats b{display:block;font-size:30px;line-height:1.1}
+.stats span{font-size:14px;color:#f6ece3}
+.stats-note{font-size:13px;color:#dbbfa7;margin-top:10px}
+.phones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.phones img{border-radius:26px;box-shadow:0 22px 50px rgba(5,10,25,.45);border:4px solid #0a1222;background:#0a1222}
+.phones img:nth-child(2){margin-top:48px}.phones img:nth-child(3){margin-top:16px}
+@media(max-width:820px){.hero .w{grid-template-columns:1fr}.phones{max-width:520px}}
+</style>
+<header class="band hero"><div class="w">
+<div>
+<img class="logo" src="img/morfan.svg" alt="MorFan">
+<h1>¿Voy a poder entrar?</h1>
+<p class="lead">MorFan es una app web gratuita para saber, antes de ir, si un lugar para comer es accesible. Lo cuenta la gente que ya fue: la entrada, la puerta, el espacio entre mesas y el baño.</p>
+<a class="cta" href="https://morfanapp.com">Probala en morfanapp.com →</a>
+<div class="stats">
+<div><b>156</b><span>lugares</span></div>
+<div><b>22</b><span>zonas</span></div>
+<div><b>28</b><span>opiniones</span></div>
+<div><b>2</b><span>semanas para la primera versión</span></div>
+</div>
+<p class="stats-note">Datos de la app al 22 de diciembre de 2026.</p>
+</div>
+<div class="phones" aria-label="Capturas de la app">
+<img src="img/app-inicio.webp" alt="Pantalla de inicio de MorFan: buscador y seis momentos ilustrados para elegir">
+<img src="img/app-heladerias.webp" alt="Lista de heladerías con el puntaje de accesibilidad de cada lugar">
+<img src="img/app-opiniones.webp" alt="Mis opiniones, con el pasaporte de sellos e insignias">
+</div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.quote{font-size:clamp(22px,2.6vw,30px);font-weight:700;line-height:1.3}
+.def{background:var(--info);border-radius:24px;padding:28px}
+.def p{font-size:18px}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:0;list-style:none}
+.checks li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600}
+</style>
+<section class="band" id="origen"><div class="w two">
+<div>
+<p class="k">Cómo empezó</p>
+<h2>Una pregunta antes de cada salida</h2>
+<p class="quote">Todo empezó saliendo a comer con un amigo que usa silla de ruedas.</p>
+<p class="lead">Antes de elegir un lugar teníamos que averiguar si había escalones, si la puerta era ancha o si el baño estaba adaptado. Esa información casi nunca está en las reseñas. Pero existe: la tiene la gente que ya fue. Así nació MorFan.</p>
+<p>Y no es solo para quienes usan silla de ruedas: sirve si salís con un cochecito, si buscás opciones sin TACC, veganas o vegetarianas, o si querés saber cómo es un lugar antes de ir.</p>
+</div>
+<div class="def">
+<p class="k">La definición que ordena todo</p>
+<p>En MorFan, «accesible» no habla del precio: es poder <b>entrar, moverse y usar el baño</b>.</p>
+<p>Por eso cada opinión pregunta lo mismo, punto por punto:</p>
+<ul class="checks"><li>¿Es apto en silla de ruedas?</li><li>Entrada</li><li>Puerta ancha</li><li>Espacio entre mesas</li><li>Mesas a buena altura</li><li>Baño adaptado</li><li>Vereda</li></ul>
+</div>
+</div></section>
+
+<style>
+.alt{background:light-dark(#fff6ec,#0f1a30)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:28px 0 40px}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.steps b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--butter);font-size:18px;margin-bottom:14px}
+.moments{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.moments figure{margin:0;background:linear-gradient(160deg,#c9361f,#6e2a3a);border-radius:16px;padding:14px 8px 10px;text-align:center;color:#fff;font-weight:700;font-size:14px}
+.moments img{height:70px;width:auto;margin:0 auto 6px;object-fit:contain}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:40px}
+.feat div{border-top:3px solid var(--acc);padding-top:14px}
+@media(max-width:820px){.steps,.feat{grid-template-columns:1fr}.moments{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band alt" id="producto"><div class="w">
+<p class="k">La app</p>
+<h2>Tres pasos, sin descargar nada ni registrarte</h2>
+<p class="lead">MorFan funciona en el navegador del celu o de la compu. La gente elige el momento, mira si el lugar es accesible y, cuando va, cuenta cómo le fue.</p>
+<div class="steps">
+<div><b>1</b><h3>Elegís el momento</h3><p>Desayuno, brunch, almuerzo, merienda, cena o helado.</p></div>
+<div><b>2</b><h3>Ves si es accesible</h3><p>Entrada, puerta, espacio entre mesas, altura de las mesas y baño, contado por quienes fueron.</p></div>
+<div><b>3</b><h3>Contás cómo te fue</h3><p>Tu opinión ayuda a la próxima persona que quiera ir.</p></div>
+</div>
+<div class="moments" aria-label="Los seis momentos, con sus ilustraciones">
+<figure><img src="img/desayuno.webp" alt="">Desayunar</figure>
+<figure><img src="img/brunch.webp" alt="">Brunchear</figure>
+<figure><img src="img/almuerzo.webp" alt="">Almorzar</figure>
+<figure><img src="img/merienda.webp" alt="">Merendar</figure>
+<figure><img src="img/helado.svg" alt="">Heladerías</figure>
+<figure><img src="img/cena.webp" alt="">Cenar</figure>
+</div>
+<div class="feat">
+<div><h3>Por visitar</h3><p>Una lista propia de lugares guardados con el corazón, para no perderlos.</p></div>
+<div><h3>Pasaporte MorFan</h3><p>Cada opinión suma un sello, y los sellos desbloquean insignias. Es la forma de que dar opiniones tenga ganas.</p></div>
+<div><h3>Comunidades</h3><p>Grupos que comparten una lista de lugares, por ejemplo un grupo de amigos o una familia.</p></div>
+</div>
+</div></section>
+
+<style>
+.tl{list-style:none;margin:30px 0 0;padding:0;border-left:3px solid var(--line)}
+.tl li{position:relative;padding:0 0 26px 28px}
+.tl li::before{content:"";position:absolute;left:-10px;top:4px;width:17px;height:17px;border-radius:50%;background:var(--acc);border:3px solid var(--bg)}
+.tl time{font-weight:800;color:var(--acc);font-size:15px}
+.tl h3{margin-top:2px}
+.tl p{color:var(--soft);max-width:70ch}
+</style>
+<section class="band" id="proceso"><div class="w">
+<p class="k">Proceso</p>
+<h2>De una idea a una app que crece con su comunidad</h2>
+<p class="lead">La primera versión salió en dos semanas. Desde ahí, cada mejora salió de usarla y de lo que la gente fue contando.</p>
+<ol class="tl">
+<li><time>Noviembre 2026</time><h3>Primera versión y primeros lugares</h3><p>Los primeros lugares se cargaron el 23 de noviembre. La app nació con lo esencial: momentos, lista de lugares, opiniones de accesibilidad y la posibilidad de que cualquiera sume un lugar.</p></li>
+<li><time>Primeras semanas</time><h3>Escuchar y ajustar</h3><p>Se sumaron el modo oscuro, la barra de navegación inferior, las comunidades, el pasaporte de sellos e insignias y la lista «Por visitar». Los íconos sueltos se cambiaron por acciones con texto, para que se entienda qué hace cada botón.</p></li>
+<li><time>18 de diciembre</time><h3>Caso en Behance y presentación en LinkedIn</h3><p>Se publicó el caso de diseño y se aprobó el design system en tres niveles de tokens: los mismos nombres en el código y en Figma.</p></li>
+<li><time>19 y 20 de diciembre</time><h3>Herramientas para administrar</h3><p>Panel de administradora, editor de los momentos del menú (con momentos propios), links del menú, mail de contacto hola@morfanapp.com y seguimiento de cuánta gente llega por cada link.</p></li>
+</ol>
+</div></section>
+
+<style>
+.dec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:28px}
+.dec article{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.dec h3{font-size:19px}
+.dec .why{color:var(--soft);margin:0}
+@media(max-width:760px){.dec{grid-template-columns:1fr}}
+</style>
+<section class="band alt" id="decisiones"><div class="w">
+<p class="k">Decisiones de diseño</p>
+<h2>Cada decisión responde a una persona concreta</h2>
+<div class="dec">
+<article><h3>Preguntas concretas en vez de estrellas sueltas</h3><p class="why">Un «4 estrellas» no te dice si hay un escalón. Por eso la opinión de accesibilidad se arma con preguntas punto por punto, y además hay puntajes aparte para el servicio y la comida.</p></article>
+<article><h3>Sin descargar ni registrarse</h3><p class="why">Una app web se abre desde un link o un QR en segundos. Pedir una descarga o una cuenta corta el impulso de ayudar con una opinión.</p></article>
+<article><h3>Botones grandes y con texto</h3><p class="why">Todo lo que se toca mide al menos 44 × 44 px, y las acciones importantes dicen qué hacen («Opinar», «Agregar un lugar»), en vez de depender de un ícono.</p></article>
+<article><h3>Nunca rojo sobre azul</h3><p class="why">El rojo sobre el azul noche se lee mal. Sobre fondos azules, y en todo el modo oscuro, las acciones pasan a manteca.</p></article>
+<article><h3>Letra que no obliga a hacer zoom</h3><p class="why">El texto va a 15 px y los campos de formulario a 16 px, que es lo mínimo para que el iPhone no agrande la pantalla al escribir.</p></article>
+<article><h3>Foco visible y modo oscuro</h3><p class="why">Se puede usar todo con teclado, con un foco que siempre se ve. El modo oscuro sigue al del teléfono y también se cambia con un botón.</p></article>
+<article><h3>Ilustraciones dibujadas a mano</h3><p class="why">Cada momento tiene su ilustración, con trazo marrón y rellenos planos en crema, manteca y tomate. Le dan calidez a algo que podría sentirse técnico.</p></article>
+<article><h3>Una app hecha en comunidad</h3><p class="why">Cualquiera puede sumar un lugar o una zona. La información crece con la gente que la usa, no con una base cargada de una vez.</p></article>
+</div>
+</div></section>
+
+<style>
+.ds .lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0 36px}
+.ds .lvl div{border-radius:16px;padding:20px;background:var(--card);border:1px solid var(--line)}
+.ds .lvl code{display:block;font-size:14px;color:var(--acc);margin-top:8px}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw div{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card)}
+.sw i{display:block;height:64px}
+.sw p{margin:0;padding:10px 12px;font-size:14px;line-height:1.35}
+.sw small{display:block;color:var(--soft);font-size:13px}
+.type{margin-top:36px;display:grid;gap:4px}
+.type div{display:flex;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding:8px 0;flex-wrap:wrap}
+.type span{color:var(--soft);font-size:13px;width:200px;flex:none}
+.scale{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:28px}
+.scale div{text-align:center;font-size:13px;color:var(--soft)}
+.scale i{display:block;background:var(--tomato5);margin:0 auto 6px;width:28px}
+.agent{margin-top:40px;background:var(--navy);color:#f6ece3;border-radius:24px;padding:28px}
+.agent h3{color:var(--butter);font-size:22px}
+@media(max-width:760px){.ds .lvl{grid-template-columns:1fr}.type span{width:auto}}
+</style>
+<section class="band ds" id="ds"><div class="w">
+<p class="k">Design system</p>
+<h2>Los mismos nombres en el código y en Figma</h2>
+<p class="lead">El design system se ordena en tres niveles de tokens. El código usa los semánticos; un valor suelto solo aparece para definir un token.</p>
+<div class="lvl">
+<div><h3>1 · Primitivo</h3><p>El valor en sí. No dice para qué se usa.</p><code>--tomato-600: #a82a17</code></div>
+<div><h3>2 · Semántico</h3><p>Para qué se usa. Cambia en modo oscuro.</p><code>--color-action-primary</code></div>
+<div><h3>3 · Componente</h3><p>Dónde se aplica. Por ahora vive en Figma.</p><code>button/primary/bg</code></div>
+</div>
+<h3>Colores</h3>
+<div class="sw" id="sw"></div>
+<div class="type" aria-label="Escala tipográfica">
+<h3 style="margin:0 0 6px">Tipografía · Inter</h3>
+<div><span>--font-display · 28</span><b style="font-size:28px">¿Voy a poder entrar?</b></div>
+<div><span>--font-title-screen · 22</span><b style="font-size:22px;font-weight:600">¿Dónde cenamos hoy?</b></div>
+<div><span>--font-title-card · 18</span><b style="font-size:18px">Maledetto Trattoria</b></div>
+<div><span>--font-input · 16</span><span style="font-size:16px;width:auto;color:var(--ink)">Buscar por nombre, zona o calle</span></div>
+<div><span>--font-body · 15</span><span style="font-size:15px;width:auto;color:var(--ink)">Tiene puerta ancha y espacio entre mesas.</span></div>
+<div><span>--font-secondary · 14</span><span style="font-size:14px;width:auto;color:var(--ink)">Rosales 225 · 2 opiniones</span></div>
+<div><span>--font-label · 13</span><b style="font-size:13px;font-weight:600">Accesible con ayuda</b></div>
+<div><span>--font-control · 12 / caption · 10</span><b style="font-size:13px;font-weight:600">Botones, chips y puntajes</b></div>
+</div>
+<h3 style="margin-top:36px">Espacios de 4 en 4</h3>
+<div class="scale" id="scale"></div>
+<p style="margin-top:14px;color:var(--soft)">Radios: 8 · 12 · 16 (tarjetas) · 24 (ventanas) · 999 (chips y pastillas).</p>
+<div class="agent">
+<h3>Un design system que también leen los agentes</h3>
+<p>El repositorio tiene un manual, AGENTS.md, con las reglas de diseño, la lista de accesibilidad, el tono y qué puede hacer un agente solo y qué tiene que consultar. Así, cualquier cambio que haga una IA respeta los mismos tokens y criterios que el diseño en Figma.</p>
+</div>
+</div></section>
+
+
+<style>
+.loc .two{align-items:center}
+.give{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px}
+.give li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.give b{display:block;margin-bottom:2px}
+.mail{font-size:clamp(24px,3.4vw,36px);font-weight:800;color:var(--acc);text-decoration:none;word-break:break-word}
+</style>
+<section class="band loc" id="locales"><div class="w two">
+<div>
+<p class="k">Para locales</p>
+<h2>Que te encuentren quienes necesitan saber si pueden entrar</h2>
+<p class="lead">Sumarse no cuesta nada y no hay que hacer nada técnico.</p>
+<ul class="give">
+<li><b>Más gente que se anima a ir</b>Quien duda si va a poder entrar, decide con información real.</li>
+<li><b>Saber qué funciona y qué se puede mejorar</b>Las opiniones muestran, punto por punto, la entrada, la puerta, el espacio, las mesas y el baño.</li>
+</ul>
+</div>
+<div class="def">
+<p class="k">Escribinos</p>
+<a class="mail" href="mailto:hola@morfanapp.com">hola@morfanapp.com</a>
+<p style="margin-top:14px">O probá la app ahora en <a href="https://morfanapp.com"><b>morfanapp.com</b></a></p>
+</div>
+</div></section>
+
+<style>
+footer{background:#0a1222;color:#cdb9a8;font-size:15px}
+footer .w{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+footer img{height:40px;width:auto}
+footer a{color:var(--butter)}
+</style>
+<footer class="band" style="padding-block:36px"><div class="w">
+<img src="img/morfan.svg" alt="MorFan">
+<p style="margin:0">Diseño y desarrollo: <b style="color:#fff">María Eugenia Couto</b> · Diseñadora, Haedo</p>
+<p style="margin:0"><a href="https://www.behance.net/gallery/260165993/MORfan-app">Caso en Behance</a> · <a href="https://morfanapp.com">morfanapp.com</a></p>
+</div></footer>
+
+<script>
+{
+const C=[["Azul noche","#14284a","navy-800 · encabezados"],["Tomate","#c9361f","tomato-500 · action/secondary"],["Bordó","#a82a17","tomato-600 · action/primary"],["Manteca","#fecf77","butter-300 · acciones en oscuro"],["Fondo","#fffbf7","cream-25 · bg/page"],["Línea","#f0dcc8","cream-200 · border/default"],["Texto","#1e181a","brown-900 · text/primary"],["Texto suave","#6b5547","brown-600 · text/secondary"],["Accesible","#3f6a27","green-700 · status/success-text"],["Con ayuda","#8a4a0e","orange-800 · status/warning-text"],["No accesible","#a3121d","red-800 · status/danger-text"],["Fondo oscuro","#0a1222","navy-950 · bg/page en oscuro"]];
+document.getElementById("sw").innerHTML=C.map(([n,h,t])=>`<div><i style="background:${h}"></i><p><b>${n}</b> ${h.toUpperCase()}<small>${t}</small></p></div>`).join("");
+const S=[["xs",4],["sm",8],["md",12],["lg",16],["xl",24],["2xl",32],["3xl",48]];
+document.getElementById("scale").innerHTML=S.map(([n,v])=>`<div><i style="height:${v*2}px"></i>${v}<br>${n}</div>`).join("");
+}
+</script>
+</body>
+</html>
